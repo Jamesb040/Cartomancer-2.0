@@ -1,0 +1,59 @@
+/* ============================================================================
+ * Cartomancer — Self-hosted UI typefaces
+ * ----------------------------------------------------------------------------
+ * • Fraunces (variable, full axis set: opsz / wght / SOFT / WONK)
+ *     → storybook display serif for the brand, modal titles, section headings.
+ * • Alegreya Sans 400 / 400i / 500 / 700 — warm humanist sans for controls,
+ *   numbers and tooltips.
+ *
+ * Map-label fonts (Cinzel, Cinzel Decorative, MedievalSharp, Uncial Antiqua,
+ * Cormorant Garamond, Pirata One) remain Google-hosted in index.html because
+ * they are *canvas content*, not chrome.
+ *
+ * Only the Latin subsets are declared here to keep the payload lean.
+ * ========================================================================= */
+
+@font-face {
+  font-family: 'Fraunces Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('@fontsource-variable/fraunces/files/fraunces-latin-full-normal.woff2')
+    format('woff2-variations');
+}
+
+@font-face {
+  font-family: 'Alegreya Sans';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url('@fontsource/alegreya-sans/files/alegreya-sans-latin-400-normal.woff2')
+    format('woff2');
+}
+
+@font-face {
+  font-family: 'Alegreya Sans';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 400;
+  src: url('@fontsource/alegreya-sans/files/alegreya-sans-latin-400-italic.woff2')
+    format('woff2');
+}
+
+@font-face {
+  font-family: 'Alegreya Sans';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 500;
+  src: url('@fontsource/alegreya-sans/files/alegreya-sans-latin-500-normal.woff2')
+    format('woff2');
+}
+
+@font-face {
+  font-family: 'Alegreya Sans';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url('@fontsource/alegreya-sans/files/alegreya-sans-latin-700-normal.woff2')
+    format('woff2');
+}

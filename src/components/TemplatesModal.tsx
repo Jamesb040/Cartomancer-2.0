@@ -1,11 +1,16 @@
 /**
- * Cartomancer Fantasy Map Maker - Templates & World Presets Modal
+ * Cartomancer Fantasy Map Maker - Choose Your Realm
+ * ----------------------------------------------------------------------------
+ * Gallery of starting realms: illustrated preview cards, warm palette chips and
+ * storybook copy. Presentation only — applying a template still goes through the
+ * same `onApplyTemplate(key)` contract in App.tsx.
  */
 
 import React from 'react';
-import { TEMPLATES } from '../data/templates';
-import { MapProject } from '../types';
-import { X, Sparkles, Compass, MapPin, Mountain } from 'lucide-react';
+import { TEMPLATES, TEMPLATE_GALLERY_ORDER } from '../data/templates';
+import { X, Compass, Sparkles, ArrowRight, ScrollText } from 'lucide-react';
+import { TemplatePreview } from './TemplatePreview';
+import { useEscapeKey } from '../hooks/useEscapeKey';
 
 interface TemplatesModalProps {
   isOpen: boolean;
@@ -18,115 +23,135 @@ export const TemplatesModal: React.FC<TemplatesModalProps> = ({
   onClose,
   onApplyTemplate,
 }) => {
+  useEscapeKey(onClose, isOpen);
+
   if (!isOpen) return null;
 
+  const galleryKeys = TEMPLATE_GALLERY_ORDER.filter((key) => Boolean(TEMPLATES[key]));
+
   return (
-    <div
-      id="templates-modal-backdrop"
-      className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 select-none"
-    >
+    <div id="templates-modal-backdrop" className="cm-overlay select-none">
       <div
         id="templates-modal"
-        className="bg-[#FDF6E3] border-2 border-[#E2D6B5] rounded-xl shadow-2xl w-full max-w-4xl overflow-hidden text-slate-800 flex flex-col"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="templates-modal-title"
+        className="cm-modal modal-shell max-w-6xl"
       >
         {/* Header */}
-        <div className="px-6 py-4 bg-gradient-to-r from-[#F4EBD0] via-[#FDF6E3] to-[#F4EBD0] border-b border-[#E2D6B5] flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-lg bg-[#FF7E5F]/15 border border-[#FF7E5F]/40 flex items-center justify-center text-[#FF7E5F]">
-              <Sparkles className="w-5 h-5" />
+        <div className="cm-modal-header">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="cm-modal-medallion">
+              <Compass className="w-[18px] h-[18px]" />
             </div>
-            <div>
-              <h2 className="font-['Cinzel'] font-bold text-lg text-slate-800 tracking-wider">
-                Cartographer's Realm Templates
+            <div className="min-w-0">
+              <h2 id="templates-modal-title" className="cm-modal-title truncate">
+                Choose Your Realm
               </h2>
-              <p className="text-xs text-slate-600">
-                Choose the Sundered Realm high-fantasy continent or start with a pristine blank slate
+              <p className="cm-modal-subtitle">
+                Every great campaign begins with a single unrolled map — pick a starting
+                landscape, or let a fresh sheet wait for your first coastline.
               </p>
             </div>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="p-1.5 text-slate-500 hover:text-slate-800 hover:bg-white rounded-lg transition-colors"
+            className="cm-modal-close shrink-0"
+            aria-label="Close template gallery"
+            title="Close (Esc)"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" />
           </button>
         </div>
 
-        {/* Template Grid (2-column rich comparison) */}
-        <div className="p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
-          {Object.entries(TEMPLATES).map(([key, template]) => {
-            const isBlank = key === 'blank_canvas';
-            return (
-              <div
-                key={key}
-                onClick={() => {
-                  onApplyTemplate(key);
-                  onClose();
-                }}
-                className={`group relative flex flex-col justify-between p-5 rounded-xl border-2 transition-all cursor-pointer shadow-xs hover:shadow-lg ${
-                  isBlank
-                    ? 'border-dashed border-[#D97706]/70 bg-[#FFFBEB] hover:border-[#D97706] hover:ring-2 hover:ring-[#D97706]/30'
-                    : 'border-[#1b4332]/40 bg-white hover:border-[#14532d] hover:ring-2 hover:ring-[#14532d]/30'
-                }`}
-              >
-                {/* Header preview bar */}
-                <div
-                  className="h-36 rounded-lg mb-4 flex items-center justify-center border border-black/10 shadow-inner relative overflow-hidden"
-                  style={{
-                    background: isBlank
-                      ? 'linear-gradient(135deg, #fef3c7, #e2d6b5)'
-                      : `linear-gradient(135deg, #164e63, #134e4a, #0f172a)`,
+        {/* Gallery */}
+        <div className="cm-modal-body">
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            {galleryKeys.map((key, index) => {
+              const template = TEMPLATES[key];
+              const { presentation } = template;
+              const isBlank = presentation.scene === 'blank';
+
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  id={`template-card-${key}`}
+                  onClick={() => {
+                    onApplyTemplate(key);
+                    onClose();
                   }}
+                  style={{ animationDelay: `${index * 45}ms` }}
+                  className={`cm-template-card group animate-in relative flex flex-col overflow-hidden rounded-[14px] text-left cursor-pointer transition-all duration-200 border bg-[color-mix(in_srgb,var(--surface-2)_72%,var(--surface-1))] hover:-translate-y-0.5 focus-visible:-translate-y-0.5 ${
+                    isBlank
+                      ? 'border-dashed border-[var(--border-strong)] hover:border-[var(--brass)]'
+                      : 'border-[var(--border-subtle)] hover:border-[var(--brass)]'
+                  } hover:shadow-[var(--shadow-lift)]`}
                 >
-                  <div className="absolute inset-0 opacity-20 bg-[radial-gradient(#fff_1px,transparent_1px)] [background-size:16px_16px]" />
-                  {isBlank ? (
-                    <div className="text-center z-10">
-                      <div className="w-12 h-12 mx-auto rounded-full border-2 border-dashed border-[#92400e] flex items-center justify-center text-[#92400e] group-hover:scale-110 transition-transform">
-                        <Sparkles className="w-6 h-6" />
-                      </div>
-                      <span className="text-xs font-bold text-[#92400e] tracking-widest uppercase block mt-2">
-                        Pristine Canvas
-                      </span>
-                    </div>
-                  ) : (
-                    <div className="text-center z-10 flex flex-col items-center">
-                      <Compass className="w-12 h-12 text-[#99f6e4] group-hover:scale-110 transition-all drop-shadow-md" />
-                      <span className="text-xs font-bold text-teal-100 tracking-wider block mt-2">
-                        Glacial North • Verdant Vale • Sun Canyons
-                      </span>
-                    </div>
+                  {/* Badge ribbon */}
+                  {presentation.badge && (
+                    <span className="cm-template-badge absolute z-10 top-2.5 right-2.5 px-2 py-0.5 rounded-full text-[9.5px] font-bold tracking-[0.06em] uppercase bg-[linear-gradient(180deg,var(--brass-btn-from),var(--brass-btn-to))] text-[var(--text-on-accent)] shadow-[0_2px_6px_rgba(0,0,0,0.35)] border border-[var(--brass-deep)]">
+                      {presentation.badge}
+                    </span>
                   )}
-                </div>
 
-                <div>
-                  <div className="flex items-center justify-between mb-2">
-                    <h3 className="font-['Cinzel'] font-bold text-base text-slate-800 group-hover:text-[#14532d] transition-colors">
-                      {template.name}
-                    </h3>
+                  {/* Miniature scene */}
+                  <div className="p-2 pb-0">
+                    <TemplatePreview kind={presentation.scene} />
                   </div>
-                  <p className="text-xs text-slate-600 leading-relaxed">
-                    {template.description}
-                  </p>
-                </div>
 
-                <div className="mt-5 pt-3 border-t border-[#E2D6B5] flex items-center justify-between text-xs font-bold">
-                  <span className={isBlank ? 'text-[#B45309]' : 'text-[#14532d]'}>
-                    {isBlank ? 'Load Blank Canvas' : 'Load Sundered Realm'}
-                  </span>
-                  <span className="group-hover:translate-x-1.5 transition-transform text-sm">→</span>
-                </div>
-              </div>
-            );
-          })}
+                  {/* Copy */}
+                  <div className="flex flex-1 flex-col gap-1.5 px-3.5 pt-3 pb-3.5">
+                    <span className="cm-eyebrow text-[var(--brass-text)] opacity-90">
+                      {presentation.kicker}
+                    </span>
+                    <h3 className="font-display text-[17px] leading-tight font-semibold text-[var(--text-strong)] group-hover:text-[var(--brass-text)] transition-colors">
+                      {presentation.name}
+                    </h3>
+                    <p className="text-[11.5px] leading-[1.45] text-[var(--text-muted)]">
+                      {presentation.description}
+                    </p>
+
+                    {/* Palette chips */}
+                    <div className="mt-auto pt-2 flex items-center gap-1.5" aria-label="Starter palette">
+                      {presentation.palette.map((chip) => (
+                        <span
+                          key={chip.label}
+                          title={chip.label}
+                          className="w-4 h-4 rounded-full border border-[rgba(0,0,0,0.28)] shadow-[inset_0_1px_1px_rgba(255,255,255,0.35),0_1px_2px_rgba(0,0,0,0.25)]"
+                          style={{ backgroundColor: chip.color }}
+                        />
+                      ))}
+                      <span className="ml-auto flex items-center gap-1 text-[9.5px] font-bold uppercase tracking-[0.12em] text-[var(--text-faint)]">
+                        <ScrollText className="w-3 h-3" />
+                        {presentation.tags.slice(0, 2).join(' · ')}
+                      </span>
+                    </div>
+
+                    {/* CTA */}
+                    <div className="mt-2.5 flex items-center justify-between rounded-[9px] border border-[var(--border-subtle)] bg-[var(--surface-inset)] px-2.5 py-1.5 text-[11px] font-bold text-[var(--brass-text)] group-hover:border-[rgba(217,167,87,0.4)] transition-colors">
+                      <span>{presentation.action}</span>
+                      <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
+                    </div>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         {/* Footer */}
-        <div className="px-6 py-3 bg-[#F4EBD0] border-t border-[#E2D6B5] flex items-center justify-end">
-          <button
-            onClick={onClose}
-            className="px-4 py-1.5 bg-white hover:bg-slate-100 text-slate-700 font-semibold rounded-lg text-xs border border-[#E2D6B5] transition-colors"
-          >
-            Cancel
+        <div className="cm-modal-footer">
+          <div className="flex items-center gap-2 text-[11px] text-[var(--text-muted)]">
+            <Sparkles className="w-3.5 h-3.5 text-[var(--brass-text)] shrink-0" />
+            <span>
+              Templates set a starting canvas — nothing is locked in. Every stroke stays
+              yours to redraw.
+            </span>
+          </div>
+          <button type="button" onClick={onClose} className="cm-btn cm-btn-quiet shrink-0">
+            Not now
           </button>
         </div>
       </div>

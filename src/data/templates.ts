@@ -1,14 +1,153 @@
 /**
- * Cartomancer Fantasy Map Maker - Map Templates
+ * Cartomancer Fantasy Map Maker - Realm Template Gallery
+ * ----------------------------------------------------------------------------
+ * Each template pairs the *project data* it loads (untouched by the UI pass)
+ * with presentation metadata for the gallery: an evocative name, a flavor line,
+ * palette chips and a hand-drawn miniature map scene rendered in JSX.
  */
 
 import { MapProject } from '../types';
 
-export const TEMPLATES: Record<string, { name: string; description: string; previewColor: string; project: Partial<MapProject> }> = {
+export type TemplateSceneKind = 'heartland' | 'steppe' | 'sundered' | 'blank';
+export type TemplateCategory = 'classic' | 'verdant' | 'arid' | 'blank';
+
+export interface TemplatePaletteChip {
+  color: string;
+  label: string;
+}
+
+export interface TemplatePresentation {
+  /** Gallery headline. */
+  name: string;
+  /** Italic storybook kicker above the name. */
+  kicker: string;
+  /** Short, inviting description. */
+  description: string;
+  /** Which miniature scene to draw in the preview card. */
+  scene: TemplateSceneKind;
+  /** Starting water colours (mirrors project data so chips stay truthful). */
+  palette: TemplatePaletteChip[];
+  /** Small feature tags. */
+  tags: string[];
+  /** Call-to-action label under the description. */
+  action: string;
+  /** Optional ribbon. */
+  badge?: string;
+}
+
+export interface RealmTemplate {
+  key: string;
+  presentation: TemplatePresentation;
+  project: Partial<MapProject>;
+}
+
+export const TEMPLATE_PRESENTATIONS: Record<string, TemplatePresentation> = {
   mythic_realm: {
-    name: 'The Sundered Realm (Mythic Continents)',
-    description: 'A grand high-fantasy world map with glacial tundra, diagonal mountain spine, lush heartlands, desert canyons, winding river systems, and heraldic shields.',
+    name: 'The Sundered Realm',
+    kicker: 'Mythic Continents',
+    description:
+      'Glacial reaches, a diagonal mountain spine, lush heartlands and sun-scorched canyons — threaded with rivers, roads and four heraldic labels.',
+    scene: 'sundered',
+    palette: [
+      { color: '#497e7c', label: 'Lagoon shallows' },
+      { color: '#152d2c', label: 'Deep water' },
+      { color: '#4a7c3a', label: 'Heartland green' },
+      { color: '#d4a259', label: 'Canyon sand' },
+    ],
+    tags: ['Rivers', 'Roads', 'Labels', 'Stamps'],
+    action: 'Unroll This Realm',
+    badge: 'Signature',
+  },
+  verdant_reach: {
+    name: 'The Verdant Reach',
+    kicker: 'Green & Gentle',
+    description:
+      'A soft green heartland ringed by young mountains, opening onto a bright lake — a warm welcome for your first kingdom.',
+    scene: 'heartland',
+    palette: [
+      { color: '#7fb6a8', label: 'Lake teal' },
+      { color: '#6f9a54', label: 'Meadow' },
+      { color: '#9c7b52', label: 'Highland rock' },
+      { color: '#e8d9b0', label: 'Parchment' },
+    ],
+    tags: ['Lake', 'Forest', 'Settlement'],
+    action: 'Unroll This Realm',
+    badge: 'Beginner friendly',
+  },
+  amber_marches: {
+    name: 'The Amber Marches',
+    kicker: 'Sun-Drenched Steppe',
+    description:
+      'Wide golden plains and a lone mesa, crossed by a dusty trade road — the frontier life of caravans, forts and watch-fires.',
+    scene: 'steppe',
+    palette: [
+      { color: '#b98a5a', label: 'Clay river' },
+      { color: '#d9b56a', label: 'Amber plain' },
+      { color: '#a0432f', label: 'Mesa rock' },
+      { color: '#8a9a5b', label: 'Scrub sage' },
+    ],
+    tags: ['Road', 'Mesa', 'Fort'],
+    action: 'Unroll This Realm',
+  },
+  blank_canvas: {
+    name: 'A Fresh Sheet',
+    kicker: 'Uncharted',
+    description:
+      'Not a single mark — just a clean parchment and a fresh pot of ink, waiting for the first coastline you dare to draw.',
+    scene: 'blank',
+    palette: [
+      { color: '#f1e2bf', label: 'Parchment' },
+      { color: '#c9b28a', label: 'Warm grain' },
+      { color: '#497e7c', label: 'Water' },
+    ],
+    tags: ['Blank', 'Your rules'],
+    action: 'Begin With Nothing',
+  },
+  blank: {
+    name: 'A Fresh Sheet',
+    kicker: 'Uncharted',
+    description:
+      'Not a single mark — just a clean parchment and a fresh pot of ink, waiting for the first coastline you dare to draw.',
+    scene: 'blank',
+    palette: [
+      { color: '#f1e2bf', label: 'Parchment' },
+      { color: '#c9b28a', label: 'Warm grain' },
+      { color: '#497e7c', label: 'Water' },
+    ],
+    tags: ['Blank', 'Your rules'],
+    action: 'Begin With Nothing',
+  },
+};
+
+/** Display order for the gallery (blank always last). */
+export const TEMPLATE_GALLERY_ORDER: string[] = [
+  'mythic_realm',
+  'verdant_reach',
+  'amber_marches',
+  'blank_canvas',
+];
+
+/** Renders a value as a CSS colour string, falling back to a warm default. */
+const colorOr = (value: string | undefined, fallback: string): string => value || fallback;
+
+export const TEMPLATES: Record<
+  string,
+  {
+    name: string;
+    description: string;
+    previewColor: string;
+    presentation: TemplatePresentation;
+    project: Partial<MapProject>;
+  }
+> = {
+  /* ------------------------------------------------------------------ */
+  /* Signature realm — preserves the original demo project data intact.  */
+  /* ------------------------------------------------------------------ */
+  mythic_realm: {
+    name: TEMPLATE_PRESENTATIONS.mythic_realm.name,
+    description: TEMPLATE_PRESENTATIONS.mythic_realm.description,
     previewColor: '#1d4845',
+    presentation: TEMPLATE_PRESENTATIONS.mythic_realm,
     project: {
       name: 'Chronicles of the Sundered Realm',
       waterDeepColor: '#152d2c',
@@ -174,10 +313,147 @@ export const TEMPLATES: Record<string, { name: string; description: string; prev
       ],
     },
   },
+
+  /* ------------------------------------------------------------------ */
+  /* Verdant Reach — warm starter composition on a clean canvas.        */
+  /* ------------------------------------------------------------------ */
+  verdant_reach: {
+    name: TEMPLATE_PRESENTATIONS.verdant_reach.name,
+    description: TEMPLATE_PRESENTATIONS.verdant_reach.description,
+    previewColor: '#6f9a54',
+    presentation: TEMPLATE_PRESENTATIONS.verdant_reach,
+    project: {
+      name: 'The Verdant Reach',
+      waterDeepColor: '#2f6f74',
+      waterShallowColor: '#7fb6a8',
+      stamps: [],
+      paths: [
+        {
+          id: 'verdant_river',
+          style: 'river',
+          width: 9,
+          color: '#5fb3c4',
+          opacity: 0.92,
+          smoothed: true,
+          points: [
+            { x: 630, y: 240 },
+            { x: 660, y: 320 },
+            { x: 640, y: 400 },
+            { x: 700, y: 470 },
+            { x: 760, y: 540 },
+          ],
+        },
+        {
+          id: 'verdant_road',
+          style: 'road',
+          width: 5,
+          color: '#9c7b52',
+          opacity: 0.85,
+          smoothed: true,
+          points: [
+            { x: 500, y: 300 },
+            { x: 590, y: 330 },
+            { x: 700, y: 320 },
+            { x: 820, y: 360 },
+          ],
+        },
+      ],
+      labels: [
+        {
+          id: 'verdant_label',
+          text: 'THE VERDANT REACH',
+          x: 700,
+          y: 120,
+          fontSize: 26,
+          fontFamily: "'Cinzel', serif",
+          color: '#fef3c7',
+          strokeColor: '#2f3a1e',
+          strokeWidth: 3,
+          rotation: 0,
+          bannerStyle: 'parchment_ribbon',
+          boxColor: '#3f5a2c',
+          boxBorderColor: '#d9c98a',
+          boxOpacity: 0.9,
+          letterSpacing: 5,
+        },
+      ],
+    },
+  },
+
+  /* ------------------------------------------------------------------ */
+  /* Amber Marches — dry frontier starter.                              */
+  /* ------------------------------------------------------------------ */
+  amber_marches: {
+    name: TEMPLATE_PRESENTATIONS.amber_marches.name,
+    description: TEMPLATE_PRESENTATIONS.amber_marches.description,
+    previewColor: '#d9b56a',
+    presentation: TEMPLATE_PRESENTATIONS.amber_marches,
+    project: {
+      name: 'The Amber Marches',
+      waterDeepColor: '#5b7f86',
+      waterShallowColor: '#b98a5a',
+      stamps: [],
+      paths: [
+        {
+          id: 'amber_road',
+          style: 'road',
+          width: 6,
+          color: '#8a5a2b',
+          opacity: 0.9,
+          smoothed: true,
+          points: [
+            { x: 380, y: 640 },
+            { x: 520, y: 560 },
+            { x: 700, y: 520 },
+            { x: 860, y: 470 },
+            { x: 1010, y: 420 },
+          ],
+        },
+        {
+          id: 'amber_river',
+          style: 'river',
+          width: 8,
+          color: '#b98a5a',
+          opacity: 0.9,
+          smoothed: true,
+          points: [
+            { x: 900, y: 250 },
+            { x: 880, y: 330 },
+            { x: 910, y: 410 },
+            { x: 950, y: 480 },
+          ],
+        },
+      ],
+      labels: [
+        {
+          id: 'amber_label',
+          text: 'THE AMBER MARCHES',
+          x: 700,
+          y: 110,
+          fontSize: 24,
+          fontFamily: "'Cinzel', serif",
+          color: '#4a2c12',
+          strokeColor: '#f6e6bd',
+          strokeWidth: 3,
+          rotation: 0,
+          bannerStyle: 'stone_plaque',
+          boxColor: '#7a4a22',
+          boxBorderColor: '#e9cf9a',
+          boxOpacity: 0.88,
+          letterSpacing: 4,
+        },
+      ],
+    },
+  },
+
+  /* ------------------------------------------------------------------ */
+  /* Blank sheet.                                                       */
+  /* ------------------------------------------------------------------ */
   blank_canvas: {
-    name: 'Pristine Blank Canvas',
-    description: 'A completely clear, untouched parchment canvas with zero stamps, paths, or labels — ready for custom cartography.',
+    name: TEMPLATE_PRESENTATIONS.blank_canvas.name,
+    description: TEMPLATE_PRESENTATIONS.blank_canvas.description,
     previewColor: '#e2d6b5',
+    presentation: TEMPLATE_PRESENTATIONS.blank_canvas,
     project: {
       name: 'New Uncharted Realm',
       waterDeepColor: '#152d2c',
@@ -187,10 +463,12 @@ export const TEMPLATES: Record<string, { name: string; description: string; prev
       labels: [],
     },
   },
+
   blank: {
-    name: 'Pristine Blank Canvas',
-    description: 'A completely clear, untouched parchment canvas with zero stamps, paths, or labels — ready for custom cartography.',
+    name: TEMPLATE_PRESENTATIONS.blank.name,
+    description: TEMPLATE_PRESENTATIONS.blank.description,
     previewColor: '#e2d6b5',
+    presentation: TEMPLATE_PRESENTATIONS.blank,
     project: {
       name: 'New Uncharted Realm',
       waterDeepColor: '#152d2c',
@@ -201,3 +479,5 @@ export const TEMPLATES: Record<string, { name: string; description: string; prev
     },
   },
 };
+
+export { colorOr };

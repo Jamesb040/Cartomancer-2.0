@@ -1,0 +1,272 @@
+/* ============================================================================
+ * Cartomancer — Modal shells & overlays
+ * Every dialog uses the same warm shell: dimmed table, parchment card,
+ * brass-rimmed icon medallion, storybook header and a ruled footer band.
+ * ========================================================================= */
+
+/* Dimmed workshop behind the dialog */
+.cm-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background:
+    radial-gradient(ellipse at 50% 40%, rgba(0, 0, 0, 0) 30%, rgba(0, 0, 0, 0.28) 100%),
+    color-mix(in srgb, var(--scrim-color) 72%, transparent);
+  backdrop-filter: blur(6px);
+  animation: cm-fade-in 170ms ease both;
+}
+
+/* The parchment card itself */
+.cm-modal {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-height: 92vh;
+  overflow: hidden;
+  border-radius: 16px;
+  color: var(--text-body);
+  background:
+    linear-gradient(180deg, rgba(255, 246, 224, 0.5), rgba(255, 246, 224, 0) 120px),
+    var(--surface-1);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-float);
+  animation: cm-modal-in 220ms cubic-bezier(0.22, 0.9, 0.3, 1) both;
+  position: relative;
+}
+
+/* Inner brass hairline — the "double frame" of a storybook plate */
+.cm-modal::before {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  border-radius: 12px;
+  border: 1px solid rgba(217, 167, 87, 0.16);
+  pointer-events: none;
+  z-index: 0;
+}
+
+[data-theme='parchment'] .cm-modal {
+  background:
+    linear-gradient(180deg, rgba(255, 251, 240, 0.9), rgba(255, 251, 240, 0) 140px),
+    var(--surface-1);
+}
+
+/* ---------------------------------------------------------------------------
+ * Header
+ * ------------------------------------------------------------------------- */
+.cm-modal-header {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 18px;
+  background:
+    linear-gradient(90deg, var(--surface-band), var(--surface-2) 55%, var(--surface-band));
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.cm-modal-header::after {
+  content: '';
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: -1px;
+  height: 1px;
+  background: var(--hairline-warm);
+  opacity: 0.55;
+}
+
+.cm-modal-medallion {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  color: var(--brass-text);
+  background:
+    radial-gradient(circle at 34% 26%, rgba(255, 240, 205, 0.3), rgba(255, 240, 205, 0) 55%),
+    linear-gradient(180deg, var(--surface-3), var(--chip-ink-bg));
+  border: 1px solid rgba(217, 167, 87, 0.5);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 244, 214, 0.2),
+    0 2px 6px rgba(0, 0, 0, 0.4),
+    0 0 0 4px var(--brass-wash);
+}
+
+.cm-modal-medallion[data-tone='sage'] {
+  color: var(--sage-text);
+  border-color: rgba(143, 169, 123, 0.5);
+  box-shadow: inset 0 1px 0 rgba(240, 250, 232, 0.2), 0 2px 6px rgba(0, 0, 0, 0.4),
+    0 0 0 4px var(--sage-wash);
+}
+
+.cm-modal-medallion[data-tone='clay'] {
+  color: var(--terracotta-text);
+  border-color: rgba(201, 123, 90, 0.5);
+  box-shadow: inset 0 1px 0 rgba(255, 234, 224, 0.2), 0 2px 6px rgba(0, 0, 0, 0.4),
+    0 0 0 4px var(--terracotta-wash);
+}
+
+.cm-modal-title {
+  font-family: var(--font-display);
+  font-variation-settings: 'SOFT' 70, 'WONK' 0, 'opsz' 32;
+  font-size: 19px;
+  font-weight: 640;
+  letter-spacing: 0.005em;
+  color: var(--text-strong);
+  line-height: 1.2;
+}
+
+.cm-modal-subtitle {
+  margin-top: 1px;
+  font-size: 11.5px;
+  color: var(--text-muted);
+  line-height: 1.35;
+}
+
+/* ---------------------------------------------------------------------------
+ * Body & footer
+ * ------------------------------------------------------------------------- */
+.cm-modal-body {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  overflow-y: auto;
+  padding: 18px;
+}
+
+.cm-modal-footer {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 18px;
+  background: var(--surface-band);
+  border-top: 1px solid var(--border-subtle);
+}
+
+/* ---------------------------------------------------------------------------
+ * Small helpers used inside modals
+ * ------------------------------------------------------------------------- */
+.cm-modal-close {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  color: var(--text-muted);
+  transition: background 140ms ease, color 140ms ease, transform 120ms ease;
+  cursor: pointer;
+}
+
+.cm-modal-close:hover {
+  background: var(--danger-wash);
+  color: var(--danger-text);
+}
+
+.cm-modal-close:active {
+  transform: scale(0.92);
+}
+
+/* Empty state */
+.cm-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 40px 24px;
+  text-align: center;
+  border-radius: 14px;
+  border: 1px dashed var(--border-strong);
+  background: var(--brass-wash);
+  color: var(--text-muted);
+}
+
+.cm-empty-title {
+  font-family: var(--font-display);
+  font-variation-settings: 'SOFT' 70, 'opsz' 24;
+  font-size: 16px;
+  font-weight: 620;
+  color: var(--text-strong);
+}
+
+.cm-empty-body {
+  font-size: 12px;
+  max-width: 340px;
+  line-height: 1.5;
+}
+
+/* ---------------------------------------------------------------------------
+ * Tabs & pills used by modals
+ * ------------------------------------------------------------------------- */
+.cm-tab {
+  padding: 7px 13px;
+  border-radius: 9px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  border: 1px solid transparent;
+  transition: all 150ms ease;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.cm-tab:hover {
+  color: var(--text-strong);
+  background: var(--surface-3);
+}
+
+.cm-tab[data-active='true'] {
+  color: var(--brass-text);
+  background: var(--brass-wash);
+  border-color: rgba(217, 167, 87, 0.35);
+}
+
+/* ---------------------------------------------------------------------------
+ * Confirmation / message inline banner
+ * ------------------------------------------------------------------------- */
+.cm-banner-sage {
+  background: var(--sage-wash);
+  border: 1px solid rgba(143, 169, 123, 0.32);
+  color: var(--sage-text);
+  border-radius: 10px;
+}
+
+.cm-banner-clay {
+  background: var(--terracotta-wash);
+  border: 1px solid rgba(201, 123, 90, 0.32);
+  color: var(--terracotta-text);
+  border-radius: 10px;
+}
+
+/* ---------------------------------------------------------------------------
+ * Template gallery cards
+ * ------------------------------------------------------------------------- */
+.cm-template-card {
+  isolation: isolate;
+  will-change: transform;
+}
+
+.cm-template-card:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.cm-template-preview {
+  aspect-ratio: 240 / 152;
+  background: var(--surface-inset);
+}
+
+.cm-template-badge {
+  backdrop-filter: blur(3px);
+}

@@ -1,0 +1,223 @@
+/* ============================================================================
+ * Cartomancer — The drafting table
+ * ----------------------------------------------------------------------------
+ * The map viewport is dressed as a felt-topped drafting table with a warm dot
+ * grid and vignette. The canvas itself becomes a paper sheet: leather mount,
+ * paper gutter, burnished brass corner brackets, elevation shadow and a soft
+ * "mirror echo" reflection beneath.
+ *
+ * IMPORTANT: none of these nodes carry `transform`, `filter` or `perspective`
+ * — `getBoundingClientRect()` based coordinate mapping stays exact.
+ * ========================================================================= */
+
+/* ---------------------------------------------------------------------------
+ * Table felt
+ * ------------------------------------------------------------------------- */
+.studio-viewport-grid {
+  position: relative;
+  background-color: var(--surface-table);
+  background-image:
+    radial-gradient(circle at 50% 38%, rgba(255, 231, 186, 0.05), rgba(0, 0, 0, 0) 62%),
+    radial-gradient(var(--grid-dot) 1px, transparent 1.4px),
+    radial-gradient(var(--grid-dot-faint) 1px, transparent 1.4px);
+  background-size: 100% 100%, 30px 30px, 10px 10px;
+  background-position: 0 0, 4px 4px, 0 0;
+}
+
+/* Table vignette — keeps the eye on the sheet */
+.studio-viewport-grid::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  background: radial-gradient(
+    ellipse at 50% 42%,
+    rgba(0, 0, 0, 0) 46%,
+    var(--table-vignette) 100%
+  );
+  box-shadow: inset 0 0 90px rgba(0, 0, 0, 0.22);
+}
+
+/* ---------------------------------------------------------------------------
+ * The sheet
+ * ------------------------------------------------------------------------- */
+.cm-sheet-frame {
+  position: relative;
+  border-radius: 3px;
+  background: var(--sheet-paper-rim);
+  padding: 3px;
+  box-shadow:
+    var(--shadow-sheet),
+    0 0 0 1px rgba(0, 0, 0, 0.55),
+    0 0 0 2px rgba(217, 167, 87, 0.12);
+}
+
+/* Leather mount ring directly around the paper gutter */
+.cm-sheet-frame::before {
+  content: '';
+  position: absolute;
+  inset: -9px;
+  border-radius: 7px;
+  background:
+    linear-gradient(180deg, rgba(255, 236, 200, 0.05), rgba(0, 0, 0, 0) 40%),
+    var(--sheet-edge);
+  border: 1px solid rgba(0, 0, 0, 0.6);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 244, 214, 0.07),
+    0 10px 26px -12px rgba(0, 0, 0, 0.85);
+  pointer-events: none;
+}
+
+/* Soft landing reflection of the sheet on the felt */
+.cm-sheet-shadow {
+  position: absolute;
+  left: 3%;
+  right: 3%;
+  top: calc(100% + 18px);
+  height: 64px;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(0, 0, 0, 0.5),
+    rgba(0, 0, 0, 0.18) 45%,
+    rgba(0, 0, 0, 0) 72%
+  );
+  filter: blur(14px);
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+[data-theme='parchment'] .cm-sheet-shadow {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(80, 58, 30, 0.35),
+    rgba(80, 58, 30, 0.12) 45%,
+    rgba(80, 58, 30, 0) 72%
+  );
+}
+
+/* Lift the paper slightly on hover of the table — pure affordance candy */
+.cm-sheet-frame:hover {
+  box-shadow:
+    var(--shadow-sheet),
+    0 0 0 1px rgba(0, 0, 0, 0.55),
+    0 0 0 2px rgba(217, 167, 87, 0.2),
+    0 0 28px rgba(217, 167, 87, 0.1);
+}
+
+/* ---------------------------------------------------------------------------
+ * Brass corner brackets framing the sheet
+ * ------------------------------------------------------------------------- */
+.cm-corner {
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  pointer-events: none;
+  z-index: 5;
+  opacity: 0.95;
+  background:
+    linear-gradient(var(--brass), var(--brass-deep));
+  -webkit-mask:
+    linear-gradient(#000 0 0) top left / 20px 2px no-repeat,
+    linear-gradient(#000 0 0) top left / 2px 20px no-repeat;
+  mask:
+    linear-gradient(#000 0 0) top left / 20px 2px no-repeat,
+    linear-gradient(#000 0 0) top left / 2px 20px no-repeat;
+}
+
+.cm-corner-tl { top: 5px; left: 5px; }
+.cm-corner-tr { top: 5px; right: 5px; transform: scaleX(-1); }
+.cm-corner-bl { bottom: 5px; left: 5px; transform: scaleY(-1); }
+.cm-corner-br { bottom: 5px; right: 5px; transform: scale(-1, -1); }
+
+/* ---------------------------------------------------------------------------
+ * The canvas gets a paper rim; drop the old ring/hairline utilities.
+ * ------------------------------------------------------------------------- */
+#main-map-canvas {
+  display: block;
+  border-radius: 2px;
+  box-shadow: none !important;
+  outline: none;
+  background: var(--surface-inset);
+}
+
+/* ---------------------------------------------------------------------------
+ * Selection aids (marquee, brush ring) — warmer, still 1-px crisp
+ * ------------------------------------------------------------------------- */
+#selection-marquee {
+  border: 1px solid var(--brass) !important;
+  background: var(--brass-wash) !important;
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35);
+}
+
+#brush-cursor-preview {
+  border-color: rgba(239, 197, 126, 0.9) !important;
+  background: rgba(217, 167, 87, 0.08) !important;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35), 0 0 12px rgba(217, 167, 87, 0.25);
+}
+
+/* Eyedropper hint bubble keeps its place, gains the warm shell */
+#map-viewport .cm-eyedropper-hint {
+  border-color: rgba(176, 141, 156, 0.6) !important;
+}
+
+/* ---------------------------------------------------------------------------
+ * Minimap navigator material
+ * ------------------------------------------------------------------------- */
+.cm-minimap {
+  background: color-mix(in srgb, var(--surface-2) 92%, transparent);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  box-shadow: var(--shadow-lift);
+}
+
+.cm-minimap-header {
+  padding: 6px 9px;
+  background: var(--surface-band);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.cm-minimap-stage {
+  padding: 8px;
+  background: var(--surface-inset);
+}
+
+.cm-minimap-footer {
+  padding: 6px 8px;
+  background: var(--surface-band);
+  border-top: 1px solid var(--border-subtle);
+}
+
+.cm-size-chip {
+  padding: 2px 6px;
+  border-radius: 6px;
+  font-size: 9.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+  background: var(--surface-3);
+  border: 1px solid var(--border-subtle);
+  transition: all 140ms ease;
+  cursor: pointer;
+}
+
+.cm-size-chip:hover {
+  color: var(--text-strong);
+  border-color: var(--border-strong);
+}
+
+.cm-size-chip[data-active='true'] {
+  color: var(--text-on-accent);
+  background: linear-gradient(180deg, var(--brass-strong), var(--brass));
+  border-color: var(--brass-deep);
+  box-shadow: inset 0 1px 0 rgba(255, 248, 230, 0.5);
+}
+
+.cm-minimap-viewport-chip {
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.35);
+}

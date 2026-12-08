@@ -287,43 +287,43 @@ export const MapImportModal: React.FC<MapImportModalProps> = ({
   return (
     <div
       id="map-import-modal-backdrop"
-      className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 select-none"
+      className="cm-overlay"
     >
       <div
         id="map-import-modal"
-        className="bg-[#FDF6E3] border-2 border-[#E2D6B5] rounded-xl shadow-2xl w-full max-w-4xl overflow-hidden text-slate-800 flex flex-col max-h-[92vh]"
+        className="cm-modal modal-shell max-w-4xl"
       >
         {/* Header */}
-        <div className="px-6 py-4 bg-gradient-to-r from-[#F4EBD0] via-[#FDF6E3] to-[#F4EBD0] border-b border-[#E2D6B5] flex items-center justify-between">
+        <div className="cm-modal-header">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-lg bg-[#00BBF9]/15 border border-[#00BBF9]/40 flex items-center justify-center text-[#0077B6]">
+            <div className="cm-modal-medallion">
               <Compass className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="font-['Cinzel'] font-bold text-lg text-slate-800 tracking-wider">
+              <h2 className="cm-modal-title">
                 Import Map / Extract Terrain Outline
               </h2>
-              <p className="text-xs text-slate-600">
+              <p className="cm-modal-subtitle">
                 Upload sketches, coastlines, or existing maps to extract editable landmasses or trace blueprints
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 text-slate-500 hover:text-slate-800 hover:bg-white rounded-lg transition-colors"
+            className="cm-modal-close"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Mode Selector */}
-        <div className="px-6 pt-3 border-b border-[#E2D6B5] flex gap-3 bg-[#F9F3DF]/60">
+        <div className="px-6 pt-3 border-b border-line flex gap-3 bg-card/60">
           <button
             onClick={() => setActiveMode('extract_outline')}
             className={`pb-2.5 text-xs font-bold flex items-center gap-1.5 border-b-2 transition-all ${
               activeMode === 'extract_outline'
-                ? 'border-[#FF7E5F] text-[#D9480F]'
-                : 'border-transparent text-slate-600 hover:text-slate-900'
+                ? 'border-[#c97b5a] text-clay'
+                : 'border-transparent text-ink-mute hover:text-ink'
             }`}
           >
             <Sparkles className="w-4 h-4" />
@@ -333,8 +333,8 @@ export const MapImportModal: React.FC<MapImportModalProps> = ({
             onClick={() => setActiveMode('reference_trace')}
             className={`pb-2.5 text-xs font-bold flex items-center gap-1.5 border-b-2 transition-all ${
               activeMode === 'reference_trace'
-                ? 'border-[#00BBF9] text-[#0077B6]'
-                : 'border-transparent text-slate-600 hover:text-slate-900'
+                ? 'border-info text-info'
+                : 'border-transparent text-ink-mute hover:text-ink'
             }`}
           >
             <Eye className="w-4 h-4" />
@@ -345,7 +345,7 @@ export const MapImportModal: React.FC<MapImportModalProps> = ({
             className={`pb-2.5 text-xs font-bold flex items-center gap-1.5 border-b-2 transition-all ${
               activeMode === 'finished_map'
                 ? 'border-[#8b5cf6] text-[#6d28d9]'
-                : 'border-transparent text-slate-600 hover:text-slate-900'
+                : 'border-transparent text-ink-mute hover:text-ink'
             }`}
           >
             <FileUp className="w-4 h-4" />
@@ -354,7 +354,7 @@ export const MapImportModal: React.FC<MapImportModalProps> = ({
           <button
             onClick={() => setActiveMode('sampled_brush')}
             className={`pb-2.5 text-xs font-bold flex items-center gap-1.5 border-b-2 transition-all ${
-              activeMode === 'sampled_brush' ? 'border-[#f97316] text-[#c2410c]' : 'border-transparent text-slate-600 hover:text-slate-900'
+              activeMode === 'sampled_brush' ? 'border-[#f97316] text-[#c2410c]' : 'border-transparent text-ink-mute hover:text-ink'
             }`}
           >
             <Paintbrush className="w-4 h-4" />
@@ -364,8 +364,8 @@ export const MapImportModal: React.FC<MapImportModalProps> = ({
             onClick={() => setActiveMode('base_texture')}
             className={`pb-2.5 text-xs font-bold flex items-center gap-1.5 border-b-2 transition-all ${
               activeMode === 'base_texture'
-                ? 'border-[#00F5D4] text-[#059669]'
-                : 'border-transparent text-slate-600 hover:text-slate-900'
+                ? 'border-info text-[#059669]'
+                : 'border-transparent text-ink-mute hover:text-ink'
             }`}
           >
             <Layers className="w-4 h-4" />
@@ -379,15 +379,15 @@ export const MapImportModal: React.FC<MapImportModalProps> = ({
           {!imageSrc ? (
             <div
               onClick={() => fileInputRef.current?.click()}
-              className="border-2 border-dashed border-[#E2D6B5] hover:border-[#FF7E5F] bg-white rounded-xl p-10 flex flex-col items-center justify-center cursor-pointer transition-all hover:bg-[#FF7E5F]/5 group text-center"
+              className="border-2 border-dashed border-line hover:border-[#c97b5a] bg-card rounded-xl p-10 flex flex-col items-center justify-center cursor-pointer transition-all hover:bg-[#c97b5a]/5 group text-center"
             >
-              <div className="w-14 h-14 rounded-full bg-[#00BBF9]/15 text-[#0077B6] flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
+              <div className="w-14 h-14 rounded-full bg-[#86afa6]/15 text-info flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
                 <Upload className="w-7 h-7" />
               </div>
-              <h3 className="text-sm font-bold text-slate-800 mb-1">
+              <h3 className="text-sm font-bold text-ink mb-1">
                 Click or Drop Map Image Here (PNG, JPG, WebP)
               </h3>
-              <p className="text-xs text-slate-500 max-w-md">
+              <p className="text-xs text-ink-mute max-w-md">
                 Upload any hand-drawn map sketch, black-and-white continent outline, or fantasy map screenshot to convert into an editable realm
               </p>
               <input
@@ -403,17 +403,17 @@ export const MapImportModal: React.FC<MapImportModalProps> = ({
               {/* Dual Canvas Live Preview */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {/* Left: Source Image */}
-                <div className="p-3 bg-white rounded-xl border border-[#E2D6B5] flex flex-col gap-2">
-                  <div className="flex items-center justify-between text-xs font-bold text-slate-700">
+                <div className="p-3 bg-card rounded-xl border border-line flex flex-col gap-2">
+                  <div className="flex items-center justify-between text-xs font-bold text-ink-soft">
                     <span>Original Uploaded Image:</span>
                     <button
                       onClick={() => fileInputRef.current?.click()}
-                      className="text-[#FF7E5F] hover:underline text-[11px]"
+                      className="text-clay hover:underline text-[11px]"
                     >
                       Change Image
                     </button>
                   </div>
-                  <div className="w-full h-52 bg-slate-900/5 rounded-lg border border-black/10 flex items-center justify-center overflow-hidden">
+                  <div className="w-full h-52 bg-well/5 rounded-lg border border-black/10 flex items-center justify-center overflow-hidden">
                     <canvas
                       ref={originalCanvasRef}
                       className="max-h-full max-w-full object-contain"
@@ -422,17 +422,17 @@ export const MapImportModal: React.FC<MapImportModalProps> = ({
                 </div>
 
                 {/* Right: Real-time Extracted Result Preview */}
-                <div className="p-3 bg-white rounded-xl border border-[#E2D6B5] flex flex-col gap-2">
-                  <div className="flex items-center justify-between text-xs font-bold text-slate-700">
+                <div className="p-3 bg-card rounded-xl border border-line flex flex-col gap-2">
+                  <div className="flex items-center justify-between text-xs font-bold text-ink-soft">
                     <span className="flex items-center gap-1.5">
-                      <Sparkles className="w-3.5 h-3.5 text-[#FF7E5F]" />
+                      <Sparkles className="w-3.5 h-3.5 text-clay" />
                       <span>Extracted Landmass Preview (Live):</span>
                     </span>
-                    <span className="text-[10px] text-slate-500 font-mono">
+                    <span className="text-[10px] text-ink-mute cm-num">
                       Land: Gold | Water: Navy
                     </span>
                   </div>
-                  <div className="w-full h-52 bg-slate-900/5 rounded-lg border border-black/10 flex items-center justify-center overflow-hidden">
+                  <div className="w-full h-52 bg-well/5 rounded-lg border border-black/10 flex items-center justify-center overflow-hidden">
                     <canvas
                       ref={previewCanvasRef}
                       className="max-h-full max-w-full object-contain"
@@ -443,13 +443,13 @@ export const MapImportModal: React.FC<MapImportModalProps> = ({
 
               {/* Extraction Parameters Toolbar */}
               {activeMode === 'extract_outline' && (
-                <div className="p-4 bg-white rounded-xl border border-[#E2D6B5] space-y-3">
+                <div className="p-4 bg-card rounded-xl border border-line space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
-                      <SlidersHorizontal className="w-4 h-4 text-[#FF7E5F]" />
+                    <span className="text-xs font-bold text-ink flex items-center gap-1.5">
+                      <SlidersHorizontal className="w-4 h-4 text-clay" />
                       <span>Outline Extraction Sensitivity:</span>
                     </span>
-                    <span className="text-xs font-mono font-bold text-slate-700">
+                    <span className="text-xs cm-num font-bold text-ink-soft">
                       Threshold: {threshold} / 255
                     </span>
                   </div>
@@ -460,16 +460,16 @@ export const MapImportModal: React.FC<MapImportModalProps> = ({
                     max="245"
                     value={threshold}
                     onChange={(e) => setThreshold(Number(e.target.value))}
-                    className="w-full accent-[#FF7E5F] cursor-pointer"
+                    className="w-full accent-[#c97b5a] cursor-pointer"
                   />
 
-                  <div className="flex flex-wrap items-center gap-4 pt-1 text-xs text-slate-700">
+                  <div className="flex flex-wrap items-center gap-4 pt-1 text-xs text-ink-soft">
                     <label className="flex items-center gap-1.5 cursor-pointer">
                       <input
                         type="checkbox"
                         checked={invertMask}
                         onChange={(e) => setInvertMask(e.target.checked)}
-                        className="rounded accent-[#FF7E5F]"
+                        className="rounded accent-[#c97b5a]"
                       />
                       <span>Invert Land / Water detection</span>
                     </label>
@@ -479,7 +479,7 @@ export const MapImportModal: React.FC<MapImportModalProps> = ({
                         type="checkbox"
                         checked={useAlphaChannel}
                         onChange={(e) => setUseAlphaChannel(e.target.checked)}
-                        className="rounded accent-[#FF7E5F]"
+                        className="rounded accent-[#c97b5a]"
                       />
                       <span>Use PNG Transparency / Alpha Channel</span>
                     </label>
@@ -489,15 +489,15 @@ export const MapImportModal: React.FC<MapImportModalProps> = ({
 
               {/* Reference Blueprint Parameters Toolbar */}
               {activeMode === 'reference_trace' && (
-                <div className="p-4 bg-white rounded-xl border border-[#E2D6B5] space-y-3">
-                  <div className="text-xs font-bold text-slate-800">
+                <div className="p-4 bg-card rounded-xl border border-line space-y-3">
+                  <div className="text-xs font-bold text-ink">
                     Configure Trace Blueprint Overlay:
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <div className="flex justify-between text-xs text-slate-600 mb-1">
+                      <div className="flex justify-between cm-modal-subtitle mb-1">
                         <span>Blueprint Opacity:</span>
-                        <span className="font-mono">{Math.round(refOpacity * 100)}%</span>
+                        <span className="cm-num">{Math.round(refOpacity * 100)}%</span>
                       </div>
                       <input
                         type="range"
@@ -506,12 +506,12 @@ export const MapImportModal: React.FC<MapImportModalProps> = ({
                         step="0.05"
                         value={refOpacity}
                         onChange={(e) => setRefOpacity(Number(e.target.value))}
-                        className="w-full accent-[#00BBF9] cursor-pointer"
+                        className="w-full accent-[#86afa6] cursor-pointer"
                       />
                     </div>
 
                     <div>
-                      <label className="text-xs text-slate-600 block mb-1">
+                      <label className="cm-modal-subtitle block mb-1">
                         Blend Mode:
                       </label>
                       <select
@@ -519,7 +519,7 @@ export const MapImportModal: React.FC<MapImportModalProps> = ({
                         onChange={(e) =>
                           setRefBlendMode(e.target.value as ReferenceMapConfig['blendMode'])
                         }
-                        className="w-full px-2.5 py-1 text-xs rounded border border-[#E2D6B5] bg-white focus:outline-none"
+                        className="w-full px-2.5 py-1 text-xs rounded border border-line bg-card focus:outline-none"
                       >
                         <option value="multiply">Multiply (Dark sketch on parchment)</option>
                         <option value="normal">Normal (Direct overlay)</option>
@@ -528,7 +528,7 @@ export const MapImportModal: React.FC<MapImportModalProps> = ({
                       </select>
                     </div>
                   </div>
-                  <p className="text-[11px] text-slate-500">
+                  <p className="text-[11px] text-ink-mute">
                     This keeps your current map completely intact and overlays your sketch as a reference guide. You can trace coastlines, place mountains, and paint biomes right over it!
                   </p>
                 </div>
@@ -536,30 +536,30 @@ export const MapImportModal: React.FC<MapImportModalProps> = ({
 
               {/* Sampled Brush Texture Mode */}
               {activeMode === 'sampled_brush' && (
-                <div className="p-4 bg-white rounded-xl border border-orange-200 space-y-3">
+                <div className="p-4 bg-card rounded-xl border border-orange-200 space-y-3">
                   <div className="text-xs font-bold text-orange-900">Create a reusable brush texture</div>
-                  <p className="text-[11px] text-slate-600">A centered square crop is taken from the image, not the whole image. The crop becomes a tiled brush texture and leaves the original import workflow untouched.</p>
-                  {imageSrc && <div className="h-32 rounded-lg border border-orange-200 overflow-hidden bg-slate-100" style={{ backgroundImage: `url(${imageSrc})`, backgroundRepeat: 'no-repeat', backgroundSize: `${100 / sampleCrop}%`, backgroundPosition: `${sampleOffsetX * 100}% ${sampleOffsetY * 100}%` }} />}
+                  <p className="text-[11px] text-ink-mute">A centered square crop is taken from the image, not the whole image. The crop becomes a tiled brush texture and leaves the original import workflow untouched.</p>
+                  {imageSrc && <div className="h-32 rounded-lg border border-orange-200 overflow-hidden bg-well" style={{ backgroundImage: `url(${imageSrc})`, backgroundRepeat: 'no-repeat', backgroundSize: `${100 / sampleCrop}%`, backgroundPosition: `${sampleOffsetX * 100}% ${sampleOffsetY * 100}%` }} />}
                   <div>
-                    <div className="flex justify-between text-xs text-slate-600 mb-1"><span>Crop size</span><span>{Math.round(sampleCrop * 100)}%</span></div>
+                    <div className="flex justify-between cm-modal-subtitle mb-1"><span>Crop size</span><span>{Math.round(sampleCrop * 100)}%</span></div>
                     <input type="range" min="0.1" max="1" step="0.05" value={sampleCrop} onChange={(e) => setSampleCrop(Number(e.target.value))} className="w-full accent-orange-600" />
                   </div>
                   <div className="grid grid-cols-2 gap-2">
-                    <label className="text-[10px] text-slate-600">Horizontal position<input type="range" min="0" max="1" step="0.01" value={sampleOffsetX} onChange={(e) => setSampleOffsetX(Number(e.target.value))} className="w-full accent-orange-600" /></label>
-                    <label className="text-[10px] text-slate-600">Vertical position<input type="range" min="0" max="1" step="0.01" value={sampleOffsetY} onChange={(e) => setSampleOffsetY(Number(e.target.value))} className="w-full accent-orange-600" /></label>
+                    <label className="text-[10px] text-ink-mute">Horizontal position<input type="range" min="0" max="1" step="0.01" value={sampleOffsetX} onChange={(e) => setSampleOffsetX(Number(e.target.value))} className="w-full accent-orange-600" /></label>
+                    <label className="text-[10px] text-ink-mute">Vertical position<input type="range" min="0" max="1" step="0.01" value={sampleOffsetY} onChange={(e) => setSampleOffsetY(Number(e.target.value))} className="w-full accent-orange-600" /></label>
                   </div>
                   <div>
-                    <div className="flex justify-between text-xs text-slate-600 mb-1"><span>Brush tile scale</span><span>{sampleTileScale}px</span></div>
+                    <div className="flex justify-between cm-modal-subtitle mb-1"><span>Brush tile scale</span><span>{sampleTileScale}px</span></div>
                     <input type="range" min="24" max="256" step="8" value={sampleTileScale} onChange={(e) => setSampleTileScale(Number(e.target.value))} className="w-full accent-orange-600" />
                   </div>
-                  <div className="flex gap-2"><button onClick={() => setSampleTarget('land')} className={`flex-1 rounded border px-2 py-1.5 text-[10px] font-semibold ${sampleTarget === 'land' ? 'bg-emerald-100 border-emerald-500 text-emerald-900' : 'bg-white border-slate-200'}`}>Land texture</button><button onClick={() => setSampleTarget('water')} className={`flex-1 rounded border px-2 py-1.5 text-[10px] font-semibold ${sampleTarget === 'water' ? 'bg-blue-100 border-blue-500 text-blue-900' : 'bg-white border-slate-200'}`}>Water texture</button></div>
+                  <div className="flex gap-2"><button onClick={() => setSampleTarget('land')} className={`flex-1 rounded border px-2 py-1.5 text-[10px] font-semibold ${sampleTarget === 'land' ? 'bg-[var(--sage-wash)] border-sage text-emerald-900' : 'bg-card border-line'}`}>Land texture</button><button onClick={() => setSampleTarget('water')} className={`flex-1 rounded border px-2 py-1.5 text-[10px] font-semibold ${sampleTarget === 'water' ? 'bg-[var(--info-wash)] border-info text-info' : 'bg-card border-line'}`}>Water texture</button></div>
                 </div>
               )}
 
               {/* Base Texture Mode */}
               {activeMode === 'base_texture' && (
-                <div className="p-4 bg-white rounded-xl border border-[#E2D6B5]">
-                  <p className="text-xs text-slate-600 leading-relaxed">
+                <div className="p-4 bg-card rounded-xl border border-line">
+                  <p className="cm-modal-subtitle leading-relaxed">
                     This mode draws the uploaded image directly onto your map's active terrain texture layer, clipped inside your existing coastlines.
                   </p>
                 </div>
@@ -577,10 +577,10 @@ export const MapImportModal: React.FC<MapImportModalProps> = ({
         </div>
 
         {/* Footer Actions */}
-        <div className="px-6 py-3 bg-[#F4EBD0] border-t border-[#E2D6B5] flex items-center justify-between">
+        <div className="cm-modal-footer">
           <button
             onClick={onClose}
-            className="px-4 py-1.5 bg-white hover:bg-slate-100 text-slate-700 font-semibold rounded-lg text-xs border border-[#E2D6B5] transition-colors"
+            className="cm-btn cm-btn-quiet"
           >
             Cancel
           </button>
@@ -590,7 +590,7 @@ export const MapImportModal: React.FC<MapImportModalProps> = ({
               {activeMode === 'extract_outline' && (
                 <button
                   onClick={handleApplyMask}
-                  className="px-5 py-1.5 bg-gradient-to-r from-[#FF7E5F] to-[#FEB47B] hover:from-[#f86c4a] hover:to-[#fea360] text-white font-bold rounded-lg text-xs transition-colors shadow-xs flex items-center gap-1.5 cursor-pointer"
+                  className="px-5 py-1.5 bg-[linear-gradient(180deg,var(--brass-btn-from),var(--brass-btn-to))] hover:brightness-105 text-[var(--text-on-accent)] font-bold rounded-lg text-xs transition-colors shadow-xs flex items-center gap-1.5 cursor-pointer"
                 >
                   <Check className="w-4 h-4" />
                   <span>Apply as Realm Landmass</span>
@@ -600,7 +600,7 @@ export const MapImportModal: React.FC<MapImportModalProps> = ({
               {activeMode === 'reference_trace' && (
                 <button
                   onClick={handleApplyReferenceMap}
-                  className="px-5 py-1.5 bg-gradient-to-r from-[#00BBF9] to-[#00F5D4] hover:from-[#0096c7] hover:to-[#05d5aa] text-slate-900 font-bold rounded-lg text-xs transition-colors shadow-xs flex items-center gap-1.5"
+                  className="px-5 py-1.5 bg-[linear-gradient(90deg,var(--surface-2),var(--surface-1))] from-[#86afa6] to-[#8fd0c4] hover:from-[#0096c7] hover:to-[#05d5aa] text-ink font-bold rounded-lg text-xs transition-colors shadow-xs flex items-center gap-1.5"
                 >
                   <Eye className="w-4 h-4" />
                   <span>Set as Trace Blueprint</span>
@@ -610,7 +610,7 @@ export const MapImportModal: React.FC<MapImportModalProps> = ({
               {activeMode === 'finished_map' && (
                 <button
                   onClick={handleApplyFinishedMap}
-                  className="px-5 py-1.5 bg-gradient-to-r from-[#8b5cf6] to-[#c084fc] text-white font-bold rounded-lg text-xs transition-colors shadow-xs flex items-center gap-1.5"
+                  className="px-5 py-1.5 bg-[linear-gradient(90deg,var(--plum-wash),var(--brass-wash))] text-ink font-bold rounded-lg text-xs transition-colors shadow-xs flex items-center gap-1.5"
                 >
                   <FileUp className="w-4 h-4" />
                   <span>Use as Finished Map Layer</span>
@@ -620,7 +620,7 @@ export const MapImportModal: React.FC<MapImportModalProps> = ({
               {activeMode === 'sampled_brush' && (
                 <button
                   onClick={handleApplySampledTexture}
-                  className="px-5 py-1.5 bg-gradient-to-r from-[#f97316] to-[#fb923c] text-white font-bold rounded-lg text-xs transition-colors shadow-xs flex items-center gap-1.5"
+                  className="px-5 py-1.5 bg-[linear-gradient(180deg,var(--terracotta-strong),var(--terracotta))] text-ink font-bold rounded-lg text-xs transition-colors shadow-xs flex items-center gap-1.5"
                 >
                   <Paintbrush className="w-4 h-4" />
                   <span>Create Brush Texture</span>
@@ -630,7 +630,7 @@ export const MapImportModal: React.FC<MapImportModalProps> = ({
               {activeMode === 'base_texture' && (
                 <button
                   onClick={handleApplyTexture}
-                  className="px-5 py-1.5 bg-gradient-to-r from-[#00F5D4] to-[#00BBF9] text-slate-900 font-bold rounded-lg text-xs transition-colors shadow-xs flex items-center gap-1.5"
+                  className="px-5 py-1.5 bg-[var(--info-wash)] text-ink font-bold rounded-lg text-xs transition-colors shadow-xs flex items-center gap-1.5"
                 >
                   <Check className="w-4 h-4" />
                   <span>Apply to Terrain Layer</span>

@@ -64,6 +64,8 @@ import { useTransformManager } from './hooks/useTransformManager';
 import { useEraser } from './hooks/useEraser';
 import { useAutosave } from './hooks/useAutosave';
 import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts';
+import { useUiTheme } from './hooks/useUiTheme';
+import { Compass } from 'lucide-react';
 
 // Subcomponents
 import { Navbar } from './components/Navbar';
@@ -88,6 +90,10 @@ const safeProjectFilename = (name: string): string =>
   name.trim().toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') || 'cartomancer_map';
 
 export default function App() {
+  // --- Workshop Lighting (presentation-only theme state) ---
+  const { theme: uiTheme, toggleTheme: toggleUiTheme, setPreference: setUiThemePreference } =
+    useUiTheme();
+
   // --- Project Configuration ---
   const [projectName, setProjectName] = useState('Realm of Eldoria');
   const [dimensions, setDimensions] = useState<CanvasDimensions>(DEFAULT_DIMENSIONS);
@@ -495,6 +501,16 @@ export default function App() {
     mapStageRef,
     onModifierWheel: handleModifierWheel,
   });
+
+  // Dismiss viewport-local overlays when drawers open/close, since that
+  // resizes the canvas area and would otherwise leave them floating.
+  useEffect(() => {
+    const viewportEl = viewportRef.current;
+    if (!viewportEl || typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(() => setContextMenu(null));
+    observer.observe(viewportEl);
+    return () => observer.disconnect();
+  }, []);
 
   // --- 3. Map History Hook ---
   const {
@@ -2005,6 +2021,7 @@ export default function App() {
     setIsAssetOutlinerOpen,
     handleUndo,
     handleRedo,
+    onToggleUiTheme: toggleUiTheme,
     handleSaveJson,
     handleLoadJson,
     onDeleteSelected: handleDeleteSelected,
@@ -2781,7 +2798,7 @@ export default function App() {
   const activeBiome = (brushSettings.selectedBiome as BiomePreset) || 'lush_grass';
 
   return (
-    <div id="cartomancer-app" className="h-screen w-screen flex flex-col bg-[#0B101B] text-slate-100 overflow-hidden font-sans select-none">
+    <div id="cartomancer-app" className="h-screen w-screen flex flex-col bg-shell text-ink-soft overflow-hidden font-sans select-none">
       {/* 1. Top Navigation Bar */}
       <Navbar
         projectName={projectName}
@@ -2827,6 +2844,8 @@ export default function App() {
         onTriggerAutosave={triggerAutosave}
         onRestoreAutosave={handleRestoreRecoveryDraft}
         hasRecoveryDraft={Boolean(recoveryDraft)}
+        uiTheme={uiTheme}
+        onSelectTheme={setUiThemePreference}
       />
 
       {/* 2. Main Center Workspace */}
@@ -3121,7 +3140,10 @@ export default function App() {
           {/* Right-Click Canvas Context Menu */}
           {contextMenu && (
             <CanvasContextMenu
+              // The menu now lives inside #map-viewport, so coordinates are viewport-local
+              // and cannot desync when the drawers resize the canvas area.
               position={contextMenu}
+              clampToViewport={false}
               hasSelection={Boolean(selectedStamp || selectedLabel || selectedPath || selectedTerritory)}
               isStampSelected={Boolean(selectedStamp)}
               isMultiStampSelected={selectedStampIds.length > 1}
@@ -3152,13 +3174,13 @@ export default function App() {
           )}
           {isEyedropperActive && (
             <div
-              className="absolute pointer-events-none z-40 bg-slate-900/90 text-white text-[11px] font-semibold px-2.5 py-1 rounded-md shadow-lg border border-violet-400 flex items-center gap-1.5"
+              className="cm-eyedropper-hint absolute pointer-events-none z-40 cm-hud text-ink text-[11px] font-semibold px-2.5 py-1 flex items-center gap-1.5 border-[rgba(176,141,156,0.6)]"
               style={{
                 left: pan.x + cursorPos.x * zoom + 16,
                 top: pan.y + cursorPos.y * zoom + 16,
               }}
             >
-              <span className="w-2.5 h-2.5 rounded-full bg-violet-400 animate-pulse" />
+              <span className="w-2.5 h-2.5 rounded-full bg-plum animate-pulse" />
               <span>Click to sample color (Esc to cancel)</span>
             </div>
           )}
@@ -3166,7 +3188,7 @@ export default function App() {
             <div
               ref={brushPreviewRef}
               id="brush-cursor-preview"
-              className="absolute pointer-events-none z-30 rounded-full border-2 border-amber-400/85 bg-amber-300/10"
+              className="absolute pointer-events-none z-30 rounded-full border-2 border-[var(--brass-strong)]"
               style={{
                 left: pan.x + cursorPosRef.current.x * zoom - brushSettings.size * zoom,
                 top: pan.y + cursorPosRef.current.y * zoom - brushSettings.size * zoom,
@@ -3178,7 +3200,7 @@ export default function App() {
           {marquee && (
             <div
               id="selection-marquee"
-              className="absolute pointer-events-none z-30 border border-[#0284c7] bg-[#38bdf8]/15"
+              className="absolute pointer-events-none z-30 border border-[var(--brass)] bg-[var(--brass-wash)]"
               style={{
                 left: Math.min(marquee.startX, marquee.currentX),
                 top: Math.min(marquee.startY, marquee.currentY),
@@ -3187,10 +3209,30 @@ export default function App() {
               }}
             />
           )}
+          {/* The map sheet: a static (non-transformed) paper frame resting on the
+              drafting table. All geometry stays on #map-stage so hit-testing via
+              getBoundingClientRect() remains pixel-exact. */}
+          <div
+            id="map-sheet-frame"
+            className="cm-sheet-frame absolute top-0 left-0 origin-top-left pointer-events-none z-10"
+            style={{
+              transform: `translate3d(${pan.x - 3}px, ${pan.y - 3}px, 0px) scale(${zoom})`,
+              willChange: 'transform',
+              width: dimensions.width + 6,
+              height: dimensions.height + 6,
+            }}
+          >
+            <span className="cm-corner cm-corner-tl" aria-hidden="true" />
+            <span className="cm-corner cm-corner-tr" aria-hidden="true" />
+            <span className="cm-corner cm-corner-bl" aria-hidden="true" />
+            <span className="cm-corner cm-corner-br" aria-hidden="true" />
+            <span className="cm-sheet-shadow" aria-hidden="true" />
+          </div>
+
           <div
             ref={mapStageRef}
             id="map-stage"
-            className="absolute origin-top-left shadow-2xl select-none"
+            className="absolute origin-top-left select-none"
             style={{
               transform: `translate3d(${pan.x}px, ${pan.y}px, 0px) scale(${zoom})`,
               willChange: 'transform',
@@ -3203,7 +3245,7 @@ export default function App() {
               id="main-map-canvas"
               width={dimensions.width}
               height={dimensions.height}
-              className="rounded-sm shadow-2xl ring-2 ring-slate-700/90 block bg-[#0f172a]"
+              className="block"
             />
 
             {/* Interactive Landmass Shape & Polygon Drafting Overlay */}
@@ -3232,7 +3274,7 @@ export default function App() {
                           cy={landmassShapes.activeShapeDraft.startY}
                           r={4}
                           fill="#ffffff"
-                          stroke="#3E2723"
+                          stroke="#33281d"
                           strokeWidth={2}
                         />
                         <g
@@ -3244,7 +3286,7 @@ export default function App() {
                             width="80"
                             height="20"
                             rx="4"
-                            fill="#3E2723"
+                            fill="#33281d"
                             opacity="0.88"
                           />
                           <text
@@ -3326,18 +3368,33 @@ export default function App() {
             )}
           </div>
 
-          {/* Bottom-Left Studio Telemetry Readout */}
-          <div className="absolute bottom-3 left-3 bg-[#0F1623]/95 backdrop-blur-md border border-slate-700/80 rounded-xl px-3 py-1.5 flex items-center gap-3 text-[11px] text-slate-300 shadow-xl pointer-events-none select-none z-20">
-            <span ref={hudCoordsRef} id="hud-coords-readout" className="font-mono tabular-nums text-slate-200">
-              X: {cursorPosRef.current.x} · Y: {cursorPosRef.current.y}
+          {/* Bottom-Left Drafting Bench Readout */}
+          <div
+            id="hud-telemetry"
+            className="cm-hud absolute bottom-3 left-3 pl-2 pr-3 py-1.5 flex items-center gap-2.5 pointer-events-none select-none z-20"
+          >
+            <span className="w-5 h-5 rounded-md grid place-items-center bg-[var(--brass-wash)] border border-[rgba(217,167,87,0.28)] text-brass shrink-0">
+              <Compass className="w-3 h-3" />
             </span>
-            <span className="text-slate-600" aria-hidden="true">·</span>
-            <span className="font-mono tabular-nums text-slate-300">
-              {dimensions.width} × {dimensions.height}
+            <span className="flex flex-col leading-none gap-0.5">
+              <span className="cm-hud-label">Sheet</span>
+              <span className="cm-num text-[11px] font-semibold text-ink-soft">
+                {dimensions.width} × {dimensions.height}
+              </span>
             </span>
-            <span className="text-slate-600" aria-hidden="true">·</span>
-            <span className="text-amber-400 font-semibold capitalize">
-              Tool: {activeTool}
+            <span className="w-px h-6 bg-[var(--border-subtle)]" aria-hidden="true" />
+            <span className="flex flex-col leading-none gap-0.5">
+              <span className="cm-hud-label">Cursor</span>
+              <span ref={hudCoordsRef} id="hud-coords-readout" className="cm-num text-[11px] text-ink-soft">
+                {cursorPosRef.current.x}, {cursorPosRef.current.y}
+              </span>
+            </span>
+            <span className="w-px h-6 bg-[var(--border-subtle)]" aria-hidden="true" />
+            <span className="flex flex-col leading-none gap-0.5">
+              <span className="cm-hud-label">In hand</span>
+              <span id="hud-active-tool" className="text-[11px] font-semibold text-brass capitalize">
+                {activeTool}
+              </span>
             </span>
           </div>
 

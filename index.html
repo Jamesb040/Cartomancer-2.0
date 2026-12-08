@@ -1,21 +1,31 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="guildhall">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Remix Cartomancer - Fantasy Map Maker</title>
-    <meta name="description" content="Professional-grade fantasy map creator with terrain painting, custom AI asset vault management, contour generation, hydrological river routing, and vintage cartographic styling." />
-    <meta property="og:title" content="Remix Cartomancer - Fantasy Map Maker" />
-    <meta property="og:description" content="Professional-grade fantasy map creator with terrain painting, custom AI asset vault management, contour generation, hydrological river routing, and vintage cartographic styling." />
+    <title>Cartomancer — Cartographer's Studio</title>
+    <meta
+      name="description"
+      content="A warm little fantasy map workshop: sculpt coastlines, paint biomes, place keeps and forests, letter your seas and unroll a finished atlas."
+    />
+    <meta property="og:title" content="Cartomancer — Cartographer's Studio" />
+    <meta
+      property="og:description"
+      content="Sculpt coastlines, paint biomes, stamp keeps and forests, and letter your seas in a cheerful fantasy map workshop."
+    />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Cinzel+Decorative:wght@700&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=MedievalSharp&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Uncial+Antiqua&display=swap" rel="stylesheet">
+    <meta name="theme-color" content="#15110d" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- Map-label typefaces (canvas content), not UI chrome. -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Cinzel+Decorative:wght@700&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=MedievalSharp&family=Pirata+One&family=Uncial+Antiqua&display=swap"
+      rel="stylesheet"
+    />
   </head>
-  <body class="bg-[#FDF6E3] overflow-hidden select-none font-sans text-slate-800 antialiased">
+  <body class="overflow-hidden select-none antialiased">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
-

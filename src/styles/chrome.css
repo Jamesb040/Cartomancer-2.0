@@ -1,0 +1,681 @@
+/* ============================================================================
+ * Cartomancer — Workshop chrome
+ * Navbar, tool rail, side panels, drawers, popovers, tooltips, HUD docks.
+ * ========================================================================= */
+
+/* ---------------------------------------------------------------------------
+ * Generic warm panel material
+ * ------------------------------------------------------------------------- */
+.cm-panel {
+  background-color: var(--surface-1);
+  color: var(--text-body);
+  border-color: var(--border-subtle);
+}
+
+/* Kept as a named utility for components that reference the token directly. */
+.shadow-float {
+  box-shadow: var(--shadow-float);
+}
+
+.cm-sidebar {
+  background-color: var(--surface-band);
+  border-right: 1px solid var(--border-subtle);
+}
+
+/* Small secondary buttons living inside panels */
+.cm-chip-btn {
+  padding: 5px 8px;
+  border-radius: 8px;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--text-body);
+  background: var(--surface-2);
+  border: 1px solid var(--border-subtle);
+  transition: background 140ms ease, border-color 140ms ease, color 140ms ease,
+    transform 110ms cubic-bezier(0.34, 1.4, 0.64, 1);
+  cursor: pointer;
+  user-select: none;
+}
+
+.cm-chip-btn:hover {
+  background: var(--surface-3);
+  border-color: var(--border-strong);
+  color: var(--text-strong);
+}
+
+.cm-chip-btn:active {
+  transform: scale(0.96);
+}
+
+.cm-chip-btn[data-active='true'] {
+  color: var(--text-on-accent);
+  background: linear-gradient(180deg, var(--brass-btn-from), var(--brass-btn-to));
+  border-color: var(--brass-deep);
+  box-shadow: inset 0 1px 0 rgba(255, 248, 230, 0.45);
+}
+
+.cm-chip-btn[data-tone='sage'][data-active='true'] {
+  background: linear-gradient(180deg, var(--sage-strong), var(--sage));
+  border-color: var(--sage-deep);
+  color: #16240f;
+}
+
+/* A raised card inside a panel */
+.cm-card {
+  background: var(--surface-2);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  box-shadow: var(--shadow-card);
+}
+
+.cm-card-inset {
+  background: var(--surface-inset);
+  border: 1px solid var(--border-inset);
+  border-radius: 10px;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+
+[data-theme='parchment'] .cm-card-inset {
+  box-shadow: inset 0 1px 3px rgba(90, 66, 38, 0.14);
+}
+
+/* Card section label — small serif caps with a hairline rule */
+.cm-group-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-display);
+  font-variation-settings: 'SOFT' 60, 'opsz' 14;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+.cm-group-label::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border-subtle);
+}
+
+/* ---------------------------------------------------------------------------
+ * Navbar
+ * ------------------------------------------------------------------------- */
+.cm-navbar {
+  flex: none;
+  height: 56px;
+  background:
+    linear-gradient(180deg, rgba(255, 235, 195, 0.035), rgba(0, 0, 0, 0) 55%),
+    var(--surface-0);
+  border-bottom: 1px solid var(--border-subtle);
+  box-shadow:
+    0 1px 0 rgba(0, 0, 0, 0.35),
+    0 8px 18px -14px rgba(0, 0, 0, 0.8);
+  position: relative;
+  z-index: 30;
+}
+
+/* Brass hairline that catches "lamplight" under the top bar */
+.cm-navbar::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1px;
+  background: var(--hairline-warm);
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.cm-brand-mark {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  color: var(--brass-text);
+  background:
+    radial-gradient(circle at 32% 26%, rgba(255, 238, 202, 0.22), rgba(0, 0, 0, 0) 55%),
+    linear-gradient(180deg, var(--surface-3), var(--surface-2));
+  border: 1px solid rgba(217, 167, 87, 0.42);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 244, 214, 0.14),
+    0 2px 6px rgba(0, 0, 0, 0.35),
+    0 0 14px rgba(217, 167, 87, 0.12);
+}
+
+.cm-brand-wordmark {
+  font-family: var(--font-display);
+  font-variation-settings: 'SOFT' 70, 'WONK' 1, 'opsz' 40;
+  font-weight: 640;
+  font-size: 19px;
+  letter-spacing: 0.015em;
+  color: var(--text-strong);
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.35);
+  line-height: 1;
+}
+
+.cm-brand-sub {
+  font-size: 9px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+  line-height: 1;
+}
+
+/* Editable realm-name field */
+.cm-name-field {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 9px;
+  background: var(--surface-2);
+  border: 1px solid var(--border-subtle);
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.cm-name-field:focus-within {
+  border-color: var(--brass);
+  box-shadow: 0 0 0 3px var(--brass-wash);
+}
+
+.cm-name-field input {
+  background: transparent;
+  border: none;
+  color: var(--text-strong);
+  font-size: 12.5px;
+  font-weight: 600;
+  font-family: 'Alegreya Sans', sans-serif;
+}
+
+/* Navbar action buttons */
+.cm-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  color: var(--text-body);
+  font-size: 12px;
+  font-weight: 600;
+  transition: background 150ms ease, border-color 150ms ease, color 150ms ease,
+    transform 110ms ease;
+  cursor: pointer;
+  position: relative;
+}
+
+.cm-nav-btn:hover:not(:disabled) {
+  background: var(--surface-3);
+  border-color: var(--border-subtle);
+  color: var(--text-strong);
+}
+
+.cm-nav-btn:active:not(:disabled) {
+  transform: translateY(1px) scale(0.97);
+}
+
+.cm-nav-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.cm-nav-btn[aria-pressed='true'],
+.cm-nav-btn.is-active {
+  background: var(--brass-wash);
+  border-color: rgba(217, 167, 87, 0.38);
+  color: var(--brass-text);
+}
+
+/* The filled brass CTA in the navbar (Map Menu when open) */
+.cm-nav-btn-brass {
+  background: linear-gradient(180deg, var(--brass-btn-from), var(--brass-btn-to));
+  color: var(--text-on-accent);
+  border-color: var(--brass-deep);
+  box-shadow: inset 0 1px 0 rgba(255, 246, 222, 0.5), 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+
+.cm-nav-btn-brass:hover:not(:disabled) {
+  background: linear-gradient(180deg, #f7d69b, var(--brass-strong) 60%, var(--brass));
+  color: var(--text-on-accent);
+}
+
+.cm-nav-divider {
+  width: 1px;
+  height: 22px;
+  background: var(--border-subtle);
+  flex-shrink: 0;
+}
+
+/* Zoom pill */
+.cm-zoom-pill {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--border-subtle);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+
+.cm-zoom-pill button {
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  color: var(--text-muted);
+  transition: background 140ms ease, color 140ms ease;
+  cursor: pointer;
+}
+
+.cm-zoom-pill button:hover {
+  background: var(--surface-3);
+  color: var(--brass-text);
+}
+
+.cm-zoom-pill .cm-zoom-value {
+  min-width: 46px;
+  text-align: center;
+  font-size: 11.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-body);
+}
+
+/* Dropdown / popover surfaces */
+.cm-popover {
+  background: var(--surface-2);
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+  box-shadow: var(--shadow-float);
+  color: var(--text-body);
+  overflow: hidden;
+  animation: cm-slide-in-down 160ms cubic-bezier(0.22, 0.8, 0.3, 1) both;
+}
+
+.cm-popover-header {
+  padding: 10px 14px;
+  background: var(--surface-band);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.cm-menu-section-label {
+  padding: 6px 10px 2px;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+.cm-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 7px 8px;
+  border-radius: 9px;
+  text-align: left;
+  transition: background 130ms ease, color 130ms ease;
+  cursor: pointer;
+  color: var(--text-body);
+}
+
+.cm-menu-item:hover {
+  background: var(--surface-3);
+  color: var(--text-strong);
+}
+
+.cm-menu-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  background: var(--brass-wash);
+  border: 1px solid rgba(217, 167, 87, 0.22);
+  color: var(--brass-text);
+}
+
+.cm-menu-icon[data-tone='sage'] {
+  background: var(--sage-wash);
+  border-color: rgba(143, 169, 123, 0.28);
+  color: var(--sage-text);
+}
+
+.cm-menu-icon[data-tone='clay'] {
+  background: var(--terracotta-wash);
+  border-color: rgba(201, 123, 90, 0.3);
+  color: var(--terracotta-text);
+}
+
+.cm-menu-icon[data-tone='lagoon'] {
+  background: var(--info-wash);
+  border-color: rgba(134, 175, 166, 0.3);
+  color: var(--info-text);
+}
+
+.cm-menu-icon[data-tone='plum'] {
+  background: var(--plum-wash);
+  border-color: rgba(176, 141, 156, 0.3);
+  color: var(--plum-text);
+}
+
+/* ---------------------------------------------------------------------------
+ * Tool rail
+ * ------------------------------------------------------------------------- */
+.cm-rail {
+  width: 58px;
+  background:
+    linear-gradient(180deg, rgba(255, 235, 195, 0.03), rgba(0, 0, 0, 0) 30%),
+    var(--surface-0);
+  border-right: 1px solid var(--border-subtle);
+  box-shadow: 1px 0 0 rgba(0, 0, 0, 0.25);
+}
+
+.cm-tool-btn {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  color: var(--text-muted);
+  transition:
+    background 160ms ease,
+    color 160ms ease,
+    transform 130ms cubic-bezier(0.34, 1.4, 0.64, 1),
+    box-shadow 160ms ease;
+  cursor: pointer;
+}
+
+.cm-tool-btn:hover {
+  background: var(--surface-2);
+  color: var(--text-strong);
+  transform: translateY(-1px);
+}
+
+.cm-tool-btn:active {
+  transform: translateY(0) scale(0.94);
+}
+
+/* Active = a pressed brass stamp with warm lamp glow */
+.cm-tool-btn[data-active='true'] {
+  color: var(--text-on-accent);
+  background:
+    radial-gradient(circle at 34% 26%, rgba(255, 245, 220, 0.55), rgba(255, 245, 220, 0) 52%),
+    linear-gradient(180deg, var(--brass-strong), var(--brass) 62%, var(--brass-deep));
+  border: 1px solid var(--brass-deep);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 250, 235, 0.55),
+    inset 0 -2px 3px rgba(90, 58, 16, 0.45),
+    0 2px 5px rgba(0, 0, 0, 0.45),
+    0 0 20px rgba(217, 167, 87, 0.32);
+  transform: translateY(1px) scale(0.98);
+}
+
+/* Sideways "lit lamp" indicator for the open settings panel */
+.cm-tool-active-lamp {
+  position: absolute;
+  right: -9px;
+  top: 50%;
+  width: 3px;
+  height: 16px;
+  border-radius: 3px;
+  background: var(--brass-strong);
+  transform: translateY(-50%);
+  box-shadow: 0 0 8px rgba(239, 197, 126, 0.8);
+}
+
+.cm-rail-divider {
+  width: 26px;
+  height: 1px;
+  margin: 4px auto;
+  background: var(--border-subtle);
+}
+
+.cm-hotkey {
+  position: absolute;
+  right: 3px;
+  bottom: 1px;
+  font-family: 'Alegreya Sans', sans-serif;
+  font-size: 8.5px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  opacity: 0.75;
+}
+
+/* ---------------------------------------------------------------------------
+ * Friendly hover tooltips — warm "field notes"
+ * ------------------------------------------------------------------------- */
+.cm-tooltip {
+  pointer-events: none;
+  position: absolute;
+  /* Sits 8px past the rail button; the ::before nib covers that gap so the
+     card never flickers when the pointer crosses it. */
+  left: 100%;
+  top: 50%;
+  transform: translateY(-50%) translateX(-4px);
+  min-width: 180px;
+  max-width: 280px;
+  padding: 9px 11px;
+  border-radius: 11px;
+  background: var(--surface-2);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-float);
+  color: var(--text-body);
+  text-align: left;
+  white-space: normal;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 140ms ease 90ms, transform 140ms ease 90ms, visibility 0s linear 90ms;
+  z-index: 60;
+  margin-left: 8px;
+  /* Padding extends the hover area leftwards over the gap. */
+  box-shadow: var(--shadow-float);
+}
+
+.cm-tooltip::before {
+  content: '';
+  position: absolute;
+  /* nib bridges the 8px gap so the pointer can travel to the card */
+  left: -5px;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  transform: translateY(-50%) rotate(45deg);
+  background: var(--surface-2);
+  border-left: 1px solid var(--border-strong);
+  border-bottom: 1px solid var(--border-strong);
+}
+
+.group:hover .cm-tooltip {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(-50%) translateX(0);
+}
+
+.cm-tooltip-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-strong);
+}
+
+.cm-tooltip-flavor {
+  margin-top: 2px;
+  font-size: 10.5px;
+  font-style: italic;
+  color: var(--brass-text);
+  opacity: 0.9;
+}
+
+.cm-tooltip-desc {
+  margin-top: 3px;
+  font-size: 10.5px;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+/* ---------------------------------------------------------------------------
+ * Stacking order (single source of truth)
+ *   10 sheet frame · 20 panels/drawers/HUD · 30 navbar · 40 context bars
+ *   50 modals & menus · 60 tooltips · 70 sandboxed previews
+ * ------------------------------------------------------------------------- */
+.cm-drawer-left,
+.cm-drawer-right,
+.cm-minimap,
+#minimap-navigator,
+#layers-inspector-drawer,
+#hud-telemetry {
+  z-index: 20;
+}
+
+#asset-outliner-panel {
+  z-index: 40;
+}
+
+#floating-canvas-context-bar,
+#canvas-right-click-menu {
+  z-index: 40;
+}
+
+/* ---------------------------------------------------------------------------
+ * Side panels & drawers
+ * ------------------------------------------------------------------------- */
+.cm-panel-header {
+  padding: 11px 13px;
+  background: var(--surface-band);
+  border-bottom: 1px solid var(--border-subtle);
+  position: relative;
+}
+
+.cm-panel-header::after {
+  content: '';
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: -1px;
+  height: 1px;
+  background: var(--hairline-warm);
+  opacity: 0.4;
+}
+
+.cm-panel-title {
+  font-family: var(--font-display);
+  font-variation-settings: 'SOFT' 60, 'opsz' 22;
+  font-size: 14.5px;
+  font-weight: 620;
+  letter-spacing: 0.01em;
+  color: var(--text-strong);
+  line-height: 1.2;
+}
+
+.cm-panel-subtitle {
+  font-size: 10.5px;
+  color: var(--text-faint);
+  line-height: 1.35;
+}
+
+.cm-panel-tool-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  color: var(--brass-text);
+  background:
+    radial-gradient(circle at 32% 26%, rgba(255, 238, 202, 0.18), rgba(0, 0, 0, 0) 55%),
+    var(--chip-ink-bg);
+  border: 1px solid rgba(217, 167, 87, 0.35);
+  box-shadow: inset 0 1px 0 rgba(255, 244, 214, 0.12), 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+.cm-panel-footer {
+  padding: 10px 12px;
+  background: var(--surface-band);
+  border-top: 1px solid var(--border-subtle);
+  font-size: 10.5px;
+  color: var(--text-faint);
+}
+
+/* Left tool-options drawer opens with a soft slide */
+.cm-drawer-left {
+  background: var(--surface-1);
+  border-right: 1px solid var(--border-strong);
+  box-shadow: 18px 0 40px -30px rgba(0, 0, 0, 0.9);
+  animation: cm-slide-in-left 180ms cubic-bezier(0.22, 0.8, 0.3, 1) both;
+}
+
+.cm-drawer-right {
+  background: var(--surface-1);
+  border-left: 1px solid var(--border-strong);
+  box-shadow: -18px 0 44px -28px rgba(0, 0, 0, 0.9);
+  animation: cm-slide-in-right 180ms cubic-bezier(0.22, 0.8, 0.3, 1) both;
+}
+
+/* ---------------------------------------------------------------------------
+ * Layer rows
+ * ------------------------------------------------------------------------- */
+.cm-layer-row {
+  padding: 9px 10px;
+  border-radius: 11px;
+  background: var(--surface-2);
+  border: 1px solid var(--border-subtle);
+  transition: border-color 150ms ease, background 150ms ease, box-shadow 150ms ease;
+}
+
+.cm-layer-row:hover {
+  border-color: var(--border-strong);
+}
+
+.cm-layer-row[data-hidden='true'] {
+  opacity: 0.55;
+  background: var(--surface-inset);
+}
+
+/* ---------------------------------------------------------------------------
+ * HUD docks over the workspace
+ * ------------------------------------------------------------------------- */
+.cm-hud {
+  background: color-mix(in srgb, var(--surface-2) 88%, transparent);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--border-strong);
+  border-radius: 11px;
+  box-shadow: var(--shadow-lift);
+  color: var(--text-muted);
+}
+
+.cm-hud-label {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+/* ---------------------------------------------------------------------------
+ * Small text-tone helpers replacing raw slate utilities
+ * ------------------------------------------------------------------------- */
+.tone-strong { color: var(--text-strong); }
+.tone-body { color: var(--text-body); }
+.tone-muted { color: var(--text-muted); }
+.tone-faint { color: var(--text-faint); }
+.tone-brass { color: var(--brass-text); }
+.tone-sage { color: var(--sage-text); }
+.tone-clay { color: var(--terracotta-text); }
+.tone-danger { color: var(--danger-text); }

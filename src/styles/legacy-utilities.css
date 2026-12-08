@@ -1,0 +1,144 @@
+/* ============================================================================
+ * Cartomancer — Legacy utility bridge
+ * ----------------------------------------------------------------------------
+ * A handful of old Tailwind colour utilities still surface inside dynamic
+ * template strings. Rather than risk breaking those expressions, we remap them
+ * onto warm tokens here. Unlayered rules win over Tailwind's layers.
+ * ========================================================================= */
+
+/* Amber (old primary) → burnished brass */
+.text-amber-950, .text-amber-900, .text-amber-800, .text-amber-700, .text-amber-600 {
+  color: var(--brass-text);
+}
+.bg-amber-900, .bg-amber-800, .bg-amber-700, .bg-amber-600 {
+  background-color: var(--brass-deep);
+}
+.border-amber-900, .border-amber-700, .border-amber-600 {
+  border-color: var(--brass-deep);
+}
+
+/* Emerald (old positive) → botanical sage */
+.text-emerald-900, .text-emerald-800 {
+  color: var(--sage-text);
+}
+.bg-emerald-900, .bg-emerald-800, .bg-emerald-700,
+.hover\:bg-emerald-700:hover {
+  background-color: var(--sage-deep);
+  color: var(--text-on-accent);
+}
+
+/* Rose / red (old destructive) → warm danger */
+.text-rose-900, .text-rose-600, .text-red-700, .text-red-300,
+.hover\:text-red-700:hover, .hover\:text-rose-900:hover {
+  color: var(--danger-text);
+}
+.bg-rose-700, .bg-rose-600, .bg-red-700 {
+  background-color: var(--danger);
+}
+.bg-rose-200 {
+  background-color: var(--danger-wash);
+}
+
+/* Sky (old info) → muted lagoon */
+.text-sky-900, .text-sky-800 {
+  color: var(--info-text);
+}
+.bg-sky-200, .bg-sky-50 {
+  background-color: var(--info-wash);
+}
+
+/* Deep ink chip used by the tool settings panel */
+.cm-chip-ink {
+  background-color: var(--chip-ink-bg);
+  color: var(--chip-ink-fg);
+}
+.cm-chip-ink\/90 {
+  background-color: color-mix(in srgb, var(--chip-ink-bg) 90%, transparent);
+  color: var(--chip-ink-fg);
+}
+
+/* ---------------------------------------------------------------------------
+ * Voice / accent utilities still referenced by component JSX.
+ * They resolve to the warm token palette so the workshop never shows a cold
+ * stock Tailwind hue, in either lighting.
+ * ------------------------------------------------------------------------- */
+.text-orange-900 {
+  color: var(--brass-text);
+}
+
+.text-emerald-200,
+.text-emerald-700,
+.text-emerald-800 {
+  color: var(--sage-text);
+}
+
+.text-teal-700 {
+  color: var(--info-text);
+}
+.hover\:bg-teal-700:hover {
+  background-color: var(--info);
+  color: var(--text-on-accent);
+}
+
+.bg-sky-50\/70,
+.hover\:bg-sky-200:hover {
+  background-color: var(--info-wash);
+}
+
+.text-violet-900,
+.text-violet-950,
+.text-purple-800 {
+  color: var(--plum-text);
+}
+
+.bg-purple-100 {
+  background-color: var(--plum-wash);
+}
+
+.border-purple-300,
+.border-violet-700,
+.border-violet-800 {
+  border-color: var(--plum);
+}
+
+.bg-purple-700 {
+  background-color: var(--plum);
+  color: var(--text-on-accent);
+}
+
+.border-orange-200,
+.border-amber-600 {
+  border-color: var(--brass-deep);
+}
+
+.border-emerald-200,
+.border-emerald-700 {
+  border-color: var(--sage-deep);
+}
+
+.bg-rose-600,
+.hover\:bg-rose-700:hover,
+.hover\:bg-red-700:hover {
+  background-color: var(--danger);
+  color: var(--text-on-accent);
+}
+
+.hover\:bg-rose-200:hover {
+  background-color: var(--danger-wash);
+}
+
+.ring-amber-500 {
+  --tw-ring-color: var(--focus-ring);
+}
+
+.from-amber-500 {
+  --tw-gradient-from: var(--brass-btn-from);
+}
+
+.via-orange-500 {
+  --tw-gradient-via: var(--terracotta);
+}
+
+.to-amber-500 {
+  --tw-gradient-to: var(--brass-btn-to);
+}

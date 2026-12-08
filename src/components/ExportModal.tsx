@@ -85,7 +85,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
     }
 
     if (!sourceCanvas) {
-      pCtx.fillStyle = '#F4EBD0';
+      pCtx.fillStyle = '#ecdcba';
       pCtx.fillRect(0, 0, pWidth, pHeight);
       pCtx.fillStyle = '#785028';
       pCtx.font = '12px Cinzel, serif';
@@ -182,30 +182,30 @@ export const ExportModal: React.FC<ExportModalProps> = ({
   return (
     <div
       id="export-modal-backdrop"
-      className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-4 select-none"
+      className="cm-overlay"
     >
       <div
         id="export-modal"
-        className="bg-[#FDF6E3] border-2 border-[#E2D6B5] rounded-xl shadow-2xl w-full max-w-4xl max-h-[92vh] overflow-hidden text-slate-800 flex flex-col"
+        className="cm-modal modal-shell max-w-4xl"
       >
         {/* Header */}
-        <div className="px-6 py-3.5 bg-gradient-to-r from-[#F4EBD0] via-[#FDF6E3] to-[#F4EBD0] border-b border-[#E2D6B5] flex items-center justify-between">
+        <div className="cm-modal-header">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-lg bg-[#00BBF9]/15 border border-[#00BBF9]/40 flex items-center justify-center text-[#0077B6]">
+            <div className="cm-modal-medallion">
               <Download className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="font-['Cinzel'] font-bold text-lg text-slate-800 tracking-wider">
+              <h2 className="cm-modal-title">
                 Export Realm Map
               </h2>
-              <p className="text-xs text-slate-600">
+              <p className="cm-modal-subtitle">
                 High-resolution rendering with live parchment inking & Canny outline preview
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 text-slate-500 hover:text-slate-800 hover:bg-white rounded-lg transition-colors cursor-pointer"
+            className="cm-modal-close"
           >
             <X className="w-5 h-5" />
           </button>
@@ -216,23 +216,23 @@ export const ExportModal: React.FC<ExportModalProps> = ({
           {/* Left Column: Small Scale Live Preview */}
           <div className="lg:col-span-5 flex flex-col gap-3">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-[#D9480F] uppercase tracking-wider flex items-center gap-1.5">
+              <span className="text-xs font-bold text-clay uppercase tracking-wider flex items-center gap-1.5">
                 <Eye className="w-3.5 h-3.5" />
                 Live Scale Preview
               </span>
-              <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-200">
+              <span className="text-[10px] cm-num px-2 py-0.5 rounded bg-[var(--brass-wash)] text-brass border border-[rgba(217,167,87,0.3)]">
                 {atmosphere.preset === 'vintage_parchment' ? 'Canny Parchment Inked' : 'Standard Tone'}
               </span>
             </div>
 
             {/* Live Canvas Frame */}
-            <div className="relative bg-[#0f172a] rounded-lg p-2 border-2 border-[#E2D6B5] shadow-inner flex items-center justify-center overflow-hidden min-h-[220px]">
+            <div className="relative bg-well rounded-lg p-2 border-2 border-line shadow-inner flex items-center justify-center overflow-hidden min-h-[220px]">
               <canvas
                 ref={previewCanvasRef}
-                className="max-w-full h-auto rounded shadow-lg border border-slate-700/50 block"
+                className="max-w-full h-auto rounded shadow-lg border border-line block"
               />
               {atmosphere.preset === 'vintage_parchment' && (
-                <div className="absolute top-3 left-3 bg-[#3e2723]/90 text-amber-100 text-[10px] font-mono font-semibold px-2 py-0.5 rounded shadow backdrop-blur-xs">
+                <div className="absolute top-3 left-3 cm-chip-ink/90 text-[var(--chip-ink-fg)] text-[10px] cm-num font-semibold px-2 py-0.5 rounded shadow backdrop-blur-xs">
                   Ink Threshold: {inkThreshold}%
                 </div>
               )}
@@ -240,7 +240,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
 
             {/* Quick Preset Selector under preview */}
             <div>
-              <label className="text-[11px] font-bold text-slate-700 mb-1.5 block">
+              <label className="text-[11px] font-bold text-ink-soft mb-1.5 block">
                 Atmosphere & Filter Preset
               </label>
               <div className="grid grid-cols-3 gap-1.5">
@@ -257,8 +257,8 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                     onClick={() => onAtmosphereChange({ preset: p.id as any })}
                     className={`py-1.5 px-2 rounded text-[11px] font-semibold border transition-all text-center cursor-pointer ${
                       atmosphere.preset === p.id
-                        ? 'bg-gradient-to-r from-[#D9480F] to-[#FF7E5F] text-white font-bold border-[#D9480F] shadow-xs'
-                        : 'bg-white border-[#E2D6B5] text-slate-700 hover:bg-[#FDF6E3]'
+                        ? 'bg-[var(--terracotta-wash)] text-ink font-bold border-[#a85b3c] shadow-xs'
+                        : 'bg-card border-line text-ink-soft hover:bg-panel'
                     }`}
                   >
                     {p.name}
@@ -269,13 +269,13 @@ export const ExportModal: React.FC<ExportModalProps> = ({
 
             {/* Parchment Live Drag Bar & Options (Only when Parchment is selected) */}
             {atmosphere.preset === 'vintage_parchment' && (
-              <div className="bg-amber-50/80 border border-amber-200 rounded-lg p-3 flex flex-col gap-2.5">
+              <div className="bg-[var(--brass-wash)] border border-[rgba(217,167,87,0.3)] rounded-lg p-3 flex flex-col gap-2.5">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-1.5 text-xs font-bold text-amber-950">
-                    <Sliders className="w-3.5 h-3.5 text-[#D9480F]" />
+                    <Sliders className="w-3.5 h-3.5 text-clay" />
                     <span>Canny Ink Line Sensitivity:</span>
                   </div>
-                  <span className="font-mono text-xs font-bold text-[#D9480F]">
+                  <span className="cm-num text-xs font-bold text-clay">
                     {inkThreshold}%
                   </span>
                 </div>
@@ -288,21 +288,21 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                   step="1"
                   value={inkThreshold}
                   onChange={(e) => setInkThreshold(Number(e.target.value))}
-                  className="w-full accent-[#D9480F] cursor-pointer h-2 bg-amber-200 rounded-lg"
+                  className="w-full accent-[#a85b3c] cursor-pointer h-2 bg-[rgba(239,197,126,0.22)] rounded-lg"
                 />
 
-                <div className="flex justify-between text-[10px] text-amber-800/80 font-medium">
+                <div className="flex justify-between text-[10px] text-brass/80 font-medium">
                   <span>Subtle Fine Linework</span>
                   <span>Balanced Ink</span>
                   <span>Bold Heavy Outlines</span>
                 </div>
 
                 {/* Paper Tone Chooser */}
-                <div className="pt-2 border-t border-amber-200/70 flex items-center justify-between text-xs">
+                <div className="pt-2 border-t border-[rgba(217,167,87,0.3)]/70 flex items-center justify-between text-xs">
                   <span className="font-semibold text-amber-950">Paper Tone:</span>
                   <div className="flex items-center gap-1">
                     {[
-                      { id: 'warm_antique', name: 'Antique Gold', bg: '#F4EBD0' },
+                      { id: 'warm_antique', name: 'Antique Gold', bg: '#ecdcba' },
                       { id: 'aged_vellum', name: 'Aged Vellum', bg: '#F7F2E4' },
                       { id: 'sepia_wash', name: 'Sepia Wash', bg: '#EAD7B0' },
                     ].map((tone) => (
@@ -313,8 +313,8 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                         style={{ backgroundColor: tone.bg }}
                         className={`px-2 py-0.5 rounded text-[10px] font-bold border transition-all cursor-pointer ${
                           paperTone === tone.id
-                            ? 'border-[#D9480F] ring-2 ring-[#D9480F]/40 text-slate-900 shadow-xs'
-                            : 'border-[#E2D6B5] text-slate-700'
+                            ? 'border-[#a85b3c] ring-2 ring-[#a85b3c]/40 text-ink shadow-xs'
+                            : 'border-line text-ink-soft'
                         }`}
                       >
                         {tone.name}
@@ -330,7 +330,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
           <div className="lg:col-span-7 flex flex-col gap-4">
             {/* Format Selector */}
             <div>
-              <label className="text-xs font-bold text-[#D9480F] uppercase tracking-wider mb-2 block">
+              <label className="text-xs font-bold text-clay uppercase tracking-wider mb-2 block">
                 1. Export Format
               </label>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -345,14 +345,14 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                     onClick={() => setExportFormat(fmt.id as any)}
                     className={`p-2.5 rounded-lg border text-left flex flex-col justify-between transition-all cursor-pointer ${
                       exportFormat === fmt.id
-                        ? 'bg-gradient-to-r from-[#FF7E5F] to-[#FEB47B] text-white border-[#FF7E5F] font-bold shadow-xs'
-                        : 'bg-white border-[#E2D6B5] text-slate-700 hover:border-[#00BBF9]/60'
+                        ? 'bg-[linear-gradient(180deg,var(--brass-btn-from),var(--brass-btn-to))] text-ink border-[#c97b5a] font-bold shadow-xs'
+                        : 'bg-card border-line text-ink-soft hover:border-info/60'
                     }`}
                   >
                     <span className="text-xs font-bold">{fmt.label}</span>
                     <span
                       className={`text-[10px] mt-1 ${
-                        exportFormat === fmt.id ? 'text-white/85' : 'text-slate-500'
+                        exportFormat === fmt.id ? 'text-ink/85' : 'text-ink-mute'
                       }`}
                     >
                       {fmt.desc}
@@ -364,7 +364,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
 
             {/* Resolution Supersampling Scale */}
             <div>
-              <label className="text-xs font-bold text-[#D9480F] uppercase tracking-wider mb-2 block">
+              <label className="text-xs font-bold text-clay uppercase tracking-wider mb-2 block">
                 2. Output Resolution & Dimensions
               </label>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -399,22 +399,22 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                     onClick={() => setScaleFactor(res.scale)}
                     className={`p-2.5 rounded-lg border text-left transition-all cursor-pointer ${
                       scaleFactor === res.scale
-                        ? 'bg-[#00BBF9]/15 border-[#00BBF9] text-slate-900 ring-2 ring-[#00BBF9]/30'
-                        : 'bg-white border-[#E2D6B5] text-slate-700 hover:border-[#00BBF9]/60'
+                        ? 'bg-[#86afa6]/15 border-info text-ink ring-2 ring-[#86afa6]/30'
+                        : 'bg-card border-line text-ink-soft hover:border-info/60'
                     }`}
                   >
-                    <div className="text-xs font-bold text-slate-800">{res.label}</div>
-                    <div className="text-[10px] font-mono text-[#0077b6] font-bold mt-0.5">{res.res}</div>
-                    <div className="text-[9px] text-slate-500 mt-0.5">{res.note}</div>
+                    <div className="text-xs font-bold text-ink">{res.label}</div>
+                    <div className="text-[10px] cm-num text-[#0077b6] font-bold mt-0.5">{res.res}</div>
+                    <div className="text-[9px] text-ink-mute mt-0.5">{res.note}</div>
                   </button>
                 ))}
               </div>
             </div>
 
             {/* Vignette & Vintage Map Accents */}
-            <div className="bg-white p-3 rounded-lg border border-[#E2D6B5] flex flex-col gap-2.5">
-              <div className="flex items-center justify-between text-xs text-slate-700">
-                <span className="font-semibold text-slate-800">Edge Vignette Darkness:</span>
+            <div className="bg-card p-3 rounded-lg border border-line flex flex-col gap-2.5">
+              <div className="flex items-center justify-between text-xs text-ink-soft">
+                <span className="font-semibold text-ink">Edge Vignette Darkness:</span>
                 <div className="flex items-center gap-2">
                   <input
                     type="range"
@@ -423,22 +423,22 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                     step="0.05"
                     value={atmosphere?.vignette ?? 0.3}
                     onChange={(e) => onAtmosphereChange({ vignette: Number(e.target.value) })}
-                    className="w-28 accent-[#00BBF9] cursor-pointer"
+                    className="w-28 accent-[#86afa6] cursor-pointer"
                   />
-                  <span className="font-mono text-[#D9480F] font-bold w-8">
+                  <span className="cm-num text-clay font-bold w-8">
                     {Math.round((atmosphere?.vignette ?? 0.3) * 100)}%
                   </span>
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[#E2D6B5]/60 text-xs">
+              <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-line text-xs">
                 <button
                   type="button"
                   onClick={() => onAtmosphereChange({ foldCreases: !atmosphere.foldCreases })}
                   className={`px-3 py-1 rounded font-semibold border transition-all cursor-pointer ${
                     atmosphere.foldCreases
-                      ? 'bg-[#FF7E5F] text-white border-[#FF7E5F] shadow-xs'
-                      : 'bg-white text-slate-700 border-[#E2D6B5] hover:bg-[#FDF6E3]'
+                      ? 'bg-[#c97b5a] text-ink border-[#c97b5a] shadow-xs'
+                      : 'bg-card text-ink-soft border-line hover:bg-raised hover:text-ink'
                   }`}
                 >
                   4-Fold Map Creases
@@ -448,8 +448,8 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                   onClick={() => onAtmosphereChange({ weatheringStains: !atmosphere.weatheringStains })}
                   className={`px-3 py-1 rounded font-semibold border transition-all cursor-pointer ${
                     atmosphere.weatheringStains
-                      ? 'bg-[#3e2723] text-white border-[#3e2723] shadow-xs'
-                      : 'bg-white text-slate-700 border-[#E2D6B5] hover:bg-[#FDF6E3]'
+                      ? 'cm-chip-ink text-ink border-line shadow-xs'
+                      : 'bg-card text-ink-soft border-line hover:bg-raised hover:text-ink'
                   }`}
                 >
                   Weathering Patina
@@ -459,8 +459,8 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                   onClick={() => onAtmosphereChange({ cloudShadows: !atmosphere.cloudShadows })}
                   className={`px-3 py-1 rounded font-semibold border transition-all cursor-pointer ${
                     atmosphere.cloudShadows
-                      ? 'bg-[#475569] text-white border-[#334155] shadow-xs'
-                      : 'bg-white text-slate-700 border-[#E2D6B5] hover:bg-[#FDF6E3]'
+                      ? 'bg-[#475569] text-ink border-[#334155] shadow-xs'
+                      : 'bg-card text-ink-soft border-line hover:bg-raised hover:text-ink'
                   }`}
                 >
                   Cloud Shadows
@@ -470,8 +470,8 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                   onClick={() => onAtmosphereChange({ sunHaze: !atmosphere.sunHaze })}
                   className={`px-3 py-1 rounded font-semibold border transition-all cursor-pointer ${
                     atmosphere.sunHaze
-                      ? 'bg-[#d97706] text-white border-[#b45309] shadow-xs'
-                      : 'bg-white text-slate-700 border-[#E2D6B5] hover:bg-[#FDF6E3]'
+                      ? 'bg-[#d97706] text-ink border-brass shadow-xs'
+                      : 'bg-card text-ink-soft border-line hover:bg-raised hover:text-ink'
                   }`}
                 >
                   Sun Haze
@@ -480,8 +480,8 @@ export const ExportModal: React.FC<ExportModalProps> = ({
             </div>
 
             {doneMsg && (
-              <div className="flex items-center gap-2 text-xs text-emerald-800 bg-emerald-100 border border-emerald-300 p-2.5 rounded-md font-semibold">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+              <div className="flex items-center gap-2 text-xs text-emerald-800 bg-[var(--sage-wash)] border border-[rgba(143,169,123,0.4)] p-2.5 rounded-md font-semibold">
+                <CheckCircle2 className="w-4 h-4 text-sage" />
                 <span>{doneMsg}</span>
               </div>
             )}
@@ -489,28 +489,28 @@ export const ExportModal: React.FC<ExportModalProps> = ({
         </div>
 
         {/* Footer Actions */}
-        <div className="px-6 py-3.5 bg-[#F4EBD0] border-t border-[#E2D6B5] flex items-center justify-between">
-          <div className="text-xs text-slate-600 font-medium">
+        <div className="px-6 py-3.5 bg-band border-t border-line flex items-center justify-between">
+          <div className="cm-modal-subtitle font-medium">
             Export Target:{' '}
-            <span className="font-mono font-bold text-[#D9480F]">
+            <span className="cm-num font-bold text-clay">
               {targetW} x {targetH} px
             </span>
             {atmosphere.preset === 'vintage_parchment' && (
-              <span className="ml-2 text-amber-800 font-semibold">(Canny Inked Parchment)</span>
+              <span className="ml-2 text-brass font-semibold">(Canny Inked Parchment)</span>
             )}
           </div>
 
           <div className="flex items-center gap-3">
             <button
               onClick={onClose}
-              className="px-4 py-2 bg-white hover:bg-slate-100 text-slate-700 font-semibold rounded-lg text-xs border border-[#E2D6B5] transition-colors cursor-pointer"
+              className="px-4 py-2 bg-card hover:bg-well text-ink-soft font-semibold rounded-lg text-xs border border-line transition-colors cursor-pointer"
             >
               Cancel
             </button>
             <button
               onClick={handleExport}
               disabled={isExporting}
-              className="flex items-center gap-2 px-5 py-2 bg-gradient-to-r from-[#FF7E5F] to-[#FEB47B] hover:from-[#f86c4a] hover:to-[#fea360] text-white font-bold rounded-lg text-xs shadow-md transition-all active:scale-95 disabled:opacity-50 cursor-pointer"
+              className="flex items-center gap-2 px-5 py-2 bg-[linear-gradient(180deg,var(--brass-btn-from),var(--brass-btn-to))] hover:brightness-105 text-[var(--text-on-accent)] font-bold rounded-lg text-xs shadow-md transition-all active:scale-95 disabled:opacity-50 cursor-pointer"
             >
               <Download className="w-4 h-4" />
               <span>{isExporting ? 'Rendering Map...' : 'Download Map'}</span>
