@@ -192,47 +192,46 @@ export const WorldAdvisorModal: React.FC<WorldAdvisorModalProps> = ({
   return (
     <div
       id="world-advisor-modal"
-      className="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4 select-none"
+      className="cm-overlay"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-4xl max-h-[88vh] bg-[#0F1623] border border-slate-700/90 rounded-2xl shadow-2xl flex flex-col overflow-hidden text-slate-100"
+        className="cm-modal modal-shell max-w-4xl max-h-[88vh]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="px-6 py-4 bg-[#151E2E] border-b border-slate-800 flex items-center justify-between">
+        <div className="cm-modal-header">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-500/40 flex items-center justify-center text-amber-400">
-              <Globe className="w-5 h-5" />
+            <div className="cm-modal-medallion" data-tone="sage">
+              <Compass className="w-[18px] h-[18px]" />
             </div>
             <div>
-              <h2 className="text-base font-bold tracking-wide text-white">
-                Planet Advisor & Canvas Studio
-              </h2>
-              <p className="text-xs text-slate-400">
-                Geological feasibility diagnostics, procedural world sculpting, and high-resolution map sizing
+              <h2 className="cm-modal-title">Planet Advisor</h2>
+              <p className="cm-modal-subtitle">
+                Geological diagnostics, procedural world sculpting & atlas sizing
               </p>
             </div>
           </div>
           <button
             id="btn-close-world-advisor"
             onClick={onClose}
-            className="p-1.5 text-slate-400 hover:text-white hover:bg-slate-800 rounded-lg transition-colors cursor-pointer"
+            className="cm-modal-close"
+            title="Close (Esc)"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Scrollable Content */}
-        <div className="flex-1 overflow-y-auto p-6 space-y-6">
+        <div className="cm-modal-body space-y-6">
           {/* 1. Canvas Size & Resolution Studio */}
           <section className="space-y-3">
             <div className="flex items-center justify-between">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-amber-400 flex items-center gap-2">
+              <h3 className="cm-group-label !text-brass flex items-center gap-2">
                 <Expand className="w-4 h-4" />
-                <span>01. Map Canvas Size & Resolution (Non-Destructive Scaling)</span>
+                <span>Atlas Sheet Size — non-destructive</span>
               </h3>
-              <span className="text-xs font-mono tabular-nums text-slate-400">
+              <span className="text-xs cm-num text-ink-faint">
                 Active: {dimensions.width} × {dimensions.height} px
               </span>
             </div>
@@ -248,22 +247,22 @@ export const WorldAdvisorModal: React.FC<WorldAdvisorModalProps> = ({
                     onClick={() => onResizeCanvas(res.width, res.height)}
                     className={`p-3.5 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between gap-2 ${
                       isCurrent
-                        ? 'bg-amber-500/15 border-amber-400 text-white shadow-lg'
-                        : 'bg-[#151E2E]/90 border-slate-800 hover:border-slate-600 text-slate-200'
+                        ? 'bg-[var(--brass-wash)] border-brass-bright text-ink shadow-lg'
+                        : 'bg-band/90 border-line hover:border-line-strong text-ink-soft'
                     }`}
                   >
                     <div>
                       <div className="flex items-center justify-between gap-1">
-                        <span className="text-xs font-bold text-white">{res.name}</span>
+                        <span className="text-xs font-bold text-ink">{res.name}</span>
                         {isCurrent && (
-                          <CheckCircle2 className="w-4 h-4 text-amber-400 shrink-0" />
+                          <CheckCircle2 className="w-4 h-4 text-brass shrink-0" />
                         )}
                       </div>
-                      <div className="text-sm font-mono tabular-nums font-bold text-amber-400 mt-0.5">
+                      <div className="text-sm cm-num font-bold text-brass mt-0.5">
                         {res.width} × {res.height}
                       </div>
                     </div>
-                    <p className="text-[11px] text-slate-400 leading-snug">{res.desc}</p>
+                    <p className="text-[11px] text-ink-faint leading-snug">{res.desc}</p>
                   </button>
                 );
               })}
@@ -271,49 +270,49 @@ export const WorldAdvisorModal: React.FC<WorldAdvisorModalProps> = ({
           </section>
 
           {/* 2. Geological & Hydrological Diagnostics */}
-          <section className="space-y-3 pt-2 border-t border-slate-800/80">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-sky-400 flex items-center gap-2">
+          <section className="space-y-3 pt-2 border-t border-line">
+            <h3 className="cm-group-label !text-info flex items-center gap-2">
               <Compass className="w-4 h-4" />
-              <span>02. Geological & Worldbuilding Telemetry</span>
+              <span>World Telemetry</span>
             </h3>
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              <div className="p-3.5 rounded-xl bg-[#151E2E] border border-slate-800">
-                <div className="text-[11px] text-slate-400">Land / Ocean Ratio</div>
-                <div className="text-lg font-mono tabular-nums font-bold text-emerald-400 mt-0.5">
+              <div className="p-3.5 rounded-xl bg-band border border-line">
+                <div className="text-[11px] text-ink-faint">Land / Ocean Ratio</div>
+                <div className="text-lg cm-num font-bold text-sage mt-0.5">
                   {diagnostics.landPercent}% / {diagnostics.waterPercent}%
                 </div>
-                <div className="text-[11px] text-slate-500 mt-1">
+                <div className="text-[11px] text-ink-mute mt-1">
                   Alpine Relief: {diagnostics.highlandPercent}% of land
                 </div>
               </div>
 
-              <div className="p-3.5 rounded-xl bg-[#151E2E] border border-slate-800">
-                <div className="text-[11px] text-slate-400">Hydrology & Routes</div>
-                <div className="text-lg font-mono tabular-nums font-bold text-sky-400 mt-0.5">
+              <div className="p-3.5 rounded-xl bg-band border border-line">
+                <div className="text-[11px] text-ink-faint">Hydrology & Routes</div>
+                <div className="text-lg cm-num font-bold text-info mt-0.5">
                   {diagnostics.riverCount} Rivers · {diagnostics.roadCount} Roads
                 </div>
-                <div className="text-[11px] text-slate-500 mt-1">
+                <div className="text-[11px] text-ink-mute mt-1">
                   Source-to-sea drainage network
                 </div>
               </div>
 
-              <div className="p-3.5 rounded-xl bg-[#151E2E] border border-slate-800">
-                <div className="text-[11px] text-slate-400">Flora & Relief Stamps</div>
-                <div className="text-lg font-mono tabular-nums font-bold text-amber-400 mt-0.5">
+              <div className="p-3.5 rounded-xl bg-band border border-line">
+                <div className="text-[11px] text-ink-faint">Flora & Relief Stamps</div>
+                <div className="text-lg cm-num font-bold text-brass mt-0.5">
                   {diagnostics.mountainStamps} Peaks · {diagnostics.treeStamps} Trees
                 </div>
-                <div className="text-[11px] text-slate-500 mt-1">
+                <div className="text-[11px] text-ink-mute mt-1">
                   Y-depth sorted terrain assets
                 </div>
               </div>
 
-              <div className="p-3.5 rounded-xl bg-[#151E2E] border border-slate-800">
-                <div className="text-[11px] text-slate-400">Polities & Citadels</div>
-                <div className="text-lg font-mono tabular-nums font-bold text-purple-400 mt-0.5">
+              <div className="p-3.5 rounded-xl bg-band border border-line">
+                <div className="text-[11px] text-ink-faint">Polities & Citadels</div>
+                <div className="text-lg cm-num font-bold text-purple-400 mt-0.5">
                   {territories.length} Realms · {diagnostics.settlementStamps} Cities
                 </div>
-                <div className="text-[11px] text-slate-500 mt-1">
+                <div className="text-[11px] text-ink-mute mt-1">
                   Political borders & settlements
                 </div>
               </div>
@@ -323,16 +322,16 @@ export const WorldAdvisorModal: React.FC<WorldAdvisorModalProps> = ({
               {advisories.map((adv, idx) => (
                 <div
                   key={idx}
-                  className="p-3 rounded-xl bg-[#151E2E]/70 border border-slate-800 flex items-start gap-2.5"
+                  className="p-3 rounded-xl bg-band/70 border border-line flex items-start gap-2.5"
                 >
                   {adv.status === 'good' ? (
-                    <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+                    <CheckCircle2 className="w-4 h-4 text-sage shrink-0 mt-0.5" />
                   ) : (
-                    <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+                    <AlertTriangle className="w-4 h-4 text-brass shrink-0 mt-0.5" />
                   )}
                   <div>
-                    <div className="text-xs font-semibold text-white">{adv.title}</div>
-                    <div className="text-[11px] text-slate-400 leading-relaxed mt-0.5">
+                    <div className="text-xs font-semibold text-ink">{adv.title}</div>
+                    <div className="text-[11px] text-ink-faint leading-relaxed mt-0.5">
                       {adv.detail}
                     </div>
                   </div>
@@ -342,21 +341,21 @@ export const WorldAdvisorModal: React.FC<WorldAdvisorModalProps> = ({
           </section>
 
           {/* 3. One-Click Procedural World & Hydrology Generators */}
-          <section className="space-y-3 pt-2 border-t border-slate-800/80">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-emerald-400 flex items-center gap-2">
+          <section className="space-y-3 pt-2 border-t border-line">
+            <h3 className="cm-group-label !text-sage flex items-center gap-2">
               <Wand2 className="w-4 h-4" />
               <span>03. Automated Terrain, Tectonics & Hydrology Actions</span>
             </h3>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {/* Procedural Landmass Generator */}
-              <div className="p-4 rounded-xl bg-[#151E2E] border border-slate-800 flex flex-col justify-between gap-3">
+              <div className="p-4 rounded-xl bg-band border border-line flex flex-col justify-between gap-3">
                 <div>
-                  <div className="text-xs font-bold text-white flex items-center gap-2">
-                    <Sparkles className="w-4 h-4 text-amber-400" />
+                  <div className="text-xs font-bold text-ink flex items-center gap-2">
+                    <Sparkles className="w-4 h-4 text-brass" />
                     <span>Sculpt Procedural Tectonic Landmass</span>
                   </div>
-                  <p className="text-[11px] text-slate-400 mt-1">
+                  <p className="text-[11px] text-ink-faint mt-1">
                     Generate organic fractal coastlines, islands, and elevation ridges across the entire canvas.
                   </p>
                 </div>
@@ -364,21 +363,21 @@ export const WorldAdvisorModal: React.FC<WorldAdvisorModalProps> = ({
                   <button
                     id="btn-gen-continent"
                     onClick={() => onGenerateProceduralWorld('continent')}
-                    className="px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 text-xs font-semibold transition-colors cursor-pointer"
+                    className="px-3 py-1.5 rounded-lg bg-[var(--brass-wash)] hover:bg-[var(--brass-wash)] border border-[rgba(217,167,87,0.4)] text-brass text-xs font-semibold transition-colors cursor-pointer"
                   >
                     Imperial Continent
                   </button>
                   <button
                     id="btn-gen-archipelago"
                     onClick={() => onGenerateProceduralWorld('archipelago')}
-                    className="px-3 py-1.5 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 border border-sky-500/40 text-sky-300 text-xs font-semibold transition-colors cursor-pointer"
+                    className="px-3 py-1.5 rounded-lg bg-[var(--info-wash)] hover:bg-[var(--info-wash)] border border-[rgba(134,175,166,0.4)] text-info text-xs font-semibold transition-colors cursor-pointer"
                   >
                     Island Archipelago
                   </button>
                   <button
                     id="btn-gen-twin-realms"
                     onClick={() => onGenerateProceduralWorld('twin_realms')}
-                    className="px-3 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 text-xs font-semibold transition-colors cursor-pointer"
+                    className="px-3 py-1.5 rounded-lg bg-[var(--sage-wash)] hover:bg-[var(--sage-wash)] border border-[rgba(143,169,123,0.4)] text-sage text-xs font-semibold transition-colors cursor-pointer"
                   >
                     Twin Continents
                   </button>
@@ -393,13 +392,13 @@ export const WorldAdvisorModal: React.FC<WorldAdvisorModalProps> = ({
               </div>
 
               {/* Tectonic & Hydrological Simulation */}
-              <div className="p-4 rounded-xl bg-[#151E2E] border border-slate-800 flex flex-col justify-between gap-2.5">
+              <div className="p-4 rounded-xl bg-band border border-line flex flex-col justify-between gap-2.5">
                 <div>
-                  <div className="text-xs font-bold text-white flex items-center gap-2">
-                    <Mountain className="w-4 h-4 text-sky-400" />
+                  <div className="text-xs font-bold text-ink flex items-center gap-2">
+                    <Mountain className="w-4 h-4 text-info" />
                     <span>Physical Simulation & Biome Seeding</span>
                   </div>
-                  <p className="text-[11px] text-slate-400 mt-1">
+                  <p className="text-[11px] text-ink-faint mt-1">
                     Refine existing landmasses with distance-field mountains, droplet erosion, and river basins.
                   </p>
                 </div>
@@ -407,23 +406,23 @@ export const WorldAdvisorModal: React.FC<WorldAdvisorModalProps> = ({
                   <button
                     id="btn-advisor-derive-topo"
                     onClick={onDeriveTopography}
-                    className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold transition-colors cursor-pointer flex items-center justify-center gap-1.5"
+                    className="px-3 py-1.5 rounded-lg bg-raised hover:bg-raised border border-line-strong text-ink-soft text-xs font-semibold transition-colors cursor-pointer flex items-center justify-center gap-1.5"
                   >
-                    <Mountain className="w-3.5 h-3.5 text-amber-400" />
+                    <Mountain className="w-3.5 h-3.5 text-brass" />
                     <span>Derive Relief</span>
                   </button>
                   <button
                     id="btn-advisor-erosion"
                     onClick={onHydraulicErosion}
-                    className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold transition-colors cursor-pointer flex items-center justify-center gap-1.5"
+                    className="px-3 py-1.5 rounded-lg bg-raised hover:bg-raised border border-line-strong text-ink-soft text-xs font-semibold transition-colors cursor-pointer flex items-center justify-center gap-1.5"
                   >
-                    <Droplets className="w-3.5 h-3.5 text-sky-400" />
+                    <Droplets className="w-3.5 h-3.5 text-info" />
                     <span>Droplet Erosion</span>
                   </button>
                   <button
                     id="btn-advisor-rivers"
                     onClick={onGenerateRiverBasin}
-                    className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold transition-colors cursor-pointer flex items-center justify-center gap-1.5"
+                    className="px-3 py-1.5 rounded-lg bg-raised hover:bg-raised border border-line-strong text-ink-soft text-xs font-semibold transition-colors cursor-pointer flex items-center justify-center gap-1.5"
                   >
                     <Waves className="w-3.5 h-3.5 text-cyan-400" />
                     <span>Spawn Rivers</span>
@@ -431,9 +430,9 @@ export const WorldAdvisorModal: React.FC<WorldAdvisorModalProps> = ({
                   <button
                     id="btn-advisor-ecosystem"
                     onClick={onAutoPopulateEcosystem}
-                    className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold transition-colors cursor-pointer flex items-center justify-center gap-1.5"
+                    className="px-3 py-1.5 rounded-lg bg-raised hover:bg-raised border border-line-strong text-ink-soft text-xs font-semibold transition-colors cursor-pointer flex items-center justify-center gap-1.5"
                   >
-                    <TreePine className="w-3.5 h-3.5 text-emerald-400" />
+                    <TreePine className="w-3.5 h-3.5 text-sage" />
                     <span>Seed Flora/Peaks</span>
                   </button>
                 </div>
@@ -443,14 +442,14 @@ export const WorldAdvisorModal: React.FC<WorldAdvisorModalProps> = ({
         </div>
 
         {/* Footer */}
-        <div className="px-6 py-3.5 bg-[#151E2E] border-t border-slate-800 flex items-center justify-between">
-          <span className="text-xs text-slate-400">
+        <div className="px-6 py-3.5 bg-band border-t border-line flex items-center justify-between">
+          <span className="text-xs text-ink-faint">
             All procedural operations record an Undo snapshot (`Ctrl+Z`).
           </span>
           <button
             id="btn-done-world-advisor"
             onClick={onClose}
-            className="px-4 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition-colors cursor-pointer"
+            className="px-4 py-1.5 rounded-lg bg-brass hover:bg-brass-bright text-[var(--text-on-accent)] font-bold text-xs transition-colors cursor-pointer"
           >
             Return to Canvas
           </button>

@@ -376,23 +376,23 @@ export const AssetLibraryModal: React.FC<AssetLibraryModalProps> = ({
   return (
     <div
       id="asset-library-modal-backdrop"
-      className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-in fade-in select-none"
+      className="cm-overlay"
     >
       <div
         id="asset-library-modal"
-        className="bg-[#FDF6E3] border-2 border-[#E2D6B5] rounded-xl shadow-2xl w-full max-w-5xl h-[90vh] flex flex-col overflow-hidden text-slate-800"
+        className="cm-modal modal-shell max-w-5xl h-[90vh]"
       >
         {/* Header */}
-        <div className="px-6 py-4 bg-gradient-to-r from-[#F4EBD0] via-[#FDF6E3] to-[#F4EBD0] border-b border-[#E2D6B5] flex items-center justify-between">
+        <div className="cm-modal-header">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-lg bg-[#FF7E5F]/15 border border-[#FF7E5F]/40 flex items-center justify-center text-[#FF7E5F]">
+            <div className="cm-modal-medallion">
               <Sparkles className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="font-['Cinzel'] font-bold text-lg text-slate-800 tracking-wider">
+              <h2 className="cm-modal-title">
                 Cartographer's Stamp Vault
               </h2>
-              <p className="text-xs text-slate-600">
+              <p className="cm-modal-subtitle">
                 Place built-in world assets or import single stamps & complete asset pack folders
               </p>
             </div>
@@ -400,7 +400,7 @@ export const AssetLibraryModal: React.FC<AssetLibraryModalProps> = ({
 
           <button
             onClick={onClose}
-            className="p-1.5 text-slate-500 hover:text-slate-800 hover:bg-white rounded-lg transition-colors cursor-pointer"
+            className="cm-modal-close"
           >
             <X className="w-5 h-5" />
           </button>
@@ -409,8 +409,8 @@ export const AssetLibraryModal: React.FC<AssetLibraryModalProps> = ({
         {/* Main Body */}
         <div className="flex-1 flex overflow-hidden">
           {/* Left Category Sidebar */}
-          <div className="w-56 bg-[#F7F0DC] border-r border-[#E2D6B5] p-3 flex flex-col gap-1 overflow-y-auto">
-            <span className="text-[11px] font-bold text-slate-500 tracking-wider uppercase px-2 mb-1">
+          <div className="w-56 cm-sidebar p-3 flex flex-col gap-1 overflow-y-auto border-r border-line bg-well">
+            <span className="text-[11px] font-bold text-ink-mute tracking-wider uppercase px-2 mb-1">
               Asset Categories
             </span>
             {availableCategories.map((cat) => {
@@ -432,14 +432,14 @@ export const AssetLibraryModal: React.FC<AssetLibraryModalProps> = ({
                   }}
                   className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-semibold transition-all text-left cursor-pointer ${
                     isSelected
-                      ? 'bg-gradient-to-r from-[#FF7E5F] to-[#FEB47B] text-white font-bold shadow-xs'
-                      : 'text-slate-700 hover:bg-white/80 hover:text-slate-900'
+                      ? 'bg-[linear-gradient(180deg,var(--brass-btn-from),var(--brass-btn-to))] text-[var(--text-on-accent)] font-bold shadow-xs'
+                      : 'text-ink-mute hover:bg-card hover:text-ink'
                   }`}
                 >
                   <span className="truncate">{cat.label}</span>
                   <span
                     className={`text-[10px] px-1.5 py-0.5 rounded-full ${
-                      isSelected ? 'bg-white/30 text-white font-bold' : 'bg-[#EFE5C9] text-slate-600'
+                      isSelected ? 'bg-[rgba(42,29,12,0.18)] text-[var(--text-on-accent)] font-bold' : 'bg-[var(--brass-wash)] text-ink-mute'
                     }`}
                   >
                     {count}
@@ -449,13 +449,13 @@ export const AssetLibraryModal: React.FC<AssetLibraryModalProps> = ({
             })}
 
             {/* Custom Upload Highlight Section */}
-            <div className="mt-4 pt-3 border-t border-[#E2D6B5] flex flex-col gap-2">
+            <div className="mt-4 pt-3 border-t border-line flex flex-col gap-2">
               <button
                 onClick={() => setCurrentView('import')}
                 className={`w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold transition-all active:scale-95 cursor-pointer ${
                   currentView === 'import'
-                    ? 'bg-gradient-to-r from-[#00BBF9] to-[#0096C7] text-white ring-2 ring-[#00BBF9]/50 shadow-md'
-                    : 'bg-white hover:bg-[#00BBF9]/10 text-[#0086b3] border-2 border-[#00BBF9]/40 hover:border-[#00BBF9] shadow-xs'
+                    ? 'bg-[var(--info-wash)] text-info ring-2 ring-[rgba(134,175,166,0.5)] shadow-md border border-[rgba(134,175,166,0.5)]'
+                    : 'bg-card hover:bg-[var(--info-wash)] text-info border border-[rgba(134,175,166,0.45)] hover:border-info shadow-xs'
                 }`}
               >
                 <FolderDown className="w-3.5 h-3.5" />
@@ -467,18 +467,18 @@ export const AssetLibraryModal: React.FC<AssetLibraryModalProps> = ({
                 <button
                   onClick={handleExportAssetPack}
                   disabled={customAssets.length === 0}
-                  className="flex-1 flex items-center justify-center gap-1 px-2 py-1.5 text-[10px] font-semibold text-slate-700 bg-white hover:bg-slate-50 border border-[#E2D6B5] rounded-md transition-colors disabled:opacity-40 cursor-pointer shadow-2xs"
+                  className="flex-1 flex items-center justify-center gap-1 px-2 py-1.5 text-[10px] font-semibold text-ink-soft bg-card hover:bg-well border border-line rounded-md transition-colors disabled:opacity-40 cursor-pointer shadow-xs"
                   title="Export custom vault as a single JSON file to your machine"
                 >
-                  <Download className="w-3 h-3 text-[#FF7E5F]" />
+                  <Download className="w-3 h-3 text-clay" />
                   <span>Export Pack</span>
                 </button>
                 <button
                   onClick={() => packInputRef.current?.click()}
-                  className="flex-1 flex items-center justify-center gap-1 px-2 py-1.5 text-[10px] font-semibold text-slate-700 bg-white hover:bg-slate-50 border border-[#E2D6B5] rounded-md transition-colors cursor-pointer shadow-2xs"
+                  className="flex-1 flex items-center justify-center gap-1 px-2 py-1.5 text-[10px] font-semibold text-ink-soft bg-card hover:bg-well border border-line rounded-md transition-colors cursor-pointer shadow-xs"
                   title="Load a previously saved JSON vault pack"
                 >
-                  <FileUp className="w-3 h-3 text-[#00BBF9]" />
+                  <FileUp className="w-3 h-3 text-info" />
                   <span>Load Pack</span>
                 </button>
               </div>
@@ -486,7 +486,7 @@ export const AssetLibraryModal: React.FC<AssetLibraryModalProps> = ({
               {customAssets.length > 0 && onClearAllCustomAssets && (
                 <button
                   onClick={() => setShowConfirmClear(true)}
-                  className="w-full flex items-center justify-center gap-1 px-2 py-1.5 text-[11px] font-medium text-rose-700 hover:bg-rose-50 border border-rose-200 rounded-md transition-colors cursor-pointer"
+                  className="w-full flex items-center justify-center gap-1 px-2 py-1.5 text-[11px] font-medium text-danger hover:bg-[var(--danger-wash)] border border-[rgba(210,112,94,0.28)] rounded-md transition-colors cursor-pointer"
                 >
                   <Trash2 className="w-3 h-3" />
                   <span>Clear All Custom ({customAssets.length})</span>
@@ -500,13 +500,13 @@ export const AssetLibraryModal: React.FC<AssetLibraryModalProps> = ({
             /* Dedicated Import Assets / Folder Studio */
             <div className="flex-1 flex flex-col p-5 overflow-y-auto pr-3">
               {/* Header */}
-              <div className="flex items-center justify-between pb-3 mb-4 border-b border-[#E2D6B5]">
+              <div className="flex items-center justify-between pb-3 mb-4 border-b border-line">
                 <div>
-                  <h3 className="font-['Cinzel'] font-bold text-base text-slate-800 flex items-center gap-2">
-                    <FolderDown className="w-5 h-5 text-[#00BBF9]" />
+                  <h3 className="font-display font-bold text-base text-ink flex items-center gap-2">
+                    <FolderDown className="w-5 h-5 text-info" />
                     <span>Import Assets & Stamp Folders</span>
                   </h3>
-                  <p className="text-xs text-slate-600 mt-0.5">
+                  <p className="cm-modal-subtitle mt-0.5">
                     Batch import single stamp images or full directory packs with automatic folder classification.
                   </p>
                 </div>
@@ -516,27 +516,27 @@ export const AssetLibraryModal: React.FC<AssetLibraryModalProps> = ({
                     setSelectedCategory('custom');
                     setCurrentView('browser');
                   }}
-                  className="flex items-center gap-1.5 px-3.5 py-1.5 bg-white hover:bg-slate-50 text-slate-700 font-semibold rounded-lg border border-[#E2D6B5] hover:border-[#FF7E5F] text-xs shadow-xs transition-colors cursor-pointer"
+                  className="flex items-center gap-1.5 px-3.5 py-1.5 bg-card hover:bg-well text-ink-soft font-semibold rounded-lg border border-line hover:border-[#c97b5a] text-xs shadow-xs transition-colors cursor-pointer"
                 >
                   <span>Browse Custom Vault ({customAssets.length})</span>
-                  <span className="text-[#FF7E5F] font-bold">→</span>
+                  <span className="text-clay font-bold">→</span>
                 </button>
               </div>
 
               {/* Dynamic Folder Discovery Status Banner */}
-              <div className="mb-4 p-3.5 rounded-xl bg-[#FDFBF7] border border-[#E2D6B5] flex items-start gap-3 shadow-xs">
-                <FolderOpen className="w-5 h-5 text-[#00BBF9] shrink-0 mt-0.5" />
-                <div className="flex-1 text-xs text-slate-700">
+              <div className="mb-4 p-3.5 rounded-xl bg-card border border-line flex items-start gap-3 shadow-xs">
+                <FolderOpen className="w-5 h-5 text-info shrink-0 mt-0.5" />
+                <div className="flex-1 text-xs text-ink-soft">
                   <div className="flex items-center justify-between">
-                    <span className="font-bold text-slate-800">
+                    <span className="font-bold text-ink">
                       Permanent Folder Auto-Discovery Active
                     </span>
-                    <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200">
+                    <span className="text-[11px] cm-num px-2 py-0.5 rounded bg-[var(--sage-wash)] text-emerald-800 border border-emerald-200">
                       {DEFAULT_STAMP_ASSETS.length} Folder {DEFAULT_STAMP_ASSETS.length === 1 ? 'Asset' : 'Assets'} Loaded
                     </span>
                   </div>
-                  <p className="mt-1 text-slate-600 leading-relaxed">
-                    Any images dropped into <code className="px-1.5 py-0.5 rounded bg-amber-50 border border-amber-200 text-amber-900 font-mono text-[11px]">/src/assets/stamps/&lt;category&gt;/</code> in the code editor's file explorer are automatically discovered and registered as permanent built-in stamps with zero code changes required.
+                  <p className="mt-1 text-ink-mute leading-relaxed">
+                    Any images dropped into <code className="px-1.5 py-0.5 rounded bg-[var(--brass-wash)] border border-[rgba(217,167,87,0.3)] text-brass cm-num text-[11px]">/src/assets/stamps/&lt;category&gt;/</code> in the code editor's file explorer are automatically discovered and registered as permanent built-in stamps with zero code changes required.
                   </p>
                 </div>
               </div>
@@ -570,29 +570,29 @@ export const AssetLibraryModal: React.FC<AssetLibraryModalProps> = ({
 
               {/* Non-Blocking Batch Progress Card */}
               {isProcessing && batchProgress && (
-                <div className="mb-4 p-4 rounded-xl bg-gradient-to-r from-[#FFF8E7] to-[#FDF6E3] border-2 border-[#00BBF9]/60 shadow-md">
+                <div className="mb-4 p-4 rounded-xl bg-[linear-gradient(90deg,var(--surface-2),var(--surface-1))] from-[#FFF8E7] to-[#f8efd9] border-2 border-info/60 shadow-md">
                   <div className="flex items-center justify-between gap-3 mb-2">
                     <div className="flex items-center gap-2">
-                      <Loader2 className="w-4 h-4 text-[#00BBF9] animate-spin" />
-                      <span className="font-bold text-xs text-slate-800">
+                      <Loader2 className="w-4 h-4 text-info animate-spin" />
+                      <span className="font-bold text-xs text-ink">
                         Importing Assets ({batchProgress.current} / {batchProgress.total})
                       </span>
-                      <span className="text-[11px] text-slate-500 truncate max-w-xs font-mono">
+                      <span className="cm-panel-subtitle truncate max-w-xs cm-num">
                         {batchProgress.currentFilename}
                       </span>
                     </div>
                     <button
                       onClick={handleCancelBatch}
-                      className="flex items-center gap-1 text-xs text-rose-700 hover:text-rose-900 bg-rose-50 hover:bg-rose-100 px-2.5 py-1 rounded-md border border-rose-300 font-semibold cursor-pointer transition-colors"
+                      className="flex items-center gap-1 text-xs text-danger hover:text-rose-900 bg-[var(--danger-wash)] hover:bg-[var(--danger-wash)] px-2.5 py-1 rounded-md border border-[rgba(210,112,94,0.32)] font-semibold cursor-pointer transition-colors"
                     >
                       <StopCircle className="w-3.5 h-3.5" />
                       <span>Stop Import</span>
                     </button>
                   </div>
 
-                  <div className="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                  <div className="w-full h-2.5 bg-well rounded-full overflow-hidden">
                     <div
-                      className="h-full bg-gradient-to-r from-[#00BBF9] to-[#FF7E5F] transition-all duration-150"
+                      className="h-full bg-[linear-gradient(90deg,var(--info-wash),var(--terracotta-wash))] transition-all duration-150"
                       style={{
                         width: `${Math.round((batchProgress.current / Math.max(1, batchProgress.total)) * 100)}%`,
                       }}
@@ -603,9 +603,9 @@ export const AssetLibraryModal: React.FC<AssetLibraryModalProps> = ({
 
               {/* Success Banner */}
               {uploadSuccessMsg && (
-                <div className="mb-4 p-3 bg-emerald-50 border border-emerald-300 rounded-xl flex items-center justify-between text-xs text-emerald-900 shadow-xs animate-in fade-in">
+                <div className="mb-4 p-3 bg-[var(--sage-wash)] border border-[rgba(143,169,123,0.4)] rounded-xl flex items-center justify-between text-xs text-emerald-900 shadow-xs animate-in fade-in">
                   <div className="flex items-center gap-2 font-semibold">
-                    <Check className="w-4 h-4 text-emerald-600 shrink-0" />
+                    <Check className="w-4 h-4 text-sage shrink-0" />
                     <span>{uploadSuccessMsg}</span>
                   </div>
                   <button
@@ -613,7 +613,7 @@ export const AssetLibraryModal: React.FC<AssetLibraryModalProps> = ({
                       setSelectedCategory('custom');
                       setCurrentView('browser');
                     }}
-                    className="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded cursor-pointer"
+                    className="px-2.5 py-1 bg-sage-deep hover:bg-emerald-700 text-ink font-bold rounded cursor-pointer"
                   >
                     View in Custom Vault →
                   </button>
@@ -630,19 +630,19 @@ export const AssetLibraryModal: React.FC<AssetLibraryModalProps> = ({
                 onDrop={handleDrop}
                 className={`p-6 rounded-2xl border-2 border-dashed transition-all flex flex-col items-center justify-center text-center gap-4 ${
                   dragActive
-                    ? 'border-[#00BBF9] bg-[#00BBF9]/10 scale-[1.01]'
-                    : 'border-[#E2D6B5] bg-white/80 shadow-xs'
+                    ? 'border-info bg-[#86afa6]/10 scale-[1.01]'
+                    : 'border-line bg-card shadow-xs'
                 }`}
               >
-                <div className="w-14 h-14 rounded-2xl bg-[#00BBF9]/15 border border-[#00BBF9]/30 flex items-center justify-center text-[#00BBF9] shadow-xs">
+                <div className="w-14 h-14 rounded-2xl bg-[#86afa6]/15 border border-info/30 flex items-center justify-center text-info shadow-xs">
                   <FolderDown className="w-7 h-7" />
                 </div>
 
                 <div>
-                  <h4 className="font-bold text-sm text-slate-800">
+                  <h4 className="font-bold text-sm text-ink">
                     Drag & Drop Stamp Files or Entire Folders Here
                   </h4>
-                  <p className="text-xs text-slate-600 mt-1 max-w-md mx-auto">
+                  <p className="cm-modal-subtitle mt-1 max-w-md mx-auto">
                     Drop single images, packs, or folders. Transparent backgrounds are preserved, and subdirectories can automatically map to categories.
                   </p>
                 </div>
@@ -651,16 +651,16 @@ export const AssetLibraryModal: React.FC<AssetLibraryModalProps> = ({
                   <button
                     onClick={() => fileInputRef.current?.click()}
                     disabled={isProcessing}
-                    className="flex items-center gap-2 px-4 py-2 bg-white hover:bg-slate-50 text-slate-800 font-bold border-2 border-[#E2D6B5] hover:border-[#00BBF9] rounded-xl text-xs shadow-xs transition-all cursor-pointer active:scale-95 disabled:opacity-50"
+                    className="flex items-center gap-2 px-4 py-2 bg-card hover:bg-well text-ink font-bold border-2 border-line hover:border-info rounded-xl text-xs shadow-xs transition-all cursor-pointer active:scale-95 disabled:opacity-50"
                   >
-                    <Upload className="w-4 h-4 text-[#00BBF9]" />
+                    <Upload className="w-4 h-4 text-info" />
                     <span>Browse Files</span>
                   </button>
 
                   <button
                     onClick={() => folderInputRef.current?.click()}
                     disabled={isProcessing}
-                    className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-[#FF7E5F] to-[#FEB47B] hover:from-[#f86c4a] hover:to-[#fea360] text-white font-bold rounded-xl text-xs shadow-md transition-all cursor-pointer active:scale-95 disabled:opacity-50"
+                    className="flex items-center gap-2 px-4 py-2 bg-[linear-gradient(180deg,var(--brass-btn-from),var(--brass-btn-to))] hover:brightness-105 text-[var(--text-on-accent)] font-bold rounded-xl text-xs shadow-md transition-all cursor-pointer active:scale-95 disabled:opacity-50"
                   >
                     <FolderOpen className="w-4 h-4" />
                     <span>Import Entire Folder</span>
@@ -669,29 +669,29 @@ export const AssetLibraryModal: React.FC<AssetLibraryModalProps> = ({
               </div>
 
               {/* Classification Settings Card */}
-              <div className="mt-4 p-4 rounded-xl bg-white/70 border border-[#E2D6B5] flex flex-col gap-3">
-                <div className="text-xs font-bold text-slate-800 uppercase tracking-wider text-[11px]">
+              <div className="mt-4 p-4 rounded-xl bg-card border border-line flex flex-col gap-3">
+                <div className="text-xs font-bold text-ink uppercase tracking-wider text-[11px]">
                   Import Options & Category Mapping
                 </div>
 
-                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-slate-700">
+                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-ink-soft">
                   <label className="flex items-center gap-2 cursor-pointer font-medium select-none">
                     <input
                       id="chk-auto-detect-categories"
                       type="checkbox"
                       checked={autoDetectCategories}
                       onChange={(e) => setAutoDetectCategories(e.target.checked)}
-                      className="rounded text-[#00BBF9] focus:ring-[#00BBF9]"
+                      className="rounded text-info focus:ring-[#86afa6]"
                     />
                     <span>Auto-classify into categories from subfolder names (e.g. /mountains, /trees, /castles)</span>
                   </label>
 
                   <div className="flex items-center gap-2">
-                    <span className="text-slate-500 font-medium">Default Category:</span>
+                    <span className="text-ink-mute font-medium">Default Category:</span>
                     <select
                       value={uploadCategory}
                       onChange={(e) => setUploadCategory(e.target.value as StampCategory)}
-                      className="bg-white border border-[#E2D6B5] rounded-lg px-2.5 py-1 text-xs text-slate-800 focus:outline-none focus:border-[#00BBF9] cursor-pointer font-medium"
+                      className="bg-well border border-line rounded-lg px-2.5 py-1 text-xs text-ink focus:outline-none focus:border-brass cursor-pointer font-medium"
                     >
                       <option value="custom">General Custom</option>
                       <option value="trees">Trees & Flora</option>
@@ -712,41 +712,41 @@ export const AssetLibraryModal: React.FC<AssetLibraryModalProps> = ({
                 </div>
 
                 {/* AI Pipeline Extraction Enhancements */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2.5 border-t border-[#E2D6B5]/60 text-xs text-slate-700">
-                  <label className="flex items-center gap-2 cursor-pointer font-medium select-none bg-[#FDF6E3]/70 px-2.5 py-2 rounded-lg border border-[#E2D6B5]">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2.5 border-t border-line text-xs text-ink-soft">
+                  <label className="flex items-center gap-2 cursor-pointer font-medium select-none bg-well px-2.5 py-2 rounded-lg border border-line">
                     <input
                       id="chk-auto-trim-borders"
                       type="checkbox"
                       checked={autoTrimBorders}
                       onChange={(e) => setAutoTrimBorders(e.target.checked)}
-                      className="rounded text-amber-600 focus:ring-amber-500"
+                      className="rounded text-amber-600 focus:ring-brass"
                     />
                     <span>Auto-trim transparent borders (tight AI extract crop)</span>
                   </label>
-                  <label className="flex items-center gap-2 cursor-pointer font-medium select-none bg-[#FDF6E3]/70 px-2.5 py-2 rounded-lg border border-[#E2D6B5]">
+                  <label className="flex items-center gap-2 cursor-pointer font-medium select-none bg-well px-2.5 py-2 rounded-lg border border-line">
                     <input
                       id="chk-bake-ground-shadow"
                       type="checkbox"
                       checked={bakeGroundShadow}
                       onChange={(e) => setBakeGroundShadow(e.target.checked)}
-                      className="rounded text-amber-600 focus:ring-amber-500"
+                      className="rounded text-amber-600 focus:ring-brass"
                     />
                     <span>Bake contact ground-shadow on import</span>
                   </label>
                 </div>
 
-                <div className="pt-2 border-t border-[#E2D6B5]/60 flex items-center justify-between text-xs">
+                <div className="pt-2 border-t border-line flex items-center justify-between text-xs">
                   <div className="flex items-center gap-2">
-                    <span className="text-slate-500 font-medium">Single Asset Name (optional):</span>
+                    <span className="text-ink-mute font-medium">Single Asset Name (optional):</span>
                     <input
                       type="text"
                       placeholder="Custom stamp name"
                       value={uploadName}
                       onChange={(e) => setUploadName(e.target.value)}
-                      className="bg-white border border-[#E2D6B5] rounded-lg px-2.5 py-1 text-xs text-slate-800 focus:outline-none focus:border-[#00BBF9] w-48"
+                      className="bg-well border border-line rounded-lg px-2.5 py-1 text-xs text-ink focus:outline-none focus:border-brass w-48"
                     />
                   </div>
-                  <span className="text-[11px] text-slate-500">
+                  <span className="text-[11px] text-ink-mute">
                     Supports PNG, SVG, WebP, JPG
                   </span>
                 </div>
@@ -754,20 +754,20 @@ export const AssetLibraryModal: React.FC<AssetLibraryModalProps> = ({
 
               {/* Permanentize Custom Assets to src/assets/stamps/ */}
               {customAssets.length > 0 && (
-                <div className="mt-4 p-4 rounded-xl bg-gradient-to-r from-amber-500/10 via-orange-500/10 to-amber-500/10 border-2 border-amber-500/30 flex flex-col md:flex-row items-start md:items-center justify-between gap-3 shadow-xs">
+                <div className="mt-4 p-4 rounded-xl bg-[linear-gradient(90deg,var(--surface-2),var(--surface-1))] from-amber-500/10 via-orange-500/10 to-amber-500/10 border-2 border-[rgba(217,167,87,0.32)] flex flex-col md:flex-row items-start md:items-center justify-between gap-3 shadow-xs">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#FF7E5F] to-[#FEB47B] text-white flex items-center justify-center shrink-0 shadow-xs">
+                    <div className="w-10 h-10 rounded-xl bg-[linear-gradient(160deg,var(--surface-2),var(--surface-1))] from-[#c97b5a] to-[#FEB47B] text-ink flex items-center justify-center shrink-0 shadow-xs">
                       <HardDrive className="w-5 h-5" />
                     </div>
                     <div>
-                      <div className="text-xs font-bold text-slate-800 flex items-center gap-2">
+                      <div className="text-xs font-bold text-ink flex items-center gap-2">
                         <span>Save to Permanent Categories (src/assets/stamps/)</span>
-                        <span className="bg-amber-100 text-amber-900 border border-amber-300 text-[10px] font-mono px-2 py-0.5 rounded-full font-bold">
+                        <span className="bg-[var(--brass-wash)] text-brass border border-[rgba(217,167,87,0.4)] text-[10px] cm-num px-2 py-0.5 rounded-full font-bold">
                           {customAssets.length} Ready
                         </span>
                       </div>
-                      <p className="text-[11px] text-slate-600 mt-0.5 max-w-xl">
-                        Turn all your uploaded assets into permanent project files in <code className="bg-white/80 px-1 py-0.5 rounded font-mono text-[10px] border border-amber-200">src/assets/stamps/&lt;category&gt;/</code>. They will be auto-categorized by name (Trees, Swamps, Forts, Lakes, Piers, Camping, etc.) and permanently integrated.
+                      <p className="text-[11px] text-ink-mute mt-0.5 max-w-xl">
+                        Turn all your uploaded assets into permanent project files in <code className="bg-card px-1 py-0.5 rounded cm-num text-[10px] border border-[rgba(217,167,87,0.3)]">src/assets/stamps/&lt;category&gt;/</code>. They will be auto-categorized by name (Trees, Swamps, Forts, Lakes, Piers, Camping, etc.) and permanently integrated.
                       </p>
                     </div>
                   </div>
@@ -776,7 +776,7 @@ export const AssetLibraryModal: React.FC<AssetLibraryModalProps> = ({
                     <button
                       onClick={handlePermanentizeAssets}
                       disabled={isPermanentizing}
-                      className="flex items-center gap-1.5 px-4 py-2 bg-gradient-to-r from-[#FF7E5F] to-[#D9480F] hover:from-[#f06d4e] hover:to-[#be3e0c] text-white font-bold rounded-lg text-xs shadow-md transition-all active:scale-95 disabled:opacity-50 cursor-pointer"
+                      className="flex items-center gap-1.5 px-4 py-2 bg-[var(--terracotta-wash)] hover:from-[#f06d4e] hover:to-[#be3e0c] text-ink font-bold rounded-lg text-xs shadow-md transition-all active:scale-95 disabled:opacity-50 cursor-pointer"
                     >
                       {isPermanentizing ? (
                         <>
@@ -785,7 +785,7 @@ export const AssetLibraryModal: React.FC<AssetLibraryModalProps> = ({
                         </>
                       ) : (
                         <>
-                          <Sparkles className="w-3.5 h-3.5 text-amber-200" />
+                          <Sparkles className="w-3.5 h-3.5 text-[var(--chip-ink-fg)]" />
                           <span>Save to Permanent Folders</span>
                         </>
                       )}
@@ -799,13 +799,13 @@ export const AssetLibraryModal: React.FC<AssetLibraryModalProps> = ({
                 <div
                   className={`mt-2 p-3 rounded-xl border text-xs flex items-center justify-between ${
                     permanentizeMsg.type === 'success'
-                      ? 'bg-emerald-50 border-emerald-300 text-emerald-900'
-                      : 'bg-rose-50 border-rose-300 text-rose-900'
+                      ? 'bg-[var(--sage-wash)] border-[rgba(143,169,123,0.4)] text-emerald-900'
+                      : 'bg-[var(--danger-wash)] border-[rgba(210,112,94,0.32)] text-rose-900'
                   }`}
                 >
                   <div className="flex items-center gap-2">
                     {permanentizeMsg.type === 'success' ? (
-                      <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                      <CheckCircle2 className="w-4 h-4 text-sage shrink-0" />
                     ) : (
                       <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
                     )}
@@ -817,7 +817,7 @@ export const AssetLibraryModal: React.FC<AssetLibraryModalProps> = ({
                         onClearAllCustomAssets();
                         setPermanentizeMsg(null);
                       }}
-                      className="px-2.5 py-1 bg-white hover:bg-emerald-100 text-emerald-800 font-bold rounded border border-emerald-300 text-[11px] cursor-pointer"
+                      className="px-2.5 py-1 bg-card hover:bg-[var(--sage-wash)] text-emerald-800 font-bold rounded border border-[rgba(143,169,123,0.4)] text-[11px] cursor-pointer"
                       title="Clear custom uploads now that they exist as permanent assets"
                     >
                       Clear Uploads Vault (Now Built-in)
@@ -828,7 +828,7 @@ export const AssetLibraryModal: React.FC<AssetLibraryModalProps> = ({
 
               {/* Confirmation Banner for Clearing Custom Stamps */}
               {showConfirmClear && (
-                <div className="mt-4 p-3 bg-rose-50 border border-rose-300 rounded-xl flex items-center justify-between text-xs text-rose-900">
+                <div className="mt-4 p-3 bg-[var(--danger-wash)] border border-[rgba(210,112,94,0.32)] rounded-xl flex items-center justify-between text-xs text-rose-900">
                   <div className="flex items-center gap-2">
                     <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
                     <span>Are you sure you want to remove all {customAssets.length} custom stamps from your vault?</span>
@@ -840,13 +840,13 @@ export const AssetLibraryModal: React.FC<AssetLibraryModalProps> = ({
                         setShowConfirmClear(false);
                         setUploadSuccessMsg('Cleared custom stamps.');
                       }}
-                      className="px-2.5 py-1 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded cursor-pointer"
+                      className="px-2.5 py-1 bg-rose-600 hover:bg-rose-700 text-ink font-bold rounded cursor-pointer"
                     >
                       Yes, Delete All
                     </button>
                     <button
                       onClick={() => setShowConfirmClear(false)}
-                      className="px-2.5 py-1 bg-white hover:bg-slate-100 text-slate-700 rounded border border-slate-300 cursor-pointer"
+                      className="px-2.5 py-1 bg-card hover:bg-well text-ink-soft rounded border border-line cursor-pointer"
                     >
                       Cancel
                     </button>
@@ -856,11 +856,11 @@ export const AssetLibraryModal: React.FC<AssetLibraryModalProps> = ({
 
               {/* Quick Preview of loaded custom assets */}
               {customAssets.length > 0 && (
-                <div className="mt-4 p-4 rounded-xl bg-white/70 border border-[#E2D6B5]">
+                <div className="mt-4 p-4 rounded-xl bg-card border border-line">
                   <div className="flex items-center justify-between mb-3">
-                    <div className="text-xs font-bold text-slate-800 flex items-center gap-2">
+                    <div className="text-xs font-bold text-ink flex items-center gap-2">
                       <span>Currently Loaded in Custom Vault</span>
-                      <span className="bg-[#EFE5C9] text-slate-700 text-[10px] font-mono px-2 py-0.5 rounded-full font-bold">
+                      <span className="bg-well text-ink-soft text-[10px] cm-num px-2 py-0.5 rounded-full font-bold">
                         {customAssets.length} assets
                       </span>
                     </div>
@@ -869,7 +869,7 @@ export const AssetLibraryModal: React.FC<AssetLibraryModalProps> = ({
                         setSelectedCategory('custom');
                         setCurrentView('browser');
                       }}
-                      className="text-xs text-[#0086b3] hover:text-[#00BBF9] font-bold cursor-pointer"
+                      className="text-xs text-info hover:text-info font-bold cursor-pointer"
                     >
                       Surf All Custom Assets →
                     </button>
@@ -883,7 +883,7 @@ export const AssetLibraryModal: React.FC<AssetLibraryModalProps> = ({
                           onSelectAsset(asset);
                           onClose();
                         }}
-                        className="shrink-0 w-16 h-16 rounded-lg bg-white border border-[#E2D6B5] hover:border-[#00BBF9] p-1 flex flex-col items-center justify-center cursor-pointer shadow-2xs hover:shadow-xs transition-all group"
+                        className="shrink-0 w-16 h-16 rounded-lg bg-card border border-line hover:border-info p-1 flex flex-col items-center justify-center cursor-pointer shadow-xs hover:shadow-xs transition-all group"
                         title={asset.name}
                       >
                         <div className="w-10 h-10 flex items-center justify-center group-hover:scale-105 transition-transform">
@@ -901,7 +901,7 @@ export const AssetLibraryModal: React.FC<AssetLibraryModalProps> = ({
                             />
                           ) : null}
                         </div>
-                        <span className="text-[9px] text-slate-600 truncate w-full text-center mt-0.5">
+                        <span className="text-[9px] text-ink-mute truncate w-full text-center mt-0.5">
                           {asset.name}
                         </span>
                       </div>
@@ -911,16 +911,16 @@ export const AssetLibraryModal: React.FC<AssetLibraryModalProps> = ({
               )}
 
               {/* Asset Pack Vault Backup & Restore Card */}
-              <div className="mt-4 p-4 rounded-xl bg-white/70 border border-[#E2D6B5] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+              <div className="mt-4 p-4 rounded-xl bg-card border border-line flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-lg bg-[#FF7E5F]/10 border border-[#FF7E5F]/30 flex items-center justify-center text-[#FF7E5F] shrink-0">
+                  <div className="w-10 h-10 rounded-lg bg-[#c97b5a]/10 border border-[rgba(201,123,90,0.3)] flex items-center justify-center text-clay shrink-0">
                     <Download className="w-5 h-5" />
                   </div>
                   <div>
-                    <div className="text-xs font-bold text-slate-800">
+                    <div className="text-xs font-bold text-ink">
                       Vault Pack Backup & Portability (.json)
                     </div>
-                    <div className="text-[11px] text-slate-600">
+                    <div className="text-[11px] text-ink-mute">
                       Export your entire collection of custom stamps into a single portable file, or reload one anytime.
                     </div>
                   </div>
@@ -930,15 +930,15 @@ export const AssetLibraryModal: React.FC<AssetLibraryModalProps> = ({
                   <button
                     onClick={handleExportAssetPack}
                     disabled={customAssets.length === 0}
-                    className="flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-slate-50 text-slate-800 font-semibold rounded-lg border border-[#E2D6B5] text-xs shadow-2xs transition-colors disabled:opacity-40 cursor-pointer"
+                    className="flex items-center gap-1.5 px-3 py-1.5 bg-card hover:bg-well text-ink font-semibold rounded-lg border border-line text-xs shadow-xs transition-colors disabled:opacity-40 cursor-pointer"
                   >
-                    <Download className="w-3.5 h-3.5 text-[#FF7E5F]" />
+                    <Download className="w-3.5 h-3.5 text-clay" />
                     <span>Export Pack ({customAssets.length})</span>
                   </button>
 
                   <button
                     onClick={() => packInputRef.current?.click()}
-                    className="flex items-center gap-1.5 px-3 py-1.5 bg-gradient-to-r from-[#00BBF9] to-[#0096C7] hover:from-[#00a9e0] hover:to-[#0086b3] text-white font-semibold rounded-lg text-xs shadow-xs transition-colors cursor-pointer"
+                    className="flex items-center gap-1.5 px-3 py-1.5 bg-[var(--info-wash)] hover:from-[#00a9e0] hover:to-[#0086b3] text-ink font-semibold rounded-lg text-xs shadow-xs transition-colors cursor-pointer"
                   >
                     <FileUp className="w-3.5 h-3.5" />
                     <span>Import Pack (.json)</span>
@@ -947,56 +947,56 @@ export const AssetLibraryModal: React.FC<AssetLibraryModalProps> = ({
               </div>
 
               {/* Collapsible Guide: How to Add Your AI-Extracted Assets */}
-              <div className="mt-4 rounded-xl border border-[#E2D6B5] bg-[#F7F0DC]/80 overflow-hidden text-xs">
+              <div className="mt-4 rounded-xl border border-line bg-band/80 overflow-hidden text-xs">
                 <button
                   onClick={() => setShowGuide((prev) => !prev)}
-                  className="w-full px-4 py-3 flex items-center justify-between font-bold text-slate-800 hover:bg-[#EFE5C9]/60 transition-colors cursor-pointer text-left"
+                  className="w-full px-4 py-3 flex items-center justify-between font-bold text-ink hover:bg-well/60 transition-colors cursor-pointer text-left"
                 >
                   <div className="flex items-center gap-2">
-                    <BookOpen className="w-4 h-4 text-[#00BBF9]" />
+                    <BookOpen className="w-4 h-4 text-info" />
                     <span>Guide: How to Add Your AI-Extracted Assets from Your Machine</span>
                   </div>
                   {showGuide ? (
-                    <ChevronUp className="w-4 h-4 text-slate-500" />
+                    <ChevronUp className="w-4 h-4 text-ink-mute" />
                   ) : (
-                    <ChevronDown className="w-4 h-4 text-slate-500" />
+                    <ChevronDown className="w-4 h-4 text-ink-mute" />
                   )}
                 </button>
 
                 {showGuide && (
-                  <div className="px-4 pb-4 pt-1 text-slate-700 space-y-2.5 border-t border-[#E2D6B5]/60 bg-white/60">
+                  <div className="px-4 pb-4 pt-1 text-ink-soft space-y-2.5 border-t border-line bg-card">
                     <div className="flex items-start gap-2">
-                      <span className="font-bold text-[#FF7E5F] shrink-0">1. Format & Transparency:</span>
+                      <span className="font-bold text-clay shrink-0">1. Format & Transparency:</span>
                       <span>
                         Save your extracted assets as <strong>PNG</strong> or <strong>WebP</strong> with transparent alpha backgrounds (ideal resolutions: 256×256 up to 1024×1024).
                       </span>
                     </div>
 
                     <div className="flex items-start gap-2">
-                      <span className="font-bold text-[#FF7E5F] shrink-0">2. Automatic Folder Classification:</span>
+                      <span className="font-bold text-clay shrink-0">2. Automatic Folder Classification:</span>
                       <span>
-                        If your extraction script created subdirectories (e.g. <code className="bg-slate-200/80 px-1 py-0.5 rounded text-[10px]">mountains/</code>, <code className="bg-slate-200/80 px-1 py-0.5 rounded text-[10px]">trees/</code>, <code className="bg-slate-200/80 px-1 py-0.5 rounded text-[10px]">settlements/</code>, <code className="bg-slate-200/80 px-1 py-0.5 rounded text-[10px]">castles/</code>), simply click <strong>Import Entire Folder</strong> or drag the parent folder into the drop zone. Cartomancer automatically parses the folder names and organizes each asset into the matching category tab.
+                        If your extraction script created subdirectories (e.g. <code className="bg-well px-1 py-0.5 rounded text-[10px]">mountains/</code>, <code className="bg-well px-1 py-0.5 rounded text-[10px]">trees/</code>, <code className="bg-well px-1 py-0.5 rounded text-[10px]">settlements/</code>, <code className="bg-well px-1 py-0.5 rounded text-[10px]">castles/</code>), simply click <strong>Import Entire Folder</strong> or drag the parent folder into the drop zone. Cartomancer automatically parses the folder names and organizes each asset into the matching category tab.
                       </span>
                     </div>
 
                     <div className="flex items-start gap-2">
-                      <span className="font-bold text-[#FF7E5F] shrink-0">3. Local Persistence:</span>
+                      <span className="font-bold text-clay shrink-0">3. Local Persistence:</span>
                       <span>
                         Assets are indexed into your browser's local IndexedDB database. They survive page refreshes and browser restarts without sending any data over external networks.
                       </span>
                     </div>
 
                     <div className="flex items-start gap-2">
-                      <span className="font-bold text-[#FF7E5F] shrink-0">4. Project Portability & Backup:</span>
+                      <span className="font-bold text-clay shrink-0">4. Project Portability & Backup:</span>
                       <span>
                         Use <strong>Export Pack (.json)</strong> anytime to back up all your loaded assets into a single JSON file. You can load this file onto another browser or machine instantly with <strong>Import Pack</strong>.
                       </span>
                     </div>
 
                     <div className="flex items-start gap-2">
-                      <span className="font-bold text-[#FF7E5F] shrink-0">5. Permanent Folder Auto-Discovery (Zero Code):</span>
+                      <span className="font-bold text-clay shrink-0">5. Permanent Folder Auto-Discovery (Zero Code):</span>
                       <span>
-                        Place any image files directly into the project's <code className="bg-slate-200/80 px-1 py-0.5 rounded text-[10px]">/src/assets/stamps/&lt;category&gt;/</code> directory (e.g. <code className="bg-slate-200/80 px-1 py-0.5 rounded text-[10px]">mountains/</code>, <code className="bg-slate-200/80 px-1 py-0.5 rounded text-[10px]">trees/</code>, <code className="bg-slate-200/80 px-1 py-0.5 rounded text-[10px]">castles/</code>). Cartomancer automatically indexes them, derives their names and categories, and bundles them permanently into the application without editing any code files.
+                        Place any image files directly into the project's <code className="bg-well px-1 py-0.5 rounded text-[10px]">/src/assets/stamps/&lt;category&gt;/</code> directory (e.g. <code className="bg-well px-1 py-0.5 rounded text-[10px]">mountains/</code>, <code className="bg-well px-1 py-0.5 rounded text-[10px]">trees/</code>, <code className="bg-well px-1 py-0.5 rounded text-[10px]">castles/</code>). Cartomancer automatically indexes them, derives their names and categories, and bundles them permanently into the application without editing any code files.
                       </span>
                     </div>
                   </div>
@@ -1016,14 +1016,14 @@ export const AssetLibraryModal: React.FC<AssetLibraryModalProps> = ({
             >
               {/* Drag Overlay if dragged while in browser mode */}
               {dragActive && (
-                <div className="absolute inset-4 rounded-xl border-3 border-dashed border-[#00BBF9] bg-white/95 backdrop-blur-xs flex flex-col items-center justify-center gap-3 z-20 shadow-2xl animate-in fade-in">
-                  <div className="w-16 h-16 rounded-2xl bg-[#00BBF9]/15 flex items-center justify-center text-[#00BBF9]">
+                <div className="absolute inset-4 rounded-xl border-3 border-dashed border-info bg-card/95 backdrop-blur-xs flex flex-col items-center justify-center gap-3 z-20 shadow-2xl animate-in fade-in">
+                  <div className="w-16 h-16 rounded-2xl bg-[#86afa6]/15 flex items-center justify-center text-info">
                     <FolderDown className="w-8 h-8 animate-bounce" />
                   </div>
-                  <div className="font-['Cinzel'] font-bold text-base text-slate-800">
+                  <div className="font-display font-bold text-base text-ink">
                     Drop Stamp Files or Folders Here
                   </div>
-                  <div className="text-xs text-slate-600 max-w-sm text-center">
+                  <div className="cm-modal-subtitle max-w-sm text-center">
                     Release to batch-process and import stamps directly into your custom vault.
                   </div>
                 </div>
@@ -1032,7 +1032,7 @@ export const AssetLibraryModal: React.FC<AssetLibraryModalProps> = ({
               {/* Search & Status Bar */}
               <div className="flex items-center justify-between gap-3 mb-3">
                 <div className="relative flex-1 max-w-md">
-                  <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                  <Search className="w-4 h-4 text-ink-faint absolute left-3 top-1/2 -translate-y-1/2" />
                   <input
                     type="text"
                     placeholder={
@@ -1042,7 +1042,7 @@ export const AssetLibraryModal: React.FC<AssetLibraryModalProps> = ({
                     }
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full bg-white border border-[#E2D6B5] rounded-lg pl-9 pr-3 py-1.5 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:border-[#00BBF9] transition-colors"
+                    className="w-full bg-well border border-line rounded-lg pl-9 pr-3 py-1.5 text-xs text-ink placeholder:text-ink-faint focus:outline-none focus:border-brass transition-colors"
                   />
                 </div>
 
@@ -1051,7 +1051,7 @@ export const AssetLibraryModal: React.FC<AssetLibraryModalProps> = ({
                     <button
                       onClick={handlePermanentizeAssets}
                       disabled={isPermanentizing}
-                      className="flex items-center gap-1.5 px-3 py-1.5 bg-gradient-to-r from-[#FF7E5F] to-[#D9480F] hover:from-[#f06d4e] hover:to-[#be3e0c] text-white font-bold rounded-lg text-xs shadow-xs transition-all cursor-pointer active:scale-95 disabled:opacity-50"
+                      className="flex items-center gap-1.5 px-3 py-1.5 bg-[var(--terracotta-wash)] hover:from-[#f06d4e] hover:to-[#be3e0c] text-ink font-bold rounded-lg text-xs shadow-xs transition-all cursor-pointer active:scale-95 disabled:opacity-50"
                       title="Save all custom uploads permanently into src/assets/stamps/<category>/"
                     >
                       {isPermanentizing ? (
@@ -1071,7 +1071,7 @@ export const AssetLibraryModal: React.FC<AssetLibraryModalProps> = ({
                   {selectedCategory === 'custom' && (
                     <button
                       onClick={() => setCurrentView('import')}
-                      className="flex items-center gap-1.5 px-3 py-1.5 bg-gradient-to-r from-[#00BBF9] to-[#0096C7] hover:from-[#00a9e0] hover:to-[#0086b3] text-white font-bold rounded-lg text-xs shadow-xs transition-all cursor-pointer active:scale-95"
+                      className="flex items-center gap-1.5 px-3 py-1.5 bg-[var(--info-wash)] hover:from-[#00a9e0] hover:to-[#0086b3] text-ink font-bold rounded-lg text-xs shadow-xs transition-all cursor-pointer active:scale-95"
                       title="Open asset uploader to add more stamps"
                     >
                       <FolderDown className="w-3.5 h-3.5" />
@@ -1080,8 +1080,8 @@ export const AssetLibraryModal: React.FC<AssetLibraryModalProps> = ({
                   )}
 
                   {uploadSuccessMsg && (
-                    <div className="flex items-center gap-1.5 text-xs text-emerald-800 bg-emerald-100 border border-emerald-300 px-3 py-1.5 rounded-lg font-semibold shadow-xs animate-in fade-in">
-                      <Check className="w-3.5 h-3.5 text-emerald-600" />
+                    <div className="flex items-center gap-1.5 text-xs text-emerald-800 bg-[var(--sage-wash)] border border-[rgba(143,169,123,0.4)] px-3 py-1.5 rounded-lg font-semibold shadow-xs animate-in fade-in">
+                      <Check className="w-3.5 h-3.5 text-sage" />
                       <span>{uploadSuccessMsg}</span>
                     </div>
                   )}
@@ -1090,14 +1090,14 @@ export const AssetLibraryModal: React.FC<AssetLibraryModalProps> = ({
 
               {/* Active Category Heading for Custom Uploads */}
               {selectedCategory === 'custom' && (
-                <div className="flex items-center justify-between pb-2 mb-2 border-b border-[#E2D6B5]/60 text-xs">
-                  <div className="flex items-center gap-2 text-slate-700">
-                    <span className="font-bold text-slate-800 font-['Cinzel']">Custom Uploads Vault</span>
-                    <span className="text-[11px] text-slate-500 bg-[#EFE5C9] px-2 py-0.5 rounded-full font-semibold">
+                <div className="flex items-center justify-between pb-2 mb-2 border-b border-line text-xs">
+                  <div className="flex items-center gap-2 text-ink-soft">
+                    <span className="font-bold text-ink font-display">Custom Uploads Vault</span>
+                    <span className="text-[11px] text-ink-mute bg-well px-2 py-0.5 rounded-full font-semibold">
                       {filteredAssets.length} stamp{filteredAssets.length !== 1 ? 's' : ''} available
                     </span>
                   </div>
-                  <span className="text-[11px] text-slate-500 italic">
+                  <span className="text-[11px] text-ink-mute italic">
                     Click any stamp to select and place on canvas
                   </span>
                 </div>
@@ -1106,19 +1106,19 @@ export const AssetLibraryModal: React.FC<AssetLibraryModalProps> = ({
               {/* Asset Cards Grid - Full 100% Height */}
               <div className="flex-1 overflow-y-auto pr-1">
                 {filteredAssets.length === 0 ? (
-                  <div className="h-64 flex flex-col items-center justify-center text-slate-500 gap-3 text-center px-4">
-                    <div className="w-12 h-12 rounded-xl bg-[#FF7E5F]/15 text-[#FF7E5F] flex items-center justify-center">
+                  <div className="h-64 flex flex-col items-center justify-center text-ink-mute gap-3 text-center px-4">
+                    <div className="w-12 h-12 rounded-xl bg-[#c97b5a]/15 text-clay flex items-center justify-center">
                       <FolderOpen className="w-6 h-6" />
                     </div>
                     <div>
-                      <div className="text-sm font-bold text-slate-800 mb-1">
+                      <div className="text-sm font-bold text-ink mb-1">
                         {allAssets.length === 0
                           ? 'Your Stamp Vault is Ready for Your Assets'
                           : selectedCategory === 'custom'
                           ? 'No Custom Stamps in Vault Yet'
                           : 'No assets found matching your criteria'}
                       </div>
-                      <div className="text-xs text-slate-600 max-w-sm">
+                      <div className="cm-modal-subtitle max-w-sm">
                         {allAssets.length === 0
                           ? 'All testing assets have been removed. Click below to import your self-made AI-extracted PNGs, WebPs, or entire asset folders!'
                           : selectedCategory === 'custom'
@@ -1129,7 +1129,7 @@ export const AssetLibraryModal: React.FC<AssetLibraryModalProps> = ({
                     {(allAssets.length === 0 || selectedCategory === 'custom') && (
                       <button
                         onClick={() => setCurrentView('import')}
-                        className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-[#00BBF9] to-[#0096C7] hover:from-[#00a9e0] hover:to-[#0086b3] text-white font-bold rounded-lg text-xs shadow-md transition-all active:scale-95 cursor-pointer"
+                        className="flex items-center gap-2 px-4 py-2 bg-[var(--info-wash)] hover:from-[#00a9e0] hover:to-[#0086b3] text-ink font-bold rounded-lg text-xs shadow-md transition-all active:scale-95 cursor-pointer"
                       >
                         <FolderDown className="w-4 h-4" />
                         <span>Open Asset & Folder Importer</span>
@@ -1150,10 +1150,10 @@ export const AssetLibraryModal: React.FC<AssetLibraryModalProps> = ({
                               onSelectAsset(asset);
                               onClose();
                             }}
-                            className={`group relative flex flex-col items-center justify-between p-3 rounded-xl border transition-all cursor-pointer bg-white hover:bg-slate-50 shadow-xs hover:shadow-md ${
+                            className={`group relative flex flex-col items-center justify-between p-3 rounded-xl border transition-all cursor-pointer bg-card hover:bg-well shadow-xs hover:shadow-md ${
                               isSelected
-                                ? 'border-[#00BBF9] ring-2 ring-[#00BBF9]/40 bg-[#00BBF9]/10'
-                                : 'border-[#E2D6B5] hover:border-[#00BBF9]/60'
+                                ? 'border-info ring-2 ring-[#86afa6]/40 bg-[#86afa6]/10'
+                                : 'border-line hover:border-info/60'
                             }`}
                           >
                             {/* Preview Icon */}
@@ -1177,12 +1177,12 @@ export const AssetLibraryModal: React.FC<AssetLibraryModalProps> = ({
 
                             {/* Name & Badge */}
                             <div className="w-full text-center mt-2">
-                              <div className="text-xs font-bold text-slate-800 truncate" title={asset.name}>
+                              <div className="text-xs font-bold text-ink truncate" title={asset.name}>
                                 {asset.name}
                               </div>
-                              <div className="text-[10px] text-slate-500 capitalize truncate flex items-center justify-center gap-1">
+                              <div className="text-[10px] text-ink-mute capitalize truncate flex items-center justify-center gap-1">
                                 {asset.isCustom && (
-                                  <span className="w-1.5 h-1.5 rounded-full bg-[#00BBF9]" />
+                                  <span className="w-1.5 h-1.5 rounded-full bg-[#86afa6]" />
                                 )}
                                 <span>{asset.category.replace('_', ' ')}</span>
                               </div>
@@ -1190,7 +1190,7 @@ export const AssetLibraryModal: React.FC<AssetLibraryModalProps> = ({
 
                             <button
                               onClick={(e) => { e.stopPropagation(); toggleFavorite(asset.id); }}
-                              className={`absolute top-2 left-2 rounded p-1 border transition-opacity ${favoriteAssetIds.includes(asset.id) ? 'bg-amber-100 text-amber-600 border-amber-300 opacity-100' : 'bg-white/90 text-slate-400 border-slate-200 opacity-0 group-hover:opacity-100'}`}
+                              className={`absolute top-2 left-2 rounded p-1 border transition-opacity ${favoriteAssetIds.includes(asset.id) ? 'bg-[var(--brass-wash)] text-amber-600 border-[rgba(217,167,87,0.4)] opacity-100' : 'bg-card text-ink-faint border-line opacity-0 group-hover:opacity-100'}`}
                               title={favoriteAssetIds.includes(asset.id) ? 'Remove favorite' : 'Add favorite'}
                             >
                               <Star className="w-3.5 h-3.5" fill={favoriteAssetIds.includes(asset.id) ? 'currentColor' : 'none'} />
@@ -1203,7 +1203,7 @@ export const AssetLibraryModal: React.FC<AssetLibraryModalProps> = ({
                                   e.stopPropagation();
                                   onDeleteCustomAsset(asset.id);
                                 }}
-                                className="absolute top-2 right-2 p-1 rounded bg-rose-100 hover:bg-rose-200 text-rose-700 border border-rose-300 opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
+                                className="absolute top-2 right-2 p-1 rounded bg-[var(--danger-wash)] hover:bg-rose-200 text-danger border border-[rgba(210,112,94,0.32)] opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
                                 title="Delete custom stamp"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
@@ -1216,19 +1216,19 @@ export const AssetLibraryModal: React.FC<AssetLibraryModalProps> = ({
 
                     {/* Progressive Chunk Loader */}
                     {visibleCount < filteredAssets.length && (
-                      <div className="flex items-center justify-center gap-3 py-4 border-t border-[#E2D6B5]/60">
+                      <div className="flex items-center justify-center gap-3 py-4 border-t border-line">
                         <button
                           onClick={() => setVisibleCount((prev) => Math.min(filteredAssets.length, prev + 48))}
-                          className="px-5 py-2 bg-white hover:bg-amber-50 text-amber-900 border border-[#E2D6B5] hover:border-amber-400 font-bold rounded-xl text-xs shadow-xs cursor-pointer transition-all active:scale-95 flex items-center gap-2"
+                          className="px-5 py-2 bg-card hover:bg-[var(--brass-wash)] text-brass border border-line hover:border-brass-bright font-bold rounded-xl text-xs shadow-xs cursor-pointer transition-all active:scale-95 flex items-center gap-2"
                         >
                           <span>Load Next 48 Stamps</span>
-                          <span className="text-[10px] text-slate-400 font-mono">
+                          <span className="text-[10px] text-ink-faint cm-num">
                             ({filteredAssets.length - visibleCount} remaining)
                           </span>
                         </button>
                         <button
                           onClick={() => setVisibleCount(filteredAssets.length)}
-                          className="px-4 py-2 bg-[#F4EBD0] hover:bg-[#EFE5C9] text-slate-700 font-medium rounded-xl text-xs border border-[#E2D6B5] cursor-pointer transition-all"
+                          className="px-4 py-2 bg-band hover:bg-well text-ink-soft font-medium rounded-xl text-xs border border-line cursor-pointer transition-all"
                         >
                           Load All ({filteredAssets.length})
                         </button>
@@ -1242,20 +1242,20 @@ export const AssetLibraryModal: React.FC<AssetLibraryModalProps> = ({
         </div>
 
         {/* Footer */}
-        <div className="px-6 py-3 bg-[#F4EBD0] border-t border-[#E2D6B5] flex items-center justify-between text-xs text-slate-600 font-medium">
+        <div className="cm-modal-footer cm-modal-subtitle font-medium">
           <div className="flex items-center gap-3">
             <span>
-              Showing <span className="font-bold text-[#D9480F]">{displayedAssets.length}</span> of <span className="font-bold text-slate-800">{filteredAssets.length}</span> stamps in vault
+              Showing <span className="font-bold text-clay">{displayedAssets.length}</span> of <span className="font-bold text-ink">{filteredAssets.length}</span> stamps in vault
             </span>
             {customAssets.length > 0 && (
-              <span className="text-slate-500">
-                (<span className="font-bold text-[#00BBF9]">{customAssets.length}</span> custom uploads)
+              <span className="text-ink-mute">
+                (<span className="font-bold text-info">{customAssets.length}</span> custom uploads)
               </span>
             )}
           </div>
           <button
             onClick={onClose}
-            className="px-4 py-1.5 bg-white hover:bg-slate-100 text-slate-800 font-semibold rounded-lg border border-[#E2D6B5] transition-colors shadow-xs cursor-pointer"
+            className="px-4 py-1.5 bg-card hover:bg-well text-ink font-semibold rounded-lg border border-line transition-colors shadow-xs cursor-pointer"
           >
             Close Vault
           </button>

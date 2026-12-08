@@ -317,43 +317,43 @@ export const ShaderLabModal: React.FC<ShaderLabModalProps> = ({
   return (
     <div
       id="shader-lab-modal-backdrop"
-      className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 select-none"
+      className="cm-overlay"
     >
       <div
         id="shader-lab-modal"
-        className="bg-[#FDF6E3] border-2 border-[#E2D6B5] rounded-xl shadow-2xl w-full max-w-3xl overflow-hidden text-slate-800 flex flex-col max-h-[90vh]"
+        className="cm-modal modal-shell max-w-3xl"
       >
         {/* Header */}
-        <div className="px-6 py-4 bg-gradient-to-r from-[#F4EBD0] via-[#FDF6E3] to-[#F4EBD0] border-b border-[#E2D6B5] flex items-center justify-between">
+        <div className="cm-modal-header">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-lg bg-[#FF7E5F]/15 border border-[#FF7E5F]/40 flex items-center justify-center text-[#FF7E5F]">
+            <div className="cm-modal-medallion">
               <Pipette className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="font-['Cinzel'] font-bold text-lg text-slate-800 tracking-wider">
+              <h2 className="cm-modal-title">
                 Shader Lab
               </h2>
-              <p className="text-xs text-slate-600">
+              <p className="cm-modal-subtitle">
                 Sample custom palettes with an eyedropper, or create seamless land & sea pattern shaders
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 text-slate-500 hover:text-slate-800 hover:bg-white rounded-lg transition-colors"
+            className="cm-modal-close"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Tab Selection */}
-        <div className="px-6 pt-3 border-b border-[#E2D6B5] flex gap-3 bg-[#F9F3DF]/60">
+        <div className="px-6 pt-3 border-b border-line flex gap-3 bg-card/60">
           <button
             onClick={() => setActiveTab('picker')}
             className={`pb-2.5 text-xs font-bold flex items-center gap-1.5 border-b-2 transition-all ${
               activeTab === 'picker'
-                ? 'border-[#FF7E5F] text-[#D9480F]'
-                : 'border-transparent text-slate-600 hover:text-slate-900'
+                ? 'border-[#c97b5a] text-clay'
+                : 'border-transparent text-ink-mute hover:text-ink'
             }`}
           >
             <Pipette className="w-4 h-4" />
@@ -363,8 +363,8 @@ export const ShaderLabModal: React.FC<ShaderLabModalProps> = ({
             onClick={() => setActiveTab('pattern')}
             className={`pb-2.5 text-xs font-bold flex items-center gap-1.5 border-b-2 transition-all ${
               activeTab === 'pattern'
-                ? 'border-[#00BBF9] text-[#0077B6]'
-                : 'border-transparent text-slate-600 hover:text-slate-900'
+                ? 'border-info text-info'
+                : 'border-transparent text-ink-mute hover:text-ink'
             }`}
           >
             <Layers className="w-4 h-4" />
@@ -375,7 +375,7 @@ export const ShaderLabModal: React.FC<ShaderLabModalProps> = ({
             className={`pb-2.5 text-xs font-bold flex items-center gap-1.5 border-b-2 transition-all ${
               activeTab === 'saved'
                 ? 'border-[#06D6A0] text-[#059669]'
-                : 'border-transparent text-slate-600 hover:text-slate-900'
+                : 'border-transparent text-ink-mute hover:text-ink'
             }`}
           >
             <Sparkles className="w-4 h-4" />
@@ -385,7 +385,7 @@ export const ShaderLabModal: React.FC<ShaderLabModalProps> = ({
 
         {savedToast && (
           <div className="bg-[#06D6A0]/20 border-b border-[#06D6A0] px-6 py-2 text-xs font-bold text-emerald-900 flex items-center gap-2 animate-in fade-in duration-200">
-            <Check className="w-4 h-4 text-emerald-600" />
+            <Check className="w-4 h-4 text-sage" />
             <span>{savedToast}</span>
           </div>
         )}
@@ -398,15 +398,15 @@ export const ShaderLabModal: React.FC<ShaderLabModalProps> = ({
               {!imageSrc ? (
                 <div
                   onClick={() => fileInputRef.current?.click()}
-                  className="border-2 border-dashed border-[#E2D6B5] hover:border-[#FF7E5F] bg-white rounded-xl p-8 flex flex-col items-center justify-center cursor-pointer transition-all hover:bg-[#FF7E5F]/5 group text-center"
+                  className="border-2 border-dashed border-line hover:border-[#c97b5a] bg-card rounded-xl p-8 flex flex-col items-center justify-center cursor-pointer transition-all hover:bg-[#c97b5a]/5 group text-center"
                 >
-                  <div className="w-12 h-12 rounded-full bg-[#FF7E5F]/15 text-[#FF7E5F] flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
+                  <div className="w-12 h-12 rounded-full bg-[#c97b5a]/15 text-clay flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
                     <Upload className="w-6 h-6" />
                   </div>
-                  <h3 className="text-sm font-bold text-slate-800 mb-1">
+                  <h3 className="text-sm font-bold text-ink mb-1">
                     Upload Inspiration Image or Photo
                   </h3>
-                  <p className="text-xs text-slate-500 max-w-sm">
+                  <p className="text-xs text-ink-mute max-w-sm">
                     Drop a fantasy landscape, reference painting, or photo to sample colors directly with the loupe eyedropper
                   </p>
                   <input
@@ -420,7 +420,7 @@ export const ShaderLabModal: React.FC<ShaderLabModalProps> = ({
               ) : (
                 <div className="space-y-4">
                   {/* Canvas Eyedropper Stage */}
-                  <div className="relative border border-[#E2D6B5] rounded-xl bg-slate-900/5 p-2 flex flex-col items-center overflow-hidden">
+                  <div className="relative border border-line rounded-xl bg-well/5 p-2 flex flex-col items-center overflow-hidden">
                     <div className="relative cursor-crosshair inline-block">
                       <canvas
                         ref={canvasRef}
@@ -436,7 +436,7 @@ export const ShaderLabModal: React.FC<ShaderLabModalProps> = ({
                       {/* Floating Magnifier Loupe */}
                       {loupePos && hoverColor && (
                         <div
-                          className="absolute pointer-events-none rounded-full border-2 border-white shadow-xl flex items-center justify-center text-[9px] font-mono font-bold text-white z-20"
+                          className="absolute pointer-events-none rounded-full border-2 border-[var(--border-strong)] shadow-xl flex items-center justify-center text-[9px] cm-num font-bold text-ink z-20"
                           style={{
                             width: 52,
                             height: 52,
@@ -451,11 +451,11 @@ export const ShaderLabModal: React.FC<ShaderLabModalProps> = ({
                       )}
                     </div>
 
-                    <div className="w-full flex items-center justify-between text-xs text-slate-500 mt-2 px-2">
+                    <div className="w-full flex items-center justify-between text-xs text-ink-mute mt-2 px-2">
                       <span>Click anywhere on the image to sample pixel color</span>
                       <button
                         onClick={() => fileInputRef.current?.click()}
-                        className="text-[#FF7E5F] font-bold hover:underline"
+                        className="text-clay font-bold hover:underline"
                       >
                         Change Image
                       </button>
@@ -471,9 +471,9 @@ export const ShaderLabModal: React.FC<ShaderLabModalProps> = ({
 
                   {/* Dominant Palette Swatches */}
                   {dominantPalette.length > 0 && (
-                    <div className="p-3 bg-white rounded-xl border border-[#E2D6B5] flex flex-col gap-2">
-                      <div className="flex items-center gap-1.5 text-xs font-bold text-slate-700">
-                        <Sparkles className="w-3.5 h-3.5 text-[#FF7E5F]" />
+                    <div className="p-3 bg-card rounded-xl border border-line flex flex-col gap-2">
+                      <div className="flex items-center gap-1.5 text-xs font-bold text-ink-soft">
+                        <Sparkles className="w-3.5 h-3.5 text-clay" />
                         <span>Extracted Dominant Palette (1-Click Pick):</span>
                       </div>
                       <div className="flex items-center gap-2 flex-wrap">
@@ -483,14 +483,14 @@ export const ShaderLabModal: React.FC<ShaderLabModalProps> = ({
                             onClick={() => setPickedColor(hex)}
                             className={`group relative w-9 h-9 rounded-lg border-2 shadow-xs transition-transform hover:scale-110 flex items-center justify-center ${
                               pickedColor === hex
-                                ? 'border-[#FF7E5F] ring-2 ring-[#FF7E5F]/50 scale-105'
+                                ? 'border-[#c97b5a] ring-2 ring-[#c97b5a]/50 scale-105'
                                 : 'border-black/20 hover:border-black/50'
                             }`}
                             style={{ backgroundColor: hex }}
                             title={hex}
                           >
                             {pickedColor === hex && (
-                              <Check className="w-4 h-4 text-white drop-shadow" />
+                              <Check className="w-4 h-4 text-ink drop-shadow" />
                             )}
                           </button>
                         ))}
@@ -499,10 +499,10 @@ export const ShaderLabModal: React.FC<ShaderLabModalProps> = ({
                   )}
 
                   {/* Selected Color Details & Add Form */}
-                  <div className="p-4 bg-white rounded-xl border border-[#E2D6B5] grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="p-4 bg-card rounded-xl border border-line grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div className="flex items-center gap-3">
                       <div
-                        className="w-14 h-14 rounded-xl border-2 border-[#E2D6B5] shadow-inner flex items-center justify-center shrink-0"
+                        className="w-14 h-14 rounded-xl border-2 border-line shadow-inner flex items-center justify-center shrink-0"
                         style={{ backgroundColor: pickedColor }}
                       >
                         <input
@@ -514,17 +514,17 @@ export const ShaderLabModal: React.FC<ShaderLabModalProps> = ({
                         />
                       </div>
                       <div className="flex-1">
-                        <label className="text-[11px] font-bold text-slate-600 block mb-1">
+                        <label className="text-[11px] font-bold text-ink-mute block mb-1">
                           Shader Name
                         </label>
                         <input
                           type="text"
                           value={customName}
                           onChange={(e) => setCustomName(e.target.value)}
-                          className="w-full px-2.5 py-1 text-xs rounded border border-[#E2D6B5] focus:outline-none focus:border-[#FF7E5F]"
+                          className="w-full px-2.5 py-1 text-xs rounded border border-line focus:outline-none focus:border-[#c97b5a]"
                           placeholder="e.g. Sylvan Moss"
                         />
-                        <span className="text-[10px] font-mono text-slate-500 mt-1 block">
+                        <span className="text-[10px] cm-num text-ink-mute mt-1 block">
                           Hex: {pickedColor}
                         </span>
                       </div>
@@ -532,7 +532,7 @@ export const ShaderLabModal: React.FC<ShaderLabModalProps> = ({
 
                     <div className="flex flex-col justify-between gap-2">
                       <div className="flex items-center gap-2">
-                        <label className="text-[11px] font-bold text-slate-600 w-24">
+                        <label className="text-[11px] font-bold text-ink-mute w-24">
                           Terrain Type:
                         </label>
                         <select
@@ -540,7 +540,7 @@ export const ShaderLabModal: React.FC<ShaderLabModalProps> = ({
                           onChange={(e) =>
                             setCustomDetailType(e.target.value as BiomeTexture['detailType'])
                           }
-                          className="flex-1 px-2 py-1 text-xs rounded border border-[#E2D6B5] bg-white focus:outline-none"
+                          className="flex-1 px-2 py-1 text-xs rounded border border-line bg-card focus:outline-none"
                         >
                           <option value="grass">Meadow / Grassland</option>
                           <option value="water">Sea / Ocean / Water</option>
@@ -554,7 +554,7 @@ export const ShaderLabModal: React.FC<ShaderLabModalProps> = ({
                       </div>
 
                       <div className="flex items-center gap-2">
-                        <label className="text-[11px] font-bold text-slate-600 w-24">
+                        <label className="text-[11px] font-bold text-ink-mute w-24">
                           Default Height:
                         </label>
                         <input
@@ -563,21 +563,21 @@ export const ShaderLabModal: React.FC<ShaderLabModalProps> = ({
                           max="80"
                           value={customElevation}
                           onChange={(e) => setCustomElevation(Number(e.target.value))}
-                          className="flex-1 accent-[#FF7E5F] cursor-pointer"
+                          className="flex-1 accent-[#c97b5a] cursor-pointer"
                         />
-                        <span className="text-xs font-mono text-slate-700 w-8">
+                        <span className="text-xs cm-num text-ink-soft w-8">
                           {customElevation}m
                         </span>
                       </div>
                     </div>
 
-                    <div className="pt-2 border-t border-[#E2D6B5] flex items-center justify-between">
-                      <span className="text-[11px] text-slate-500">
+                    <div className="pt-2 border-t border-line flex items-center justify-between">
+                      <span className="text-[11px] text-ink-mute">
                         Want to tile this image as an organic texture brush?
                       </span>
                       <button
                         onClick={handleTransferToPatternShader}
-                        className="flex items-center gap-1.5 px-2.5 py-1 rounded bg-[#00BBF9]/15 hover:bg-[#00BBF9]/25 text-[#0077B6] border border-[#00BBF9]/30 text-xs font-bold transition-all"
+                        className="flex items-center gap-1.5 px-2.5 py-1 rounded bg-[#86afa6]/15 hover:bg-[#86afa6]/25 text-info border border-info/30 text-xs font-bold transition-all"
                       >
                         <Layers className="w-3.5 h-3.5" />
                         <span>Use as Tiled Pattern Shader &rarr;</span>
@@ -594,12 +594,12 @@ export const ShaderLabModal: React.FC<ShaderLabModalProps> = ({
               {/* Presets & Upload */}
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-slate-700">
+                  <span className="text-xs font-bold text-ink-soft">
                     Choose Built-in Texture or Upload Seamless Tile:
                   </span>
                   <button
                     onClick={() => patternFileInputRef.current?.click()}
-                    className="flex items-center gap-1 px-2.5 py-1 text-xs font-bold bg-[#00BBF9]/15 text-[#0077B6] rounded border border-[#00BBF9]/30 hover:bg-[#00BBF9]/25 transition-all"
+                    className="flex items-center gap-1 px-2.5 py-1 text-xs font-bold bg-[#86afa6]/15 text-info rounded border border-info/30 hover:bg-[#86afa6]/25 transition-all"
                   >
                     <Upload className="w-3.5 h-3.5" />
                     <span>Upload Custom Image</span>
@@ -627,8 +627,8 @@ export const ShaderLabModal: React.FC<ShaderLabModalProps> = ({
                       }}
                       className={`p-2 rounded-lg border text-left flex flex-col gap-1.5 transition-all ${
                         patternSrc === p.dataUrl
-                          ? 'border-[#00BBF9] bg-[#00BBF9]/10 ring-2 ring-[#00BBF9]/30'
-                          : 'border-[#E2D6B5] bg-white hover:bg-[#FDF6E3]'
+                          ? 'border-info bg-[#86afa6]/10 ring-2 ring-[#86afa6]/30'
+                          : 'border-line bg-card hover:bg-panel'
                       }`}
                     >
                       <div
@@ -638,7 +638,7 @@ export const ShaderLabModal: React.FC<ShaderLabModalProps> = ({
                           backgroundSize: `${p.scale}px`,
                         }}
                       />
-                      <span className="text-[11px] font-bold text-slate-800 truncate">
+                      <span className="text-[11px] font-bold text-ink truncate">
                         {p.name}
                       </span>
                     </button>
@@ -647,13 +647,13 @@ export const ShaderLabModal: React.FC<ShaderLabModalProps> = ({
               </div>
 
               {/* Seamless Tiling Live Preview Box */}
-              <div className="p-4 bg-white rounded-xl border border-[#E2D6B5] space-y-4">
+              <div className="p-4 bg-card rounded-xl border border-line space-y-4">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-slate-700">
+                  <span className="text-xs font-bold text-ink-soft">
                     Live Tiled Terrain Preview:
                   </span>
                   <div className="flex items-center gap-2">
-                    <span className="text-xs text-slate-500 font-mono">
+                    <span className="text-xs text-ink-mute cm-num">
                       Scale: {patternScale}px
                     </span>
                     <div
@@ -676,20 +676,20 @@ export const ShaderLabModal: React.FC<ShaderLabModalProps> = ({
                 {/* Configuration Controls */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
                   <div>
-                    <label className="text-[11px] font-bold text-slate-600 block mb-1">
+                    <label className="text-[11px] font-bold text-ink-mute block mb-1">
                       Pattern Shader Name
                     </label>
                     <input
                       type="text"
                       value={patternName}
                       onChange={(e) => setPatternName(e.target.value)}
-                      className="w-full px-2.5 py-1 text-xs rounded border border-[#E2D6B5] focus:outline-none focus:border-[#00BBF9]"
+                      className="w-full px-2.5 py-1 text-xs rounded border border-line focus:outline-none focus:border-info"
                       placeholder="e.g. Lush Meadow Grass"
                     />
                   </div>
 
                   <div>
-                    <label className="text-[11px] font-bold text-slate-600 block mb-1">
+                    <label className="text-[11px] font-bold text-ink-mute block mb-1">
                       Tiling Scale ({patternScale}px)
                     </label>
                     <input
@@ -698,16 +698,16 @@ export const ShaderLabModal: React.FC<ShaderLabModalProps> = ({
                       max="160"
                       value={patternScale}
                       onChange={(e) => setPatternScale(Number(e.target.value))}
-                      className="w-full accent-[#00BBF9] cursor-pointer"
+                      className="w-full accent-[#86afa6] cursor-pointer"
                     />
                   </div>
 
                   <div>
                     <div className="flex items-center justify-between mb-1">
-                      <label className="text-[11px] font-bold text-slate-600">
+                      <label className="text-[11px] font-bold text-ink-mute">
                         Base / Fallback Color
                       </label>
-                      <span className="text-[10px] font-mono text-slate-500">{patternColor}</span>
+                      <span className="text-[10px] cm-num text-ink-mute">{patternColor}</span>
                     </div>
                     <div className="flex items-center gap-2">
                       <div
@@ -725,14 +725,14 @@ export const ShaderLabModal: React.FC<ShaderLabModalProps> = ({
                           title="Click to adjust texture base color"
                         />
                       </div>
-                      <span className="text-[11px] text-slate-600">
+                      <span className="text-[11px] text-ink-mute">
                         Used for natural biome edge blending and fallback
                       </span>
                     </div>
                   </div>
 
                   <div>
-                    <label className="text-[11px] font-bold text-slate-600 block mb-1">
+                    <label className="text-[11px] font-bold text-ink-mute block mb-1">
                       Terrain Classification
                     </label>
                     <select
@@ -740,7 +740,7 @@ export const ShaderLabModal: React.FC<ShaderLabModalProps> = ({
                       onChange={(e) =>
                         setPatternDetailType(e.target.value as BiomeTexture['detailType'])
                       }
-                      className="w-full px-2.5 py-1 text-xs rounded border border-[#E2D6B5] bg-white focus:outline-none"
+                      className="w-full px-2.5 py-1 text-xs rounded border border-line bg-card focus:outline-none"
                     >
                       <option value="grass">Meadow / Grassland</option>
                       <option value="water">Sea / Ocean / Water</option>
@@ -760,16 +760,16 @@ export const ShaderLabModal: React.FC<ShaderLabModalProps> = ({
 
           {activeTab === 'saved' && (
             <div className="space-y-4">
-              <div className="flex items-center justify-between pb-2 border-b border-[#E2D6B5]">
+              <div className="flex items-center justify-between pb-2 border-b border-line">
                 <div>
-                  <h3 className="text-sm font-bold text-slate-800">Your Saved Custom Shaders & Colors</h3>
-                  <p className="text-xs text-slate-500">
+                  <h3 className="text-sm font-bold text-ink">Your Saved Custom Shaders & Colors</h3>
+                  <p className="text-xs text-ink-mute">
                     Click "Select & Paint" to instantly load any shader onto your terrain brush.
                   </p>
                 </div>
                 <button
                   onClick={() => setActiveTab('picker')}
-                  className="px-3 py-1 bg-[#FF7E5F]/15 hover:bg-[#FF7E5F]/25 text-[#D9480F] border border-[#FF7E5F]/40 font-bold rounded-lg text-xs flex items-center gap-1.5 transition-colors"
+                  className="px-3 py-1 bg-[#c97b5a]/15 hover:bg-[#c97b5a]/25 text-clay border border-[rgba(201,123,90,0.4)] font-bold rounded-lg text-xs flex items-center gap-1.5 transition-colors"
                 >
                   <Pipette className="w-3.5 h-3.5" />
                   <span>+ Create New Shader</span>
@@ -777,19 +777,19 @@ export const ShaderLabModal: React.FC<ShaderLabModalProps> = ({
               </div>
 
               {customBiomes.length === 0 ? (
-                <div className="text-center py-12 bg-white rounded-xl border border-dashed border-[#E2D6B5] space-y-3">
-                  <div className="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center mx-auto text-slate-400">
+                <div className="text-center py-12 bg-card rounded-xl border border-dashed border-line space-y-3">
+                  <div className="w-12 h-12 rounded-full bg-well flex items-center justify-center mx-auto text-ink-faint">
                     <Palette className="w-6 h-6" />
                   </div>
                   <div>
-                    <p className="text-sm font-bold text-slate-700">No Custom Shaders Saved Yet</p>
-                    <p className="text-xs text-slate-500 max-w-sm mx-auto mt-1">
+                    <p className="text-sm font-bold text-ink-soft">No Custom Shaders Saved Yet</p>
+                    <p className="text-xs text-ink-mute max-w-sm mx-auto mt-1">
                       Upload an image in the "Image Eyedropper" tab or choose a seamless texture in the "Terrain Pattern Shaders" tab to save your first shader.
                     </p>
                   </div>
                   <button
                     onClick={() => setActiveTab('picker')}
-                    className="px-4 py-1.5 bg-[#FF7E5F] text-white font-bold rounded-lg text-xs hover:bg-[#e06a4b] transition-colors shadow-xs"
+                    className="px-4 py-1.5 bg-[#c97b5a] text-ink font-bold rounded-lg text-xs hover:bg-[#e06a4b] transition-colors shadow-xs"
                   >
                     Open Image Eyedropper
                   </button>
@@ -799,7 +799,7 @@ export const ShaderLabModal: React.FC<ShaderLabModalProps> = ({
                   {customBiomes.map((biome) => (
                     <div
                       key={biome.id}
-                      className="p-3.5 bg-white rounded-xl border border-[#E2D6B5] hover:border-[#06D6A0] transition-all flex items-center justify-between gap-3 shadow-xs"
+                      className="p-3.5 bg-card rounded-xl border border-line hover:border-[#06D6A0] transition-all flex items-center justify-between gap-3 shadow-xs"
                     >
                       <div className="flex items-center gap-3 min-w-0">
                         {biome.isPattern && biome.patternImageUrl ? (
@@ -817,14 +817,14 @@ export const ShaderLabModal: React.FC<ShaderLabModalProps> = ({
                           />
                         )}
                         <div className="min-w-0">
-                          <h4 className="text-xs font-bold text-slate-800 truncate">{biome.name}</h4>
-                          <div className="flex items-center gap-2 mt-0.5 text-[11px] text-slate-500">
+                          <h4 className="text-xs font-bold text-ink truncate">{biome.name}</h4>
+                          <div className="flex items-center gap-2 mt-0.5 text-[11px] text-ink-mute">
                             <span className="capitalize">{biome.detailType}</span>
                             <span>•</span>
-                            <span className="font-mono">{biome.isPattern ? 'Pattern' : biome.color}</span>
+                            <span className="cm-num">{biome.isPattern ? 'Pattern' : biome.color}</span>
                           </div>
                           {biome.defaultElevation !== undefined && (
-                            <span className="text-[10px] text-slate-400 font-mono">
+                            <span className="text-[10px] text-ink-faint cm-num">
                               Height: {biome.defaultElevation}m
                             </span>
                           )}
@@ -837,7 +837,7 @@ export const ShaderLabModal: React.FC<ShaderLabModalProps> = ({
                             if (onSelectBiome) onSelectBiome(biome.id);
                             onClose();
                           }}
-                          className="px-2.5 py-1.5 bg-[#06D6A0] hover:bg-[#05b586] text-white font-bold rounded-lg text-xs flex items-center gap-1 transition-colors shadow-xs"
+                          className="px-2.5 py-1.5 bg-[#06D6A0] hover:bg-[#05b586] text-ink font-bold rounded-lg text-xs flex items-center gap-1 transition-colors shadow-xs"
                           title="Select this shader and activate on terrain brush"
                         >
                           <Brush className="w-3.5 h-3.5" />
@@ -846,7 +846,7 @@ export const ShaderLabModal: React.FC<ShaderLabModalProps> = ({
                         {onDeleteCustomBiome && (
                           <button
                             onClick={() => onDeleteCustomBiome(biome.id)}
-                            className="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                            className="p-1.5 text-ink-faint hover:text-danger hover:bg-[var(--danger-wash)] rounded-lg transition-colors"
                             title="Delete custom shader"
                           >
                             <Trash2 className="w-4 h-4" />
@@ -862,10 +862,10 @@ export const ShaderLabModal: React.FC<ShaderLabModalProps> = ({
         </div>
 
         {/* Footer */}
-        <div className="px-6 py-3 bg-[#F4EBD0] border-t border-[#E2D6B5] flex items-center justify-between">
+        <div className="cm-modal-footer">
           <button
             onClick={onClose}
-            className="px-4 py-1.5 bg-white hover:bg-slate-100 text-slate-700 font-semibold rounded-lg text-xs border border-[#E2D6B5] transition-colors"
+            className="cm-btn cm-btn-quiet"
           >
             Close
           </button>
@@ -873,7 +873,7 @@ export const ShaderLabModal: React.FC<ShaderLabModalProps> = ({
           {activeTab === 'picker' ? (
             <button
               onClick={handleSaveColorBiome}
-              className="px-5 py-1.5 bg-gradient-to-r from-[#FF7E5F] to-[#FEB47B] hover:from-[#f86c4a] hover:to-[#fea360] text-white font-bold rounded-lg text-xs transition-colors shadow-xs flex items-center gap-1.5 cursor-pointer"
+              className="px-5 py-1.5 bg-[linear-gradient(180deg,var(--brass-btn-from),var(--brass-btn-to))] hover:brightness-105 text-[var(--text-on-accent)] font-bold rounded-lg text-xs transition-colors shadow-xs flex items-center gap-1.5 cursor-pointer"
             >
               <Check className="w-4 h-4" />
               <span>Save & Use Color Biome</span>
@@ -881,7 +881,7 @@ export const ShaderLabModal: React.FC<ShaderLabModalProps> = ({
           ) : activeTab === 'pattern' ? (
             <button
               onClick={handleSavePatternBiome}
-              className="px-5 py-1.5 bg-gradient-to-r from-[#00BBF9] to-[#00F5D4] hover:from-[#0096c7] hover:to-[#05d5aa] text-slate-900 font-bold rounded-lg text-xs transition-colors shadow-xs flex items-center gap-1.5 cursor-pointer"
+              className="px-5 py-1.5 bg-[linear-gradient(90deg,var(--surface-2),var(--surface-1))] from-[#86afa6] to-[#8fd0c4] hover:from-[#0096c7] hover:to-[#05d5aa] text-ink font-bold rounded-lg text-xs transition-colors shadow-xs flex items-center gap-1.5 cursor-pointer"
             >
               <Check className="w-4 h-4" />
               <span>Save & Use Pattern Shader</span>
@@ -889,7 +889,7 @@ export const ShaderLabModal: React.FC<ShaderLabModalProps> = ({
           ) : (
             <button
               onClick={() => setActiveTab('picker')}
-              className="px-4 py-1.5 bg-[#FF7E5F] hover:bg-[#e06a4b] text-white font-bold rounded-lg text-xs transition-colors shadow-xs flex items-center gap-1.5"
+              className="px-4 py-1.5 bg-[#c97b5a] hover:bg-[#e06a4b] text-ink font-bold rounded-lg text-xs transition-colors shadow-xs flex items-center gap-1.5"
             >
               <Pipette className="w-4 h-4" />
               <span>Create Another Shader</span>

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   PlacedStamp,
   PlacedTerritory,
@@ -70,6 +70,22 @@ export const CanvasContextBar: React.FC<CanvasContextBarProps> = ({
   onUpdateSelectedTerritory,
 }) => {
   const [showGradingPopover, setShowGradingPopover] = useState(false);
+  const barRef = useRef<HTMLDivElement>(null);
+  const [bounds, setBounds] = useState({ width: 0, height: 0 });
+
+  // Read-only measurement of the canvas viewport so the bar can stay fully
+  // visible when the selection sits near an edge. Never feeds back into the
+  // map's own coordinate maths.
+  useEffect(() => {
+    const parent = barRef.current?.parentElement;
+    if (!parent) return;
+    const read = () => setBounds({ width: parent.clientWidth, height: parent.clientHeight });
+    read();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(read);
+    observer.observe(parent);
+    return () => observer.disconnect();
+  }, []);
 
   // Determine anchor position in world coordinates
   let anchorX: number | null = null;
@@ -95,8 +111,18 @@ export const CanvasContextBar: React.FC<CanvasContextBarProps> = ({
 
   if (anchorX === null || anchorY === null) return null;
 
-  const screenX = Math.max(220, Math.min(window.innerWidth - 280, pan.x + anchorX * zoom));
-  const screenY = Math.max(16, pan.y + anchorY * zoom - 44);
+  // `pan` is measured against the canvas viewport, so these coordinates are
+  // viewport-local — the bar must therefore be absolutely positioned inside
+  // #map-viewport rather than fixed to the window.
+  const barHalfWidth = 170;
+  const rawX = pan.x + anchorX * zoom;
+  const rawY = pan.y + anchorY * zoom - 44;
+  const screenX = bounds.width
+    ? Math.min(bounds.width - barHalfWidth, Math.max(barHalfWidth, rawX))
+    : Math.max(barHalfWidth, rawX);
+  const screenY = bounds.height
+    ? Math.min(bounds.height - 44, Math.max(10, rawY))
+    : Math.max(10, rawY);
 
   const isLocked = Boolean(selectedStamp?.locked || selectedTerritory?.locked);
   const isGrouped = Boolean(selectedStamp?.groupId);
@@ -104,14 +130,15 @@ export const CanvasContextBar: React.FC<CanvasContextBarProps> = ({
   return (
     <div
       id="floating-canvas-context-bar"
+      ref={barRef}
       style={{
         transform: `translate3d(${Math.round(screenX)}px, ${Math.round(screenY)}px, 0) translateX(-50%)`,
       }}
       onMouseDown={(e) => e.stopPropagation()}
       onClick={(e) => e.stopPropagation()}
-      className="fixed top-14 left-0 z-40 flex flex-col items-center gap-1.5 pointer-events-auto select-none"
+      className="absolute top-0 left-0 z-30 flex flex-col items-center gap-1.5 pointer-events-auto select-none"
     >
-      <div className="flex items-center gap-1 px-2 py-1.5 rounded-xl bg-slate-900/95 backdrop-blur-md border border-slate-700/90 shadow-2xl text-slate-100">
+      <div className="flex items-center gap-1 px-2 py-1.5 rounded-xl cm-hud border border-line-strong text-ink">
         {selectedStamp && (
           <>
             {/* Quick Scale - / + */}
@@ -124,12 +151,12 @@ export const CanvasContextBar: React.FC<CanvasContextBarProps> = ({
                   scale: Math.max(0.15, Number(((selectedStamp.scale || 1) * 0.9).toFixed(2))),
                 })
               }
-              className="p-1.5 rounded-lg hover:bg-slate-800 text-slate-300 hover:text-white disabled:opacity-40 cursor-pointer transition-colors"
+              className="p-1.5 rounded-lg hover:bg-raised text-ink-soft hover:text-ink disabled:opacity-40 cursor-pointer transition-colors"
               title="Scale Down (-10% or Alt+Wheel)"
             >
               <ZoomOut className="w-3.5 h-3.5" />
             </button>
-            <span className="text-[10px] font-mono tabular-nums text-amber-300 px-1">
+            <span className="text-[10px] cm-num text-brass px-1">
               {Math.round((selectedStamp.scale || 1) * 100)}%
             </span>
             <button
@@ -141,13 +168,13 @@ export const CanvasContextBar: React.FC<CanvasContextBarProps> = ({
                   scale: Math.min(8, Number(((selectedStamp.scale || 1) * 1.1).toFixed(2))),
                 })
               }
-              className="p-1.5 rounded-lg hover:bg-slate-800 text-slate-300 hover:text-white disabled:opacity-40 cursor-pointer transition-colors"
+              className="p-1.5 rounded-lg hover:bg-raised text-ink-soft hover:text-ink disabled:opacity-40 cursor-pointer transition-colors"
               title="Scale Up (+10% or Alt+Wheel)"
             >
               <ZoomIn className="w-3.5 h-3.5" />
             </button>
 
-            <div className="w-[1px] h-4 bg-slate-700 mx-0.5" />
+            <div className="w-px h-4 bg-[var(--border-subtle)] mx-0.5" aria-hidden="true" />
 
             {/* Quick Rotate */}
             <button
@@ -157,7 +184,7 @@ export const CanvasContextBar: React.FC<CanvasContextBarProps> = ({
               onClick={() =>
                 onUpdateSelectedStamp({ rotation: ((selectedStamp.rotation || 0) - 15 + 360) % 360 })
               }
-              className="p-1.5 rounded-lg hover:bg-slate-800 text-slate-300 hover:text-white disabled:opacity-40 cursor-pointer transition-colors"
+              className="p-1.5 rounded-lg hover:bg-raised text-ink-soft hover:text-ink disabled:opacity-40 cursor-pointer transition-colors"
               title="Rotate -15° (or Shift+Wheel)"
             >
               <RotateCcw className="w-3.5 h-3.5" />
@@ -169,7 +196,7 @@ export const CanvasContextBar: React.FC<CanvasContextBarProps> = ({
               onClick={() =>
                 onUpdateSelectedStamp({ rotation: ((selectedStamp.rotation || 0) + 15) % 360 })
               }
-              className="p-1.5 rounded-lg hover:bg-slate-800 text-slate-300 hover:text-white disabled:opacity-40 cursor-pointer transition-colors"
+              className="p-1.5 rounded-lg hover:bg-raised text-ink-soft hover:text-ink disabled:opacity-40 cursor-pointer transition-colors"
               title="Rotate +15° (or Shift+Wheel)"
             >
               <RotateCw className="w-3.5 h-3.5" />
@@ -183,8 +210,8 @@ export const CanvasContextBar: React.FC<CanvasContextBarProps> = ({
               onClick={() => onUpdateSelectedStamp({ flipX: !selectedStamp.flipX })}
               className={`p-1.5 rounded-lg cursor-pointer transition-colors disabled:opacity-40 ${
                 selectedStamp.flipX
-                  ? 'bg-amber-500/20 text-amber-300'
-                  : 'hover:bg-slate-800 text-slate-300 hover:text-white'
+                  ? 'bg-[var(--brass-wash)] text-brass'
+                  : 'hover:bg-raised text-ink-soft hover:text-ink'
               }`}
               title="Flip Horizontal (Mirror X)"
             >
@@ -197,22 +224,22 @@ export const CanvasContextBar: React.FC<CanvasContextBarProps> = ({
               onClick={() => onUpdateSelectedStamp({ flipY: !selectedStamp.flipY })}
               className={`p-1.5 rounded-lg cursor-pointer transition-colors disabled:opacity-40 ${
                 selectedStamp.flipY
-                  ? 'bg-amber-500/20 text-amber-300'
-                  : 'hover:bg-slate-800 text-slate-300 hover:text-white'
+                  ? 'bg-[var(--brass-wash)] text-brass'
+                  : 'hover:bg-raised text-ink-soft hover:text-ink'
               }`}
               title="Flip Vertical (Mirror Y)"
             >
               <FlipVertical className="w-3.5 h-3.5" />
             </button>
 
-            <div className="w-[1px] h-4 bg-slate-700 mx-0.5" />
+            <div className="w-px h-4 bg-[var(--border-subtle)] mx-0.5" aria-hidden="true" />
 
             {/* Z-Order Front / Back */}
             <button
               id="ctx-bar-bring-front"
               type="button"
               onClick={onBringToFront}
-              className="p-1.5 rounded-lg hover:bg-slate-800 text-slate-300 hover:text-white cursor-pointer transition-colors"
+              className="p-1.5 rounded-lg hover:bg-raised text-ink-soft hover:text-ink cursor-pointer transition-colors"
               title="Bring to Front"
             >
               <ArrowUpToLine className="w-3.5 h-3.5" />
@@ -221,13 +248,13 @@ export const CanvasContextBar: React.FC<CanvasContextBarProps> = ({
               id="ctx-bar-send-back"
               type="button"
               onClick={onSendToBack}
-              className="p-1.5 rounded-lg hover:bg-slate-800 text-slate-300 hover:text-white cursor-pointer transition-colors"
+              className="p-1.5 rounded-lg hover:bg-raised text-ink-soft hover:text-ink cursor-pointer transition-colors"
               title="Send to Back"
             >
               <ArrowDownToLine className="w-3.5 h-3.5" />
             </button>
 
-            <div className="w-[1px] h-4 bg-slate-700 mx-0.5" />
+            <div className="w-px h-4 bg-[var(--border-subtle)] mx-0.5" aria-hidden="true" />
 
             {/* HSBC Color Grading & Blending Popover Trigger */}
             <button
@@ -236,8 +263,8 @@ export const CanvasContextBar: React.FC<CanvasContextBarProps> = ({
               onClick={() => setShowGradingPopover((v) => !v)}
               className={`px-2 py-1 rounded-lg text-[11px] font-semibold flex items-center gap-1 cursor-pointer transition-colors ${
                 showGradingPopover
-                  ? 'bg-amber-500 text-slate-950'
-                  : 'bg-slate-800 hover:bg-slate-700 text-amber-300'
+                  ? 'bg-brass text-[var(--text-on-accent)]'
+                  : 'bg-raised hover:bg-raised text-brass'
               }`}
               title="Color Grading (HSBC), Drop Shadow & Blend Mode"
             >
@@ -250,7 +277,7 @@ export const CanvasContextBar: React.FC<CanvasContextBarProps> = ({
               id="ctx-bar-copy-style"
               type="button"
               onClick={onCopyStampStyle}
-              className="p-1.5 rounded-lg hover:bg-slate-800 text-slate-300 hover:text-white cursor-pointer transition-colors"
+              className="p-1.5 rounded-lg hover:bg-raised text-ink-soft hover:text-ink cursor-pointer transition-colors"
               title="Copy Stamp Visual Style (HSBC, Scale, Shadow, Blend)"
             >
               <ClipboardCopy className="w-3.5 h-3.5" />
@@ -261,7 +288,7 @@ export const CanvasContextBar: React.FC<CanvasContextBarProps> = ({
                 type="button"
                 disabled={isLocked}
                 onClick={onPasteStampStyle}
-                className="p-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 cursor-pointer transition-colors"
+                className="p-1.5 rounded-lg bg-[var(--sage-wash)] hover:bg-[var(--sage-wash)] text-sage cursor-pointer transition-colors"
                 title="Paste Copied Stamp Style"
               >
                 <ClipboardPaste className="w-3.5 h-3.5" />
@@ -274,7 +301,7 @@ export const CanvasContextBar: React.FC<CanvasContextBarProps> = ({
                 id="ctx-bar-group"
                 type="button"
                 onClick={onGroupStamps}
-                className="px-2 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 text-[11px] font-semibold flex items-center gap-1 cursor-pointer"
+                className="px-2 py-1 rounded-lg bg-[var(--info-wash)] hover:bg-[var(--info-wash)] text-info text-[11px] font-semibold flex items-center gap-1 cursor-pointer"
                 title="Group Selected Stamps"
               >
                 <Group className="w-3 h-3" />
@@ -286,7 +313,7 @@ export const CanvasContextBar: React.FC<CanvasContextBarProps> = ({
                 id="ctx-bar-ungroup"
                 type="button"
                 onClick={onUngroupStamps}
-                className="px-2 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 text-[11px] font-semibold flex items-center gap-1 cursor-pointer"
+                className="px-2 py-1 rounded-lg bg-[var(--brass-wash)] hover:bg-[var(--brass-wash)] text-brass text-[11px] font-semibold flex items-center gap-1 cursor-pointer"
                 title="Ungroup Stamps"
               >
                 <Ungroup className="w-3 h-3" />
@@ -309,8 +336,8 @@ export const CanvasContextBar: React.FC<CanvasContextBarProps> = ({
             }}
             className={`p-1.5 rounded-lg cursor-pointer transition-colors ${
               isLocked
-                ? 'bg-red-500/25 text-red-300 hover:bg-red-500/35'
-                : 'hover:bg-slate-800 text-slate-300 hover:text-white'
+                ? 'bg-[var(--danger-wash)] text-danger hover:bg-[var(--danger-wash)]'
+                : 'hover:bg-raised text-ink-soft hover:text-ink'
             }`}
             title={isLocked ? 'Unlock Object' : 'Lock Object Position'}
           >
@@ -324,7 +351,7 @@ export const CanvasContextBar: React.FC<CanvasContextBarProps> = ({
             id="ctx-bar-duplicate"
             type="button"
             onClick={onDuplicateSelected}
-            className="p-1.5 rounded-lg hover:bg-slate-800 text-slate-300 hover:text-white cursor-pointer transition-colors"
+            className="p-1.5 rounded-lg hover:bg-raised text-ink-soft hover:text-ink cursor-pointer transition-colors"
             title="Duplicate"
           >
             <Copy className="w-3.5 h-3.5" />
@@ -335,7 +362,7 @@ export const CanvasContextBar: React.FC<CanvasContextBarProps> = ({
           type="button"
           disabled={isLocked}
           onClick={onDeleteSelected}
-          className="p-1.5 rounded-lg hover:bg-red-500/25 text-red-400 hover:text-red-300 disabled:opacity-40 cursor-pointer transition-colors"
+          className="p-1.5 rounded-lg hover:bg-[var(--danger-wash)] text-danger hover:text-danger disabled:opacity-40 cursor-pointer transition-colors"
           title="Delete Selected"
         >
           <Trash2 className="w-3.5 h-3.5" />
@@ -344,9 +371,9 @@ export const CanvasContextBar: React.FC<CanvasContextBarProps> = ({
 
       {/* Inline HSBC Color Grading, Drop Shadow & Blend Mode Popover */}
       {showGradingPopover && selectedStamp && (
-        <div className="w-68 p-3 rounded-xl bg-slate-900/95 backdrop-blur-md border border-slate-700 shadow-2xl text-slate-100 text-[11px] flex flex-col gap-2">
-          <div className="flex items-center justify-between border-b border-slate-800 pb-1.5">
-            <span className="font-semibold text-amber-300">Visual Blending & Grading</span>
+        <div className="w-68 p-3 rounded-xl cm-hud backdrop-blur-md border border-line-strong shadow-2xl text-ink text-[11px] flex flex-col gap-2">
+          <div className="flex items-center justify-between border-b border-line pb-1.5">
+            <span className="font-semibold text-brass">Visual Blending & Grading</span>
             <button
               type="button"
               onClick={() =>
@@ -358,7 +385,7 @@ export const CanvasContextBar: React.FC<CanvasContextBarProps> = ({
                   blendMode: 'source-over',
                 })
               }
-              className="text-[10px] text-slate-400 hover:text-white underline cursor-pointer"
+              className="text-[10px] text-ink-faint hover:text-ink underline cursor-pointer"
             >
               Reset
             </button>
@@ -367,8 +394,8 @@ export const CanvasContextBar: React.FC<CanvasContextBarProps> = ({
           {/* Hue */}
           <div className="flex flex-col gap-0.5">
             <div className="flex justify-between">
-              <span className="text-slate-300">Hue Shift</span>
-              <span className="font-mono tabular-nums text-amber-300">{selectedStamp.hue ?? 0}°</span>
+              <span className="text-ink-soft">Hue Shift</span>
+              <span className="cm-num text-brass">{selectedStamp.hue ?? 0}°</span>
             </div>
             <input
               type="range"
@@ -377,15 +404,15 @@ export const CanvasContextBar: React.FC<CanvasContextBarProps> = ({
               step="5"
               value={selectedStamp.hue ?? 0}
               onChange={(e) => onUpdateSelectedStamp({ hue: Number(e.target.value) })}
-              className="w-full accent-amber-500 h-1.5 bg-slate-700 rounded-lg cursor-pointer"
+              className="w-full accent-[var(--brass)] h-1.5 bg-raised rounded-lg cursor-pointer"
             />
           </div>
 
           {/* Saturation */}
           <div className="flex flex-col gap-0.5">
             <div className="flex justify-between">
-              <span className="text-slate-300">Saturation</span>
-              <span className="font-mono tabular-nums text-amber-300">
+              <span className="text-ink-soft">Saturation</span>
+              <span className="cm-num text-brass">
                 {selectedStamp.saturation ?? 100}%
               </span>
             </div>
@@ -396,15 +423,15 @@ export const CanvasContextBar: React.FC<CanvasContextBarProps> = ({
               step="5"
               value={selectedStamp.saturation ?? 100}
               onChange={(e) => onUpdateSelectedStamp({ saturation: Number(e.target.value) })}
-              className="w-full accent-amber-500 h-1.5 bg-slate-700 rounded-lg cursor-pointer"
+              className="w-full accent-[var(--brass)] h-1.5 bg-raised rounded-lg cursor-pointer"
             />
           </div>
 
           {/* Brightness */}
           <div className="flex flex-col gap-0.5">
             <div className="flex justify-between">
-              <span className="text-slate-300">Brightness</span>
-              <span className="font-mono tabular-nums text-amber-300">
+              <span className="text-ink-soft">Brightness</span>
+              <span className="cm-num text-brass">
                 {selectedStamp.brightness ?? 100}%
               </span>
             </div>
@@ -415,15 +442,15 @@ export const CanvasContextBar: React.FC<CanvasContextBarProps> = ({
               step="5"
               value={selectedStamp.brightness ?? 100}
               onChange={(e) => onUpdateSelectedStamp({ brightness: Number(e.target.value) })}
-              className="w-full accent-amber-500 h-1.5 bg-slate-700 rounded-lg cursor-pointer"
+              className="w-full accent-[var(--brass)] h-1.5 bg-raised rounded-lg cursor-pointer"
             />
           </div>
 
           {/* Contrast */}
           <div className="flex flex-col gap-0.5">
             <div className="flex justify-between">
-              <span className="text-slate-300">Contrast</span>
-              <span className="font-mono tabular-nums text-amber-300">
+              <span className="text-ink-soft">Contrast</span>
+              <span className="cm-num text-brass">
                 {selectedStamp.contrast ?? 100}%
               </span>
             </div>
@@ -434,19 +461,19 @@ export const CanvasContextBar: React.FC<CanvasContextBarProps> = ({
               step="5"
               value={selectedStamp.contrast ?? 100}
               onChange={(e) => onUpdateSelectedStamp({ contrast: Number(e.target.value) })}
-              className="w-full accent-amber-500 h-1.5 bg-slate-700 rounded-lg cursor-pointer"
+              className="w-full accent-[var(--brass)] h-1.5 bg-raised rounded-lg cursor-pointer"
             />
           </div>
 
           {/* Blend Mode */}
-          <div className="flex items-center justify-between pt-1 border-t border-slate-800">
-            <span className="text-slate-300">Blend Mode</span>
+          <div className="flex items-center justify-between pt-1 border-t border-line">
+            <span className="text-ink-soft">Blend Mode</span>
             <select
               value={selectedStamp.blendMode || 'source-over'}
               onChange={(e) =>
                 onUpdateSelectedStamp({ blendMode: e.target.value as StampBlendMode })
               }
-              className="bg-slate-800 border border-slate-700 rounded px-2 py-0.5 text-[11px] text-slate-100 cursor-pointer"
+              className="bg-raised border border-line-strong rounded px-2 py-0.5 text-[11px] text-ink cursor-pointer"
             >
               <option value="source-over">Normal</option>
               <option value="multiply">Multiply</option>
@@ -457,8 +484,8 @@ export const CanvasContextBar: React.FC<CanvasContextBarProps> = ({
           </div>
 
           {/* Ground Shadow & Occlusion */}
-          <div className="flex items-center justify-between pt-1 border-t border-slate-800">
-            <label className="flex items-center gap-1.5 cursor-pointer text-slate-300">
+          <div className="flex items-center justify-between pt-1 border-t border-line">
+            <label className="flex items-center gap-1.5 cursor-pointer text-ink-soft">
               <input
                 type="checkbox"
                 checked={selectedStamp.shadow?.enabled ?? true}
@@ -474,7 +501,7 @@ export const CanvasContextBar: React.FC<CanvasContextBarProps> = ({
                     },
                   })
                 }
-                className="accent-amber-500 rounded"
+                className="accent-[var(--brass)] rounded"
               />
               <span>Drop Shadow & Ground AO</span>
             </label>

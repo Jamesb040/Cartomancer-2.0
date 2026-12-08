@@ -1,0 +1,13 @@
+/* ============================================================================
+ * Cartomancer — Stylesheet barrel
+ * Import order matters: tokens & fonts → base → controls → chrome → workspace
+ * → modals → remaining component-specific passes.
+ * ========================================================================= */
+
+@import 'tailwindcss';
+@import './base.css';
+@import './controls.css';
+@import './chrome.css';
+@import './workspace.css';
+@import './modals.css';
+@import './legacy-utilities.css';

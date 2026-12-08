@@ -142,19 +142,19 @@ export const MinimapNavigator: React.FC<MinimapNavigatorProps> = React.memo(({
 
   if (isCollapsed) {
     return (
-      <div className="absolute bottom-3 right-3 z-20 flex items-center gap-1.5">
+      <div className="flex items-center gap-1.5">
         <button
           id="btn-expand-minimap"
           onClick={() => setIsCollapsed(false)}
-          className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#0F1623]/95 hover:bg-[#162032] text-slate-200 border border-slate-700/80 shadow-xl text-xs font-medium transition-colors cursor-pointer"
+          className="cm-hud flex items-center gap-2 px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer hover:border-[var(--brass)] hover:-translate-y-px"
           title="Expand World Navigator & Canvas Size Controls"
         >
-          <Compass className="w-3.5 h-3.5 text-amber-400" />
-          <span>Navigator</span>
-          <span className="font-mono tabular-nums text-[10px] text-slate-400">
+          <Compass className="w-3.5 h-3.5 text-brass" />
+          <span className="text-ink">Navigator</span>
+          <span className="cm-num text-[10px] text-ink-mute">
             {dimensions.width}×{dimensions.height}
           </span>
-          <Maximize2 className="w-3 h-3 text-slate-400" />
+          <Maximize2 className="w-3 h-3 text-ink-mute" />
         </button>
       </div>
     );
@@ -163,33 +163,31 @@ export const MinimapNavigator: React.FC<MinimapNavigatorProps> = React.memo(({
   return (
     <div
       id="minimap-navigator"
-      className="absolute bottom-3 right-3 z-20 w-[212px] bg-[#0F1623]/95 backdrop-blur-md border border-slate-700/80 rounded-xl shadow-2xl overflow-hidden select-none text-slate-200"
+      className="cm-minimap w-[212px] max-w-full overflow-hidden select-none"
     >
       {/* Header */}
-      <div className="px-2.5 py-1.5 bg-[#151E2E] border-b border-slate-800 flex items-center justify-between">
+      <div className="cm-minimap-header flex items-center justify-between">
         <div className="flex items-center gap-1.5">
-          <Compass className="w-3.5 h-3.5 text-amber-400" />
-          <span className="text-[11px] font-semibold tracking-wide text-slate-200">
-            Navigator
-          </span>
-          <span className="font-mono tabular-nums text-[10px] text-amber-400/90">
+          <Compass className="w-3.5 h-3.5 text-brass" />
+          <span className="text-[11px] font-bold tracking-wide text-ink">Navigator</span>
+          <span className="cm-num text-[10px] text-brass">
             {Math.round(zoom * 100)}%
           </span>
         </div>
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-0.5">
           <button
             id="btn-minimap-fit"
             onClick={onFitToScreen}
-            className="p-1 text-slate-400 hover:text-white hover:bg-slate-800 rounded transition-colors cursor-pointer"
-            title="Fit Map to Screen"
+            className="cm-icon-btn !w-5 !h-5"
+            title="Fit map to screen"
           >
             <Crosshair className="w-3 h-3" />
           </button>
           <button
             id="btn-collapse-minimap"
             onClick={() => setIsCollapsed(true)}
-            className="p-1 text-slate-400 hover:text-white hover:bg-slate-800 rounded transition-colors cursor-pointer"
-            title="Minimize Navigator"
+            className="cm-icon-btn !w-5 !h-5"
+            title="Fold the navigator away"
           >
             <Minimize2 className="w-3 h-3" />
           </button>
@@ -197,9 +195,9 @@ export const MinimapNavigator: React.FC<MinimapNavigatorProps> = React.memo(({
       </div>
 
       {/* Interactive Minimap Canvas */}
-      <div className="p-2 flex flex-col items-center bg-[#090D14]">
+      <div className="cm-minimap-stage flex flex-col items-center">
         <div
-          className="relative rounded border border-slate-700/90 overflow-hidden cursor-crosshair shadow-inner"
+          className="cm-minimap-viewport-chip relative overflow-hidden cursor-crosshair"
           style={{ width: MINI_W, height: MINI_H }}
           onMouseDown={(e) => {
             e.stopPropagation();
@@ -218,10 +216,10 @@ export const MinimapNavigator: React.FC<MinimapNavigatorProps> = React.memo(({
 
       {/* Canvas Resolution Switcher Footer */}
       {onResizeCanvas && (
-        <div className="px-2 py-1.5 bg-[#151E2E] border-t border-slate-800 flex items-center justify-between gap-1">
-          <span className="text-[10px] text-slate-400 flex items-center gap-1 shrink-0" title="Switch Map Canvas Resolution">
-            <Expand className="w-2.5 h-2.5 text-sky-400" />
-            <span>Size:</span>
+        <div className="cm-minimap-footer flex items-center justify-between gap-1">
+          <span className="text-[10px] text-ink-mute flex items-center gap-1 shrink-0" title="Switch map canvas resolution">
+            <Expand className="w-2.5 h-2.5 text-lagoon" />
+            <span className="cm-hud-label">Size</span>
           </span>
           <div className="flex items-center gap-1">
             {SIZE_PRESETS.map((preset) => {
@@ -235,11 +233,8 @@ export const MinimapNavigator: React.FC<MinimapNavigatorProps> = React.memo(({
                     if (!active) onResizeCanvas(preset.width, preset.height);
                   }}
                   title={preset.title}
-                  className={`px-1.5 py-0.5 rounded text-[10px] font-mono tabular-nums font-semibold transition-colors cursor-pointer ${
-                    active
-                      ? 'bg-amber-500 text-slate-950 font-bold'
-                      : 'bg-slate-800/90 text-slate-300 hover:bg-slate-700 hover:text-white'
-                  }`}
+                  className="cm-size-chip"
+                  data-active={active}
                 >
                   {preset.label}
                 </button>

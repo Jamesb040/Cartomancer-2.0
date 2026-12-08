@@ -17,6 +17,8 @@ interface UseKeyboardShortcutsProps {
   onResetZoom?: () => void;
   onFitToScreen?: () => void;
   onNudgeSelection?: (dx: number, dy: number, recordHistory: boolean) => void;
+  /** Workshop lighting toggle (Shift+L) — flips between the two warm themes. */
+  onToggleUiTheme?: () => void;
 }
 
 export function useKeyboardShortcuts({
@@ -35,6 +37,7 @@ export function useKeyboardShortcuts({
   onResetZoom,
   onFitToScreen,
   onNudgeSelection,
+  onToggleUiTheme,
 }: UseKeyboardShortcutsProps) {
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -46,6 +49,13 @@ export function useKeyboardShortcuts({
           target.tagName === 'TEXTAREA' ||
           target.isContentEditable)
       ) {
+        return;
+      }
+
+      // Workshop lighting: Shift+L toggles the warm theme.
+      if (e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey && e.key.toUpperCase() === 'L') {
+        e.preventDefault();
+        onToggleUiTheme?.();
         return;
       }
 

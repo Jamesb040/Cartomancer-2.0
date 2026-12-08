@@ -362,24 +362,24 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
   return (
     <aside
       id="left-tool-settings-panel"
-      className="fixed left-14 top-14 bottom-0 w-80 bg-[#FAF6EC]/98 backdrop-blur-md border-r-2 border-[#E2D6B5] flex flex-col z-20 shadow-2xl overflow-hidden select-none animate-in slide-in-from-left-4 duration-150"
+      className="cm-drawer-left relative w-80 shrink-0 flex flex-col overflow-hidden select-none animate-in slide-in-from-left-4 duration-200"
     >
       {/* Header */}
-      <div className="p-3.5 border-b border-[#E2D6B5] bg-[#F4EBD0]/60 flex items-center justify-between">
+      <div className="cm-panel-header flex items-center justify-between">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-lg bg-[#3E2723] text-amber-200 flex items-center justify-center shadow-xs">
+          <div className="cm-panel-tool-icon">
             <ToolIcon className="w-4 h-4" />
           </div>
           <div>
-            <h3 className="font-serif font-bold text-sm text-slate-900 leading-tight">
+            <h3 className="font-display font-semibold text-sm text-ink leading-tight">
               {meta.title}
             </h3>
-            <p className="text-[11px] text-slate-500">{meta.subtitle}</p>
+            <p className="text-[11px] text-ink-mute">{meta.subtitle}</p>
           </div>
         </div>
         <button
           onClick={onClose}
-          className="p-1 rounded-md text-slate-400 hover:text-slate-700 hover:bg-[#E2D6B5]/60 transition-colors cursor-pointer"
+          className="p-1 rounded-md text-ink-faint hover:text-ink-soft hover:bg-raised/60 transition-colors cursor-pointer"
           title="Close Tool Options Panel"
         >
           <X className="w-4 h-4" />
@@ -387,31 +387,31 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
       </div>
 
       {/* Content Area with smooth scroll */}
-      <div className="flex-1 overflow-y-auto p-4 flex flex-col gap-4 text-xs text-slate-700">
+      <div className="flex-1 overflow-y-auto p-4 flex flex-col gap-4 text-xs text-ink-soft">
         {/* ============================================================== */}
         {/* 1. SELECT & TRANSFORM TOOL */}
         {/* ============================================================== */}
         {activeTool === 'select' && (
           <div className="flex flex-col gap-4">
             {selectedStamp ? (
-              <div className="flex flex-col gap-3.5 bg-white/70 p-3 rounded-xl border border-[#E2D6B5]">
-                <div className="flex items-center justify-between border-b border-[#E2D6B5]/70 pb-2">
+              <div className="flex flex-col gap-3.5 bg-card p-3 rounded-xl border border-line">
+                <div className="flex items-center justify-between border-b border-line pb-2">
                   <div className="flex items-center gap-2">
-                    <span className="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse" />
-                    <span className="font-bold text-slate-800 text-[12px]">
+                    <span className="w-2.5 h-2.5 rounded-full bg-brass animate-pulse" />
+                    <span className="font-bold text-ink text-[12px]">
                       {selectedStampIds.length > 1
                         ? `Multi-Selection (${selectedStampIds.length} Assets)`
                         : 'Selected Asset'}
                     </span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="font-mono text-[10px] text-slate-500">
+                    <span className="cm-num text-[10px] text-ink-mute">
                       {selectedStampIds.length > 1 ? 'Batch Transform' : `ID: ${selectedStamp.id.slice(0, 6)}`}
                     </span>
                     {selectedStampIds.length > 1 && onClearStampSelection && (
                       <button
                         onClick={onClearStampSelection}
-                        className="text-[10px] text-amber-800 font-semibold hover:underline cursor-pointer"
+                        className="text-[10px] text-brass font-semibold hover:underline cursor-pointer"
                         title="Deselect all stamps"
                       >
                         Clear
@@ -423,7 +423,7 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                 {/* Scale Slider & Custom Numeric Input */}
                 <div className="flex flex-col gap-1.5">
                   <div className="flex justify-between items-center text-[11px]">
-                    <span className="font-semibold text-slate-700">Asset Scale</span>
+                    <span className="font-semibold text-ink-soft">Asset Scale</span>
                     <div className="flex items-center gap-1">
                       <input
                         type="number"
@@ -443,9 +443,9 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                             e.preventDefault();
                           }
                         }}
-                        className="w-14 px-1.5 py-0.5 text-right font-mono font-bold text-amber-900 bg-white border border-[#E2D6B5] rounded text-[11px] focus:outline-none focus:ring-1 focus:ring-amber-500"
+                        className="w-14 px-1.5 py-0.5 text-right cm-num font-bold text-ink bg-well border border-line rounded text-[11px] focus:outline-none focus:ring-1 focus:ring-brass"
                       />
-                      <span className="text-[10px] text-slate-500 font-mono">%</span>
+                      <span className="text-[10px] text-ink-mute cm-num">%</span>
                     </div>
                   </div>
                   <input
@@ -455,24 +455,24 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                     step="0.05"
                     value={Math.min(3.5, Math.max(0.2, selectedStamp.scale ?? 1.0))}
                     onChange={(e) => onUpdateSelectedStamp({ scale: Number(e.target.value) })}
-                    className="w-full accent-amber-600 cursor-pointer h-1.5 bg-[#EFE5C9] rounded-lg"
+                    className="w-full accent-[var(--brass)] cursor-pointer h-1.5 bg-well rounded-lg"
                   />
                   <div className="flex gap-1.5 pt-0.5">
                     <button
                       onClick={() => onUpdateSelectedStamp({ scale: Math.max(0.1, Number(((selectedStamp.scale ?? 1.0) - 0.1).toFixed(2))) })}
-                      className="flex-1 py-1 rounded bg-[#F4EBD0] hover:bg-[#EFE5C9] font-medium border border-[#E2D6B5] text-[10px] cursor-pointer"
+                      className="cm-chip-btn flex-1"
                     >
                       -10%
                     </button>
                     <button
                       onClick={() => onUpdateSelectedStamp({ scale: 1.0 })}
-                      className="px-2 py-1 rounded bg-[#F4EBD0] hover:bg-[#EFE5C9] font-medium border border-[#E2D6B5] text-[10px] cursor-pointer"
+                      className="cm-chip-btn"
                     >
                       100%
                     </button>
                     <button
                       onClick={() => onUpdateSelectedStamp({ scale: Number(((selectedStamp.scale ?? 1.0) + 0.1).toFixed(2)) })}
-                      className="flex-1 py-1 rounded bg-[#F4EBD0] hover:bg-[#EFE5C9] font-medium border border-[#E2D6B5] text-[10px] cursor-pointer"
+                      className="cm-chip-btn flex-1"
                     >
                       +10%
                     </button>
@@ -480,10 +480,10 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                 </div>
 
                 {/* Rotation Slider & Quick Buttons */}
-                <div className="flex flex-col gap-1.5 pt-1 border-t border-[#E2D6B5]/50">
+                <div className="flex flex-col gap-1.5 pt-1 border-t border-line/50">
                   <div className="flex justify-between items-center text-[11px]">
-                    <span className="font-semibold text-slate-700">Rotation Angle</span>
-                    <span className="font-mono font-bold text-amber-700">{Math.round(selectedStamp.rotation ?? 0)}°</span>
+                    <span className="font-semibold text-ink-soft">Rotation Angle</span>
+                    <span className="cm-num font-bold text-amber-700">{Math.round(selectedStamp.rotation ?? 0)}°</span>
                   </div>
                   <input
                     type="range"
@@ -492,13 +492,13 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                     step="1"
                     value={selectedStamp.rotation ?? 0}
                     onChange={(e) => onUpdateSelectedStamp({ rotation: Number(e.target.value) })}
-                    className="w-full accent-amber-600 cursor-pointer h-1.5 bg-[#EFE5C9] rounded-lg"
+                    className="w-full accent-[var(--brass)] cursor-pointer h-1.5 bg-well rounded-lg"
                   />
                   <div className="grid grid-cols-3 gap-1 pt-0.5">
                     <button
                       id="btn-stamp-rot-minus45"
                       onClick={() => onUpdateSelectedStamp({ rotation: ((selectedStamp.rotation ?? 0) - 45 + 360) % 360 })}
-                      className="py-1 rounded bg-[#F4EBD0] hover:bg-[#EFE5C9] font-medium border border-[#E2D6B5] text-[10px] flex items-center justify-center gap-1 cursor-pointer"
+                      className="cm-chip-btn flex items-center justify-center gap-1"
                       title="Rotate -45°"
                     >
                       <RotateCcw className="w-3 h-3" /> -45°
@@ -506,14 +506,14 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                     <button
                       id="btn-stamp-rot-0"
                       onClick={() => onUpdateSelectedStamp({ rotation: 0 })}
-                      className="py-1 rounded bg-[#F4EBD0] hover:bg-[#EFE5C9] font-medium border border-[#E2D6B5] text-[10px] cursor-pointer"
+                      className="cm-chip-btn"
                     >
                       0°
                     </button>
                     <button
                       id="btn-stamp-rot-plus45"
                       onClick={() => onUpdateSelectedStamp({ rotation: ((selectedStamp.rotation ?? 0) + 45) % 360 })}
-                      className="py-1 rounded bg-[#F4EBD0] hover:bg-[#EFE5C9] font-medium border border-[#E2D6B5] text-[10px] flex items-center justify-center gap-1 cursor-pointer"
+                      className="cm-chip-btn flex items-center justify-center gap-1"
                       title="Rotate +45°"
                     >
                       <RotateCw className="w-3 h-3" /> +45°
@@ -522,10 +522,10 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                 </div>
 
                 {/* Flipping (Mirror) Controls - Flip X & Flip Y */}
-                <div className="flex flex-col gap-1.5 pt-1 border-t border-[#E2D6B5]/50">
+                <div className="flex flex-col gap-1.5 pt-1 border-t border-line/50">
                   <div className="flex justify-between items-center text-[11px]">
-                    <span className="font-semibold text-slate-700">Flipping (Mirror)</span>
-                    <span className="text-[10px] font-mono text-amber-800">
+                    <span className="font-semibold text-ink-soft">Flipping (Mirror)</span>
+                    <span className="text-[10px] cm-num text-brass">
                       {selectedStamp.flipX ? 'Flip X ' : ''}
                       {selectedStamp.flipY ? 'Flip Y ' : ''}
                       {!selectedStamp.flipX && !selectedStamp.flipY ? 'Normal' : ''}
@@ -537,8 +537,8 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                       onClick={() => onUpdateSelectedStamp({ flipX: !selectedStamp.flipX })}
                       className={`py-1.5 px-2 rounded font-medium border text-[11px] flex items-center justify-center gap-1.5 cursor-pointer transition-all ${
                         selectedStamp.flipX
-                          ? 'bg-[#3E2723] text-amber-200 border-[#2D1B18] shadow-xs'
-                          : 'bg-[#F4EBD0] hover:bg-[#EFE5C9] text-slate-800 border-[#E2D6B5]'
+                          ? 'cm-chip-ink text-[var(--chip-ink-fg)] border-line shadow-xs'
+                          : 'bg-card hover:bg-raised text-ink border-line'
                       }`}
                       title="Flip stamp horizontally (Flip X - mirror left/right)"
                     >
@@ -550,8 +550,8 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                       onClick={() => onUpdateSelectedStamp({ flipY: !selectedStamp.flipY })}
                       className={`py-1.5 px-2 rounded font-medium border text-[11px] flex items-center justify-center gap-1.5 cursor-pointer transition-all ${
                         selectedStamp.flipY
-                          ? 'bg-[#3E2723] text-amber-200 border-[#2D1B18] shadow-xs'
-                          : 'bg-[#F4EBD0] hover:bg-[#EFE5C9] text-slate-800 border-[#E2D6B5]'
+                          ? 'cm-chip-ink text-[var(--chip-ink-fg)] border-line shadow-xs'
+                          : 'bg-card hover:bg-raised text-ink border-line'
                       }`}
                       title="Flip stamp vertically (Flip Y - mirror upside down)"
                     >
@@ -562,10 +562,10 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                 </div>
 
                 {/* Opacity Option (User Request 3) */}
-                <div className="flex flex-col gap-1.5 pt-1 border-t border-[#E2D6B5]/50">
+                <div className="flex flex-col gap-1.5 pt-1 border-t border-line/50">
                   <div className="flex justify-between items-center text-[11px]">
-                    <span className="font-semibold text-slate-700">Asset Opacity</span>
-                    <span className="font-mono font-bold text-amber-700">
+                    <span className="font-semibold text-ink-soft">Asset Opacity</span>
+                    <span className="cm-num font-bold text-amber-700">
                       {Math.round((selectedStamp.opacity ?? 1.0) * 100)}%
                     </span>
                   </div>
@@ -576,17 +576,17 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                     step="0.05"
                     value={selectedStamp.opacity ?? 1.0}
                     onChange={(e) => onUpdateSelectedStamp({ opacity: Number(e.target.value) })}
-                    className="w-full accent-amber-600 cursor-pointer h-1.5 bg-[#EFE5C9] rounded-lg"
+                    className="w-full accent-[var(--brass)] cursor-pointer h-1.5 bg-well rounded-lg"
                   />
                 </div>
 
                 {/* Collapsible: Visual Blending & Color Grading (HSBC + Blend Mode) */}
-                <div className="flex flex-col border-t border-[#E2D6B5]/60 pt-1.5">
+                <div className="flex flex-col border-t border-line pt-1.5">
                   <button
                     id="btn-toggle-stamp-grading"
                     type="button"
                     onClick={() => toggleSection('stampGrading')}
-                    className="flex items-center justify-between py-1 text-[11px] font-bold text-slate-800 hover:text-amber-800 cursor-pointer"
+                    className="flex items-center justify-between py-1 text-[11px] font-bold text-ink hover:text-brass cursor-pointer"
                   >
                     <span className="flex items-center gap-1.5">
                       <Palette className="w-3.5 h-3.5 text-amber-700" />
@@ -597,12 +597,12 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                   {openSections.stampGrading && (
                     <div className="flex flex-col gap-2 pt-1.5 pb-1 pl-1">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-[10px] font-semibold text-slate-600">Blend Mode</span>
+                        <span className="text-[10px] font-semibold text-ink-mute">Blend Mode</span>
                         <select
                           id="sel-selected-stamp-blend"
                           value={selectedStamp.blendMode || 'source-over'}
                           onChange={(e) => onUpdateSelectedStamp({ blendMode: e.target.value as StampBlendMode })}
-                          className="px-2 py-1 bg-white border border-[#E2D6B5] rounded text-[10px] font-semibold text-slate-800 cursor-pointer"
+                          className="px-2 py-1 bg-card border border-line rounded text-[10px] font-semibold text-ink cursor-pointer"
                         >
                           <option value="source-over">Normal</option>
                           <option value="multiply">Multiply (Ink Blend)</option>
@@ -614,8 +614,8 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
 
                       <div className="flex flex-col gap-0.5">
                         <div className="flex justify-between text-[10px]">
-                          <span className="text-slate-600">Hue Shift</span>
-                          <span className="font-mono font-bold text-amber-800">{selectedStamp.hue ?? 0}°</span>
+                          <span className="text-ink-mute">Hue Shift</span>
+                          <span className="cm-num font-bold text-brass">{selectedStamp.hue ?? 0}°</span>
                         </div>
                         <input
                           type="range"
@@ -624,14 +624,14 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                           step="5"
                           value={selectedStamp.hue ?? 0}
                           onChange={(e) => onUpdateSelectedStamp({ hue: Number(e.target.value) })}
-                          className="w-full accent-amber-600 cursor-pointer h-1.5 bg-[#EFE5C9] rounded-lg"
+                          className="w-full accent-[var(--brass)] cursor-pointer h-1.5 bg-well rounded-lg"
                         />
                       </div>
 
                       <div className="flex flex-col gap-0.5">
                         <div className="flex justify-between text-[10px]">
-                          <span className="text-slate-600">Saturation</span>
-                          <span className="font-mono font-bold text-amber-800">{selectedStamp.saturation ?? 100}%</span>
+                          <span className="text-ink-mute">Saturation</span>
+                          <span className="cm-num font-bold text-brass">{selectedStamp.saturation ?? 100}%</span>
                         </div>
                         <input
                           type="range"
@@ -640,15 +640,15 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                           step="5"
                           value={selectedStamp.saturation ?? 100}
                           onChange={(e) => onUpdateSelectedStamp({ saturation: Number(e.target.value) })}
-                          className="w-full accent-amber-600 cursor-pointer h-1.5 bg-[#EFE5C9] rounded-lg"
+                          className="w-full accent-[var(--brass)] cursor-pointer h-1.5 bg-well rounded-lg"
                         />
                       </div>
 
                       <div className="grid grid-cols-2 gap-2">
                         <div className="flex flex-col gap-0.5">
                           <div className="flex justify-between text-[10px]">
-                            <span className="text-slate-600">Brightness</span>
-                            <span className="font-mono font-bold text-amber-800">{selectedStamp.brightness ?? 100}%</span>
+                            <span className="text-ink-mute">Brightness</span>
+                            <span className="cm-num font-bold text-brass">{selectedStamp.brightness ?? 100}%</span>
                           </div>
                           <input
                             type="range"
@@ -657,13 +657,13 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                             step="5"
                             value={selectedStamp.brightness ?? 100}
                             onChange={(e) => onUpdateSelectedStamp({ brightness: Number(e.target.value) })}
-                            className="w-full accent-amber-600 cursor-pointer h-1.5 bg-[#EFE5C9] rounded-lg"
+                            className="w-full accent-[var(--brass)] cursor-pointer h-1.5 bg-well rounded-lg"
                           />
                         </div>
                         <div className="flex flex-col gap-0.5">
                           <div className="flex justify-between text-[10px]">
-                            <span className="text-slate-600">Contrast</span>
-                            <span className="font-mono font-bold text-amber-800">{selectedStamp.contrast ?? 100}%</span>
+                            <span className="text-ink-mute">Contrast</span>
+                            <span className="cm-num font-bold text-brass">{selectedStamp.contrast ?? 100}%</span>
                           </div>
                           <input
                             type="range"
@@ -672,7 +672,7 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                             step="5"
                             value={selectedStamp.contrast ?? 100}
                             onChange={(e) => onUpdateSelectedStamp({ contrast: Number(e.target.value) })}
-                            className="w-full accent-amber-600 cursor-pointer h-1.5 bg-[#EFE5C9] rounded-lg"
+                            className="w-full accent-[var(--brass)] cursor-pointer h-1.5 bg-well rounded-lg"
                           />
                         </div>
                       </div>
@@ -697,12 +697,12 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                 </div>
 
                 {/* Collapsible: Dynamic Drop Shadow & Ambient Ground Occlusion */}
-                <div className="flex flex-col border-t border-[#E2D6B5]/60 pt-1.5">
+                <div className="flex flex-col border-t border-line pt-1.5">
                   <button
                     id="btn-toggle-stamp-shadow"
                     type="button"
                     onClick={() => toggleSection('stampShadow')}
-                    className="flex items-center justify-between py-1 text-[11px] font-bold text-slate-800 hover:text-amber-800 cursor-pointer"
+                    className="flex items-center justify-between py-1 text-[11px] font-bold text-ink hover:text-brass cursor-pointer"
                   >
                     <span className="flex items-center gap-1.5">
                       <Sparkles className="w-3.5 h-3.5 text-amber-700" />
@@ -713,7 +713,7 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                   {openSections.stampShadow && (
                     <div className="flex flex-col gap-2 pt-1.5 pb-1 pl-1">
                       <label className="flex items-center justify-between text-[11px] cursor-pointer">
-                        <span className="font-medium text-slate-700">Enable Drop Shadow</span>
+                        <span className="font-medium text-ink-soft">Enable Drop Shadow</span>
                         <input
                           type="checkbox"
                           checked={selectedStamp.shadow?.enabled ?? false}
@@ -735,8 +735,8 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
 
                       <div className="flex flex-col gap-0.5">
                         <div className="flex justify-between text-[10px]">
-                          <span className="text-slate-600">Ambient Ground Occlusion</span>
-                          <span className="font-mono font-bold text-amber-800">
+                          <span className="text-ink-mute">Ambient Ground Occlusion</span>
+                          <span className="cm-num font-bold text-brass">
                             {Math.round(Number(selectedStamp.shadow?.groundOcclusion || 0) * 100)}%
                           </span>
                         </div>
@@ -758,14 +758,14 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                               },
                             })
                           }
-                          className="w-full accent-amber-600 cursor-pointer h-1.5 bg-[#EFE5C9] rounded-lg"
+                          className="w-full accent-[var(--brass)] cursor-pointer h-1.5 bg-well rounded-lg"
                         />
                       </div>
 
                       {selectedStamp.shadow?.enabled && (
                         <div className="grid grid-cols-2 gap-2">
                           <div className="flex flex-col gap-0.5">
-                            <span className="text-[10px] text-slate-600">Shadow Blur ({selectedStamp.shadow.blur}px)</span>
+                            <span className="text-[10px] text-ink-mute">Shadow Blur ({selectedStamp.shadow.blur}px)</span>
                             <input
                               type="range"
                               min="0"
@@ -777,11 +777,11 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                                   shadow: { ...selectedStamp.shadow!, blur: Number(e.target.value) },
                                 })
                               }
-                              className="w-full accent-amber-600 cursor-pointer h-1.5 bg-[#EFE5C9] rounded-lg"
+                              className="w-full accent-[var(--brass)] cursor-pointer h-1.5 bg-well rounded-lg"
                             />
                           </div>
                           <div className="flex flex-col gap-0.5">
-                            <span className="text-[10px] text-slate-600">Shadow Opacity ({Math.round(selectedStamp.shadow.opacity * 100)}%)</span>
+                            <span className="text-[10px] text-ink-mute">Shadow Opacity ({Math.round(selectedStamp.shadow.opacity * 100)}%)</span>
                             <input
                               type="range"
                               min="0.1"
@@ -793,7 +793,7 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                                   shadow: { ...selectedStamp.shadow!, opacity: Number(e.target.value) },
                                 })
                               }
-                              className="w-full accent-amber-600 cursor-pointer h-1.5 bg-[#EFE5C9] rounded-lg"
+                              className="w-full accent-[var(--brass)] cursor-pointer h-1.5 bg-well rounded-lg"
                             />
                           </div>
                         </div>
@@ -803,23 +803,23 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                 </div>
 
                 {/* Z-Axis Depth Coordinate & Layer Ordering */}
-                <div className="flex flex-col gap-2 pt-1.5 border-t border-[#E2D6B5]/60">
+                <div className="flex flex-col gap-2 pt-1.5 border-t border-line">
                   <div className="flex items-center justify-between">
-                    <span className="font-semibold text-slate-700 text-[11px]">Z-Axis Depth Coordinate</span>
+                    <span className="font-semibold text-ink-soft text-[11px]">Z-Axis Depth Coordinate</span>
                     <div className="flex items-center gap-1.5">
                       <button
                         onClick={() => onUpdateSelectedStamp({ layer: Math.max(-5, (selectedStamp.layer ?? 0) - 1) })}
-                        className="w-5 h-5 rounded bg-[#F4EBD0] hover:bg-[#EFE5C9] font-bold border border-[#E2D6B5] text-[11px] flex items-center justify-center cursor-pointer"
+                        className="w-5 h-5 rounded bg-card hover:bg-raised font-bold border border-line text-[11px] flex items-center justify-center cursor-pointer"
                         title="Step Layer Down (Backwards)"
                       >
                         -
                       </button>
-                      <span className="font-mono font-bold text-xs text-amber-800 px-1 bg-white rounded border border-[#E2D6B5]">
+                      <span className="cm-num font-bold text-xs text-brass px-1 bg-card rounded border border-line">
                         Z: {selectedStamp.layer ?? 0}
                       </span>
                       <button
                         onClick={() => onUpdateSelectedStamp({ layer: Math.min(5, (selectedStamp.layer ?? 0) + 1) })}
-                        className="w-5 h-5 rounded bg-[#F4EBD0] hover:bg-[#EFE5C9] font-bold border border-[#E2D6B5] text-[11px] flex items-center justify-center cursor-pointer"
+                        className="w-5 h-5 rounded bg-card hover:bg-raised font-bold border border-line text-[11px] flex items-center justify-center cursor-pointer"
                         title="Step Layer Up (Frontwards)"
                       >
                         +
@@ -829,29 +829,29 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                   <div className="grid grid-cols-2 gap-1.5">
                     <button
                       onClick={onBringStampToFront}
-                      className="py-1 px-2 rounded bg-[#F4EBD0] hover:bg-[#EFE5C9] font-medium border border-[#E2D6B5] text-[10px] flex items-center justify-center gap-1.5 cursor-pointer"
+                      className="py-1 px-2 rounded bg-card hover:bg-raised font-medium border border-line text-[10px] flex items-center justify-center gap-1.5 cursor-pointer"
                     >
                       <Layers className="w-3 h-3 text-amber-700" /> Bring to Front
                     </button>
                     <button
                       onClick={onSendStampToBack}
-                      className="py-1 px-2 rounded bg-[#F4EBD0] hover:bg-[#EFE5C9] font-medium border border-[#E2D6B5] text-[10px] flex items-center justify-center gap-1.5 cursor-pointer"
+                      className="py-1 px-2 rounded bg-card hover:bg-raised font-medium border border-line text-[10px] flex items-center justify-center gap-1.5 cursor-pointer"
                     >
-                      <Layers className="w-3 h-3 text-slate-500" /> Send to Back
+                      <Layers className="w-3 h-3 text-ink-mute" /> Send to Back
                     </button>
                   </div>
                 </div>
 
                 {/* Quick Object Actions: Lock, Group, Style Copy/Paste */}
-                <div className="grid grid-cols-2 gap-1.5 pt-1.5 border-t border-[#E2D6B5]/60">
+                <div className="grid grid-cols-2 gap-1.5 pt-1.5 border-t border-line">
                   {onToggleLockStamp && (
                     <button
                       id="btn-inspector-lock-stamp"
                       onClick={onToggleLockStamp}
                       className={`py-1 px-2 rounded border text-[10px] font-semibold flex items-center justify-center gap-1 cursor-pointer ${
                         selectedStamp.locked
-                          ? 'bg-amber-100 text-amber-900 border-amber-400'
-                          : 'bg-[#F4EBD0] hover:bg-[#EFE5C9] text-slate-800 border-[#E2D6B5]'
+                          ? 'bg-[var(--brass-wash)] text-brass border-brass-bright'
+                          : 'bg-card hover:bg-raised text-ink border-line'
                       }`}
                     >
                       {selectedStamp.locked ? <Lock className="w-3 h-3" /> : <Unlock className="w-3 h-3" />}
@@ -862,7 +862,7 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                     <button
                       id="btn-inspector-group-stamps"
                       onClick={onGroupStamps}
-                      className="py-1 px-2 rounded bg-[#F4EBD0] hover:bg-[#EFE5C9] border border-[#E2D6B5] text-[10px] font-semibold flex items-center justify-center gap-1 cursor-pointer text-slate-800"
+                      className="py-1 px-2 rounded bg-card hover:bg-raised border border-line text-[10px] font-semibold flex items-center justify-center gap-1 cursor-pointer text-ink"
                     >
                       <Group className="w-3 h-3 text-amber-700" /> Group ({selectedStampIds.length})
                     </button>
@@ -871,7 +871,7 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                     <button
                       id="btn-inspector-ungroup-stamps"
                       onClick={onUngroupStamps}
-                      className="py-1 px-2 rounded bg-amber-50 hover:bg-amber-100 border border-amber-300 text-[10px] font-semibold flex items-center justify-center gap-1 cursor-pointer text-amber-900"
+                      className="py-1 px-2 rounded bg-[var(--brass-wash)] hover:bg-[var(--brass-wash)] border border-[rgba(217,167,87,0.4)] text-[10px] font-semibold flex items-center justify-center gap-1 cursor-pointer text-brass"
                     >
                       <Ungroup className="w-3 h-3" /> Ungroup
                     </button>
@@ -880,7 +880,7 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                     <button
                       id="btn-inspector-copy-style"
                       onClick={onCopyStampStyle}
-                      className="py-1 px-2 rounded bg-[#F4EBD0] hover:bg-[#EFE5C9] border border-[#E2D6B5] text-[10px] font-semibold flex items-center justify-center gap-1 cursor-pointer text-slate-800"
+                      className="py-1 px-2 rounded bg-card hover:bg-raised border border-line text-[10px] font-semibold flex items-center justify-center gap-1 cursor-pointer text-ink"
                     >
                       Copy Style
                     </button>
@@ -889,7 +889,7 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                     <button
                       id="btn-inspector-paste-style"
                       onClick={onPasteStampStyle}
-                      className="py-1 px-2 rounded bg-amber-100 hover:bg-amber-200 border border-amber-400 text-[10px] font-semibold flex items-center justify-center gap-1 cursor-pointer text-amber-900"
+                      className="py-1 px-2 rounded bg-[var(--brass-wash)] hover:bg-[rgba(239,197,126,0.22)] border border-brass-bright text-[10px] font-semibold flex items-center justify-center gap-1 cursor-pointer text-brass"
                     >
                       Paste Style
                     </button>
@@ -897,47 +897,47 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                 </div>
 
                 {/* Duplicate & Delete Actions */}
-                <div className="flex gap-2 pt-2 border-t border-[#E2D6B5]/70">
+                <div className="flex gap-2 pt-2 border-t border-line">
                   <button
                     onClick={onDuplicateSelectedStamp}
-                    className="flex-1 py-1.5 rounded-lg bg-[#F4EBD0] hover:bg-[#EFE5C9] font-medium border border-[#E2D6B5] text-[11px] flex items-center justify-center gap-1.5 cursor-pointer text-slate-800"
+                    className="flex-1 py-1.5 rounded-lg bg-card hover:bg-raised font-medium border border-line text-[11px] flex items-center justify-center gap-1.5 cursor-pointer text-ink"
                   >
                     <Copy className="w-3.5 h-3.5" /> Duplicate
                   </button>
                   <button
                     onClick={onDeleteSelectedStamp}
-                    className="px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 font-medium border border-red-200 text-[11px] flex items-center justify-center gap-1.5 cursor-pointer text-red-700"
+                    className="px-3 py-1.5 rounded-lg bg-[var(--danger-wash)] hover:bg-[var(--danger-wash)] font-medium border border-[rgba(210,112,94,0.3)] text-[11px] flex items-center justify-center gap-1.5 cursor-pointer text-red-700"
                   >
                     <Trash2 className="w-3.5 h-3.5" /> Delete
                   </button>
                 </div>
               </div>
             ) : selectedLabel ? (
-              <div className="flex flex-col gap-3.5 bg-white/70 p-3 rounded-xl border border-[#E2D6B5]">
-                <div className="flex items-center justify-between border-b border-[#E2D6B5]/70 pb-2">
+              <div className="flex flex-col gap-3.5 bg-card p-3 rounded-xl border border-line">
+                <div className="flex items-center justify-between border-b border-line pb-2">
                   <div className="flex items-center gap-2">
-                    <span className="w-2.5 h-2.5 rounded-full bg-blue-500 animate-pulse" />
-                    <span className="font-bold text-slate-800 text-[12px]">Selected Label</span>
+                    <span className="w-2.5 h-2.5 rounded-full bg-lagoon animate-pulse" />
+                    <span className="font-bold text-ink text-[12px]">Selected Label</span>
                   </div>
-                  <span className="font-mono text-[10px] text-slate-500">ID: {selectedLabel.id.slice(0, 6)}</span>
+                  <span className="cm-num text-[10px] text-ink-mute">ID: {selectedLabel.id.slice(0, 6)}</span>
                 </div>
 
                 {/* Text String Input */}
                 <div className="flex flex-col gap-1">
-                  <span className="font-semibold text-slate-700 text-[11px]">Annotation Text</span>
+                  <span className="font-semibold text-ink-soft text-[11px]">Annotation Text</span>
                   <input
                     type="text"
                     value={selectedLabel.text ?? ''}
                     onChange={(e) => onUpdateSelectedLabel({ text: e.target.value })}
-                    className="w-full px-2.5 py-1.5 bg-white border border-[#E2D6B5] rounded-md text-xs font-semibold focus:outline-none focus:ring-1 focus:ring-amber-500"
+                    className="w-full px-2.5 py-1.5 bg-card border border-line rounded-md text-xs font-semibold focus:outline-none focus:ring-1 focus:ring-brass"
                   />
                 </div>
 
                 {/* Scale & Font Size (User Request 5) */}
                 <div className="flex flex-col gap-1.5">
                   <div className="flex justify-between items-center text-[11px]">
-                    <span className="font-semibold text-slate-700">Label Scale</span>
-                    <span className="font-mono font-bold text-amber-700">
+                    <span className="font-semibold text-ink-soft">Label Scale</span>
+                    <span className="cm-num font-bold text-amber-700">
                       {Math.round((selectedLabel.scale ?? 1.0) * 100)}%
                     </span>
                   </div>
@@ -948,16 +948,16 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                     step="0.05"
                     value={selectedLabel.scale ?? 1.0}
                     onChange={(e) => onUpdateSelectedLabel({ scale: Number(e.target.value) })}
-                    className="w-full accent-amber-600 cursor-pointer h-1.5 bg-[#EFE5C9] rounded-lg"
+                    className="w-full accent-[var(--brass)] cursor-pointer h-1.5 bg-well rounded-lg"
                   />
                 </div>
 
                 <div className="flex flex-col gap-1">
-                  <span className="font-semibold text-slate-700 text-[11px]">Font Family</span>
+                  <span className="font-semibold text-ink-soft text-[11px]">Font Family</span>
                   <select
                     value={selectedLabel.fontFamily || "'Cinzel', serif"}
                     onChange={(e) => onUpdateSelectedLabel({ fontFamily: e.target.value })}
-                    className="w-full px-2 py-1.5 bg-white border border-[#E2D6B5] rounded-md text-xs cursor-pointer focus:outline-none"
+                    className="w-full px-2 py-1.5 bg-card border border-line rounded-md text-xs cursor-pointer focus:outline-none"
                   >
                     {FONT_OPTIONS.map((f) => (
                       <option key={f.value} value={f.value}>
@@ -968,10 +968,10 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                 </div>
 
                 {/* Font Color & Stroke Color */}
-                <div className="grid grid-cols-2 gap-2 pt-1 border-t border-[#E2D6B5]/50">
+                <div className="grid grid-cols-2 gap-2 pt-1 border-t border-line/50">
                   <div className="flex flex-col gap-1">
-                    <span className="font-semibold text-slate-700 text-[11px]">Font Color</span>
-                    <div className="flex items-center gap-1.5 bg-white p-1 rounded border border-[#E2D6B5]">
+                    <span className="font-semibold text-ink-soft text-[11px]">Font Color</span>
+                    <div className="flex items-center gap-1.5 bg-card p-1 rounded border border-line">
                       <input
                         type="color"
                         value={selectedLabel.color || '#fef3c7'}
@@ -982,13 +982,13 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                         type="text"
                         value={selectedLabel.color || '#fef3c7'}
                         onChange={(e) => onUpdateSelectedLabel({ color: e.target.value })}
-                        className="w-full text-[10px] font-mono uppercase bg-transparent outline-none"
+                        className="w-full text-[10px] cm-num uppercase bg-transparent outline-none"
                       />
                     </div>
                   </div>
                   <div className="flex flex-col gap-1">
-                    <span className="font-semibold text-slate-700 text-[11px]">Stroke Color</span>
-                    <div className="flex items-center gap-1.5 bg-white p-1 rounded border border-[#E2D6B5]">
+                    <span className="font-semibold text-ink-soft text-[11px]">Stroke Color</span>
+                    <div className="flex items-center gap-1.5 bg-card p-1 rounded border border-line">
                       <input
                         type="color"
                         value={selectedLabel.strokeColor || '#78350f'}
@@ -999,15 +999,15 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                         type="text"
                         value={selectedLabel.strokeColor || '#78350f'}
                         onChange={(e) => onUpdateSelectedLabel({ strokeColor: e.target.value })}
-                        className="w-full text-[10px] font-mono uppercase bg-transparent outline-none"
+                        className="w-full text-[10px] cm-num uppercase bg-transparent outline-none"
                       />
                     </div>
                   </div>
                 </div>
 
                 {/* Banner Style & Box Color Choice (User Request 5) */}
-                <div className="flex flex-col gap-1.5 pt-1 border-t border-[#E2D6B5]/50">
-                  <span className="font-semibold text-slate-700 text-[11px]">Label Box / Banner Style</span>
+                <div className="flex flex-col gap-1.5 pt-1 border-t border-line/50">
+                  <span className="font-semibold text-ink-soft text-[11px]">Label Box / Banner Style</span>
                   <div className="grid grid-cols-3 gap-1">
                     {[
                       { id: 'none', label: 'None' },
@@ -1022,8 +1022,8 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                         onClick={() => onUpdateSelectedLabel({ bannerStyle: b.id as any })}
                         className={`py-1 rounded text-[10px] font-medium border text-center transition-all cursor-pointer ${
                           selectedLabel.bannerStyle === b.id
-                            ? 'bg-[#3E2723] text-amber-200 border-[#2D1B18]'
-                            : 'bg-white text-slate-700 border-[#E2D6B5] hover:bg-[#FDF6E3]'
+                            ? 'cm-chip-ink text-[var(--chip-ink-fg)] border-line'
+                            : 'bg-card text-ink-soft border-line hover:bg-raised hover:text-ink'
                         }`}
                       >
                         {b.label}
@@ -1032,29 +1032,29 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                   </div>
 
                   {selectedLabel.bannerStyle !== 'none' && (
-                    <div className="flex flex-col gap-2 pt-1 bg-[#F4EBD0]/40 p-2 rounded-lg border border-[#E2D6B5]/60">
+                    <div className="flex flex-col gap-2 pt-1 bg-band p-2 rounded-lg border border-line">
                       <div className="grid grid-cols-2 gap-2">
                         <div className="flex flex-col gap-1">
-                          <span className="text-[10px] text-slate-600 font-medium">Box Fill:</span>
+                          <span className="text-[10px] text-ink-mute font-medium">Box Fill:</span>
                           <input
                             type="color"
                             value={selectedLabel.boxColor || '#fef3c7'}
                             onChange={(e) => onUpdateSelectedLabel({ boxColor: e.target.value })}
-                            className="w-full h-6 rounded cursor-pointer border border-[#E2D6B5] p-0"
+                            className="w-full h-6 rounded cursor-pointer border border-line p-0"
                           />
                         </div>
                         <div className="flex flex-col gap-1">
-                          <span className="text-[10px] text-slate-600 font-medium">Border:</span>
+                          <span className="text-[10px] text-ink-mute font-medium">Border:</span>
                           <input
                             type="color"
                             value={selectedLabel.boxBorderColor || '#92400e'}
                             onChange={(e) => onUpdateSelectedLabel({ boxBorderColor: e.target.value })}
-                            className="w-full h-6 rounded cursor-pointer border border-[#E2D6B5] p-0"
+                            className="w-full h-6 rounded cursor-pointer border border-line p-0"
                           />
                         </div>
                       </div>
                       <div className="flex items-center gap-2">
-                        <span className="text-[10px] text-slate-600 font-medium shrink-0">Opacity:</span>
+                        <span className="text-[10px] text-ink-mute font-medium shrink-0">Opacity:</span>
                         <input
                           type="range"
                           min="0.2"
@@ -1062,9 +1062,9 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                           step="0.05"
                           value={selectedLabel.boxOpacity ?? 0.88}
                           onChange={(e) => onUpdateSelectedLabel({ boxOpacity: Number(e.target.value) })}
-                          className="w-full accent-amber-600 cursor-pointer h-1.5 bg-[#EFE5C9] rounded-lg"
+                          className="w-full accent-[var(--brass)] cursor-pointer h-1.5 bg-well rounded-lg"
                         />
-                        <span className="font-mono text-[10px] text-slate-600">
+                        <span className="cm-num text-[10px] text-ink-mute">
                           {Math.round((selectedLabel.boxOpacity ?? 0.88) * 100)}%
                         </span>
                       </div>
@@ -1073,10 +1073,10 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                 </div>
 
                 {/* Curvature & Rotation */}
-                <div className="flex flex-col gap-2 pt-1 border-t border-[#E2D6B5]/50">
+                <div className="flex flex-col gap-2 pt-1 border-t border-line/50">
                   <div className="flex justify-between items-center text-[11px]">
-                    <span className="font-semibold text-slate-700">Arc Curvature</span>
-                    <span className="font-mono font-bold text-amber-700">{selectedLabel.curvature || 0}</span>
+                    <span className="font-semibold text-ink-soft">Arc Curvature</span>
+                    <span className="cm-num font-bold text-amber-700">{selectedLabel.curvature || 0}</span>
                   </div>
                   <input
                     type="range"
@@ -1085,12 +1085,12 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                     step="1"
                     value={selectedLabel.curvature || 0}
                     onChange={(e) => onUpdateSelectedLabel({ curvature: Number(e.target.value) })}
-                    className="w-full accent-amber-600 cursor-pointer h-1.5 bg-[#EFE5C9] rounded-lg"
+                    className="w-full accent-[var(--brass)] cursor-pointer h-1.5 bg-well rounded-lg"
                   />
 
                   <div className="flex justify-between items-center text-[11px] pt-1">
-                    <span className="font-semibold text-slate-700">Rotation</span>
-                    <span className="font-mono font-bold text-amber-700">{Math.round(selectedLabel.rotation ?? 0)}°</span>
+                    <span className="font-semibold text-ink-soft">Rotation</span>
+                    <span className="cm-num font-bold text-amber-700">{Math.round(selectedLabel.rotation ?? 0)}°</span>
                   </div>
                   <input
                     type="range"
@@ -1099,41 +1099,41 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                     step="1"
                     value={selectedLabel.rotation ?? 0}
                     onChange={(e) => onUpdateSelectedLabel({ rotation: Number(e.target.value) })}
-                    className="w-full accent-amber-600 cursor-pointer h-1.5 bg-[#EFE5C9] rounded-lg"
+                    className="w-full accent-[var(--brass)] cursor-pointer h-1.5 bg-well rounded-lg"
                   />
                 </div>
 
                 {/* Duplicate & Delete Actions */}
-                <div className="flex gap-2 pt-2 border-t border-[#E2D6B5]/70">
+                <div className="flex gap-2 pt-2 border-t border-line">
                   <button
                     onClick={onDuplicateSelectedLabel}
-                    className="flex-1 py-1.5 rounded-lg bg-[#F4EBD0] hover:bg-[#EFE5C9] font-medium border border-[#E2D6B5] text-[11px] flex items-center justify-center gap-1.5 cursor-pointer text-slate-800"
+                    className="flex-1 py-1.5 rounded-lg bg-card hover:bg-raised font-medium border border-line text-[11px] flex items-center justify-center gap-1.5 cursor-pointer text-ink"
                   >
                     <Copy className="w-3.5 h-3.5" /> Duplicate
                   </button>
                   <button
                     onClick={onDeleteSelectedLabel}
-                    className="px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 font-medium border border-red-200 text-[11px] flex items-center justify-center gap-1.5 cursor-pointer text-red-700"
+                    className="px-3 py-1.5 rounded-lg bg-[var(--danger-wash)] hover:bg-[var(--danger-wash)] font-medium border border-[rgba(210,112,94,0.3)] text-[11px] flex items-center justify-center gap-1.5 cursor-pointer text-red-700"
                   >
                     <Trash2 className="w-3.5 h-3.5" /> Delete
                   </button>
                 </div>
               </div>
             ) : selectedPath ? (
-              <div className="flex flex-col gap-3 bg-white/70 p-3 rounded-xl border border-[#E2D6B5]">
-                <div className="flex items-center justify-between border-b border-[#E2D6B5]/70 pb-2">
-                  <span className="font-bold text-slate-800 text-[12px]">Selected Path / River</span>
-                  <span className="font-mono text-[10px] text-slate-500">{selectedPath.points.length} nodes</span>
+              <div className="flex flex-col gap-3 bg-card p-3 rounded-xl border border-line">
+                <div className="flex items-center justify-between border-b border-line pb-2">
+                  <span className="font-bold text-ink text-[12px]">Selected Path / River</span>
+                  <span className="cm-num text-[10px] text-ink-mute">{selectedPath.points.length} nodes</span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] text-slate-600">Style / Type:</span>
-                  <span className="font-bold capitalize text-slate-800">{selectedPath.style}</span>
+                  <span className="text-[11px] text-ink-mute">Style / Type:</span>
+                  <span className="font-bold capitalize text-ink">{selectedPath.style}</span>
                 </div>
                 {/* Stroke Width Slider */}
                 <div className="flex flex-col gap-1">
                   <div className="flex justify-between items-center text-[11px]">
-                    <span className="text-slate-600 font-semibold">Stroke Width</span>
-                    <span className="font-mono font-bold text-amber-800">{selectedPath.width}px</span>
+                    <span className="text-ink-mute font-semibold">Stroke Width</span>
+                    <span className="cm-num font-bold text-brass">{selectedPath.width}px</span>
                   </div>
                   <input
                     type="range"
@@ -1142,16 +1142,16 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                     step="1"
                     value={selectedPath.width}
                     onChange={(e) => onUpdateSelectedPath?.({ width: Number(e.target.value) })}
-                    className="w-full accent-amber-600 cursor-pointer h-1.5 bg-[#EFE5C9] rounded-lg"
+                    className="w-full accent-[var(--brass)] cursor-pointer h-1.5 bg-well rounded-lg"
                   />
                 </div>
                 {/* Texture / Material Selector */}
-                <div className="flex flex-col gap-1 pt-1 border-t border-[#E2D6B5]/50">
-                  <span className="text-[11px] font-semibold text-slate-700">Surface Texture / Material</span>
+                <div className="flex flex-col gap-1 pt-1 border-t border-line/50">
+                  <span className="text-[11px] font-semibold text-ink-soft">Surface Texture / Material</span>
                   <select
                     value={selectedPath.textureId || 'default'}
                     onChange={(e) => onUpdateSelectedPath?.({ textureId: e.target.value })}
-                    className="w-full text-xs p-1.5 rounded-lg border border-[#E2D6B5] bg-white text-slate-800 font-medium"
+                    className="w-full text-xs p-1.5 rounded-lg border border-line bg-card text-ink font-medium"
                   >
                     <option value="default">Default Cartographic Color</option>
                     <optgroup label="Default Biomes">
@@ -1173,8 +1173,8 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                   </select>
                 </div>
                 {/* Restrict to Landmass Toggle */}
-                <label className="flex items-center justify-between cursor-pointer text-xs pt-1 border-t border-[#E2D6B5]/50">
-                  <span className="text-[11px] text-slate-700">Restrict to Landmass</span>
+                <label className="flex items-center justify-between cursor-pointer text-xs pt-1 border-t border-line/50">
+                  <span className="text-[11px] text-ink-soft">Restrict to Landmass</span>
                   <input
                     type="checkbox"
                     checked={selectedPath.restrictToLand !== false}
@@ -1184,56 +1184,56 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                 </label>
                 <button
                   onClick={onDeleteSelectedPath}
-                  className="w-full py-1.5 mt-2 rounded-lg bg-red-50 hover:bg-red-100 font-medium border border-red-200 text-[11px] flex items-center justify-center gap-1.5 cursor-pointer text-red-700"
+                  className="w-full py-1.5 mt-2 rounded-lg bg-[var(--danger-wash)] hover:bg-[var(--danger-wash)] font-medium border border-[rgba(210,112,94,0.3)] text-[11px] flex items-center justify-center gap-1.5 cursor-pointer text-red-700"
                 >
                   <Trash2 className="w-3.5 h-3.5" /> Delete Path
                 </button>
               </div>
             ) : selectedTerritory ? (
-              <div className="flex flex-col gap-3 bg-white/70 p-3 rounded-xl border border-[#E2D6B5]">
-                <div className="flex items-center justify-between border-b border-[#E2D6B5]/70 pb-2">
+              <div className="flex flex-col gap-3 bg-card p-3 rounded-xl border border-line">
+                <div className="flex items-center justify-between border-b border-line pb-2">
                   <div className="flex items-center gap-2">
                     <Shield className="w-4 h-4 text-amber-700" />
-                    <span className="font-bold text-slate-800 text-[12px]">Selected Territory</span>
+                    <span className="font-bold text-ink text-[12px]">Selected Territory</span>
                   </div>
-                  <span className="font-mono text-[10px] text-slate-500">{selectedTerritory.points.length} vertices</span>
+                  <span className="cm-num text-[10px] text-ink-mute">{selectedTerritory.points.length} vertices</span>
                 </div>
 
                 <div className="flex flex-col gap-1">
-                  <span className="font-semibold text-slate-700 text-[11px]">Kingdom / Region Name</span>
+                  <span className="font-semibold text-ink-soft text-[11px]">Kingdom / Region Name</span>
                   <input
                     type="text"
                     value={selectedTerritory.name || ''}
                     onChange={(e) => onUpdateSelectedTerritory?.({ name: e.target.value })}
-                    className="w-full px-2.5 py-1.5 bg-white border border-[#E2D6B5] rounded-md text-xs font-semibold"
+                    className="w-full px-2.5 py-1.5 bg-card border border-line rounded-md text-xs font-semibold"
                   />
                 </div>
 
                 <div className="grid grid-cols-2 gap-2">
                   <div className="flex flex-col gap-1">
-                    <span className="text-[10px] font-semibold text-slate-600">Fill Color</span>
+                    <span className="text-[10px] font-semibold text-ink-mute">Fill Color</span>
                     <input
                       type="color"
                       value={selectedTerritory.fillColor}
                       onChange={(e) => onUpdateSelectedTerritory?.({ fillColor: e.target.value })}
-                      className="w-full h-7 rounded cursor-pointer border border-[#E2D6B5]"
+                      className="w-full h-7 rounded cursor-pointer border border-line"
                     />
                   </div>
                   <div className="flex flex-col gap-1">
-                    <span className="text-[10px] font-semibold text-slate-600">Border Color</span>
+                    <span className="text-[10px] font-semibold text-ink-mute">Border Color</span>
                     <input
                       type="color"
                       value={selectedTerritory.borderColor}
                       onChange={(e) => onUpdateSelectedTerritory?.({ borderColor: e.target.value })}
-                      className="w-full h-7 rounded cursor-pointer border border-[#E2D6B5]"
+                      className="w-full h-7 rounded cursor-pointer border border-line"
                     />
                   </div>
                 </div>
 
                 <div className="flex flex-col gap-1">
                   <div className="flex justify-between text-[10px]">
-                    <span className="text-slate-600 font-semibold">Fill Opacity</span>
-                    <span className="font-mono font-bold text-amber-800">{Math.round(selectedTerritory.fillOpacity * 100)}%</span>
+                    <span className="text-ink-mute font-semibold">Fill Opacity</span>
+                    <span className="cm-num font-bold text-brass">{Math.round(selectedTerritory.fillOpacity * 100)}%</span>
                   </div>
                   <input
                     type="range"
@@ -1242,14 +1242,14 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                     step="0.02"
                     value={selectedTerritory.fillOpacity}
                     onChange={(e) => onUpdateSelectedTerritory?.({ fillOpacity: Number(e.target.value) })}
-                    className="w-full accent-amber-600 cursor-pointer h-1.5 bg-[#EFE5C9] rounded-lg"
+                    className="w-full accent-[var(--brass)] cursor-pointer h-1.5 bg-well rounded-lg"
                   />
                 </div>
 
                 <div className="flex flex-col gap-1">
                   <div className="flex justify-between text-[10px]">
-                    <span className="text-slate-600 font-semibold">Inner Border Glow</span>
-                    <span className="font-mono font-bold text-amber-800">{selectedTerritory.innerGlowWidth}px</span>
+                    <span className="text-ink-mute font-semibold">Inner Border Glow</span>
+                    <span className="cm-num font-bold text-brass">{selectedTerritory.innerGlowWidth}px</span>
                   </div>
                   <input
                     type="range"
@@ -1258,15 +1258,15 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                     step="2"
                     value={selectedTerritory.innerGlowWidth}
                     onChange={(e) => onUpdateSelectedTerritory?.({ innerGlowWidth: Number(e.target.value) })}
-                    className="w-full accent-amber-600 cursor-pointer h-1.5 bg-[#EFE5C9] rounded-lg"
+                    className="w-full accent-[var(--brass)] cursor-pointer h-1.5 bg-well rounded-lg"
                   />
                 </div>
 
-                <div className="flex gap-2 pt-2 border-t border-[#E2D6B5]/70">
+                <div className="flex gap-2 pt-2 border-t border-line">
                   {onDuplicateSelectedTerritory && (
                     <button
                       onClick={onDuplicateSelectedTerritory}
-                      className="flex-1 py-1.5 rounded-lg bg-[#F4EBD0] hover:bg-[#EFE5C9] font-medium border border-[#E2D6B5] text-[11px] flex items-center justify-center gap-1.5 cursor-pointer text-slate-800"
+                      className="flex-1 py-1.5 rounded-lg bg-card hover:bg-raised font-medium border border-line text-[11px] flex items-center justify-center gap-1.5 cursor-pointer text-ink"
                     >
                       <Copy className="w-3.5 h-3.5" /> Duplicate
                     </button>
@@ -1274,7 +1274,7 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                   {onDeleteSelectedTerritory && (
                     <button
                       onClick={onDeleteSelectedTerritory}
-                      className="px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 font-medium border border-red-200 text-[11px] flex items-center justify-center gap-1.5 cursor-pointer text-red-700"
+                      className="px-3 py-1.5 rounded-lg bg-[var(--danger-wash)] hover:bg-[var(--danger-wash)] font-medium border border-[rgba(210,112,94,0.3)] text-[11px] flex items-center justify-center gap-1.5 cursor-pointer text-red-700"
                     >
                       <Trash2 className="w-3.5 h-3.5" /> Delete
                     </button>
@@ -1282,15 +1282,15 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                 </div>
               </div>
             ) : (
-              <div className="flex flex-col gap-3 bg-white/60 p-4 rounded-xl border border-dashed border-[#E2D6B5] text-center">
-                <div className="w-10 h-10 rounded-full bg-amber-100/80 text-amber-800 mx-auto flex items-center justify-center">
+              <div className="flex flex-col gap-3 bg-card p-4 rounded-xl border border-dashed border-line text-center">
+                <div className="w-10 h-10 rounded-full bg-[var(--brass-wash)]/80 text-brass mx-auto flex items-center justify-center">
                   <MousePointer className="w-5 h-5" />
                 </div>
-                <p className="font-semibold text-slate-800 text-xs">Direct Canvas Selection</p>
-                <p className="text-[11px] text-slate-500 leading-relaxed">
+                <p className="font-semibold text-ink text-xs">Direct Canvas Selection</p>
+                <p className="text-[11px] text-ink-mute leading-relaxed">
                   Click on any mountain, tree, castle, label, or river on the canvas to inspect, scale, rotate, or reposition it.
                 </p>
-                <div className="text-[10px] text-slate-400 bg-[#F4EBD0]/40 p-2 rounded border border-[#E2D6B5]/40 text-left flex flex-col gap-1">
+                <div className="text-[10px] text-ink-faint bg-band p-2 rounded border border-line/40 text-left flex flex-col gap-1">
                   <div>• <strong>Corners</strong>: Drag corner handles to scale.</div>
                   <div>• <strong>Top Stem</strong>: Drag the circular knob to rotate.</div>
                   <div>• <strong>Body</strong>: Click & drag to move.</div>
@@ -1306,38 +1306,38 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
         {activeTool === 'mask' && (
           <div className="flex flex-col gap-3.5">
             <div className="flex flex-col gap-1.5">
-              <span className="font-semibold text-slate-800 text-[11px]">Sculpting Mode</span>
+              <span className="font-semibold text-ink text-[11px]">Sculpting Mode</span>
               <div className="grid grid-cols-2 gap-1.5">
                 <button
                   id="landmass-mode-add"
                   onClick={() => onUpdateBrushSettings({ maskMode: 'add_land', mode: 'add' })}
                   className={`py-2 rounded-lg font-semibold border text-center transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
                     brushSettings.maskMode === 'add_land' || brushSettings.mode === 'add'
-                      ? 'bg-[#3E2723] text-amber-200 border-[#2D1B18] shadow-xs ring-1 ring-amber-400/50'
-                      : 'bg-white text-slate-700 border-[#E2D6B5] hover:bg-[#FDF6E3]'
+                      ? 'cm-chip-ink text-[var(--chip-ink-fg)] border-line shadow-xs ring-1 ring-[rgba(217,167,87,0.5)]'
+                      : 'bg-card text-ink-soft border-line hover:bg-raised hover:text-ink'
                   }`}
                 >
-                  <MountainSnow className="w-3.5 h-3.5 text-amber-400" /> Add Landmass
+                  <MountainSnow className="w-3.5 h-3.5 text-brass" /> Add Landmass
                 </button>
                 <button
                   id="landmass-mode-carve"
                   onClick={() => onUpdateBrushSettings({ maskMode: 'carve_water', mode: 'subtract' })}
                   className={`py-2 rounded-lg font-semibold border text-center transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
                     brushSettings.maskMode === 'carve_water' || brushSettings.mode === 'subtract'
-                      ? 'bg-[#1e3a8a] text-blue-200 border-[#172554] shadow-xs ring-1 ring-blue-400/50'
-                      : 'bg-white text-slate-700 border-[#E2D6B5] hover:bg-[#FDF6E3]'
+                      ? 'bg-[var(--info-wash)] text-info border-[rgba(134,175,166,0.5)] shadow-xs ring-1 ring-[rgba(134,175,166,0.45)]'
+                      : 'bg-card text-ink-soft border-line hover:bg-raised hover:text-ink'
                   }`}
                 >
-                  <Waves className="w-3.5 h-3.5 text-blue-300" /> Carve Sea / Lake
+                  <Waves className="w-3.5 h-3.5 text-info" /> Carve Sea / Lake
                 </button>
               </div>
             </div>
 
             {/* Streamlined Cartography Sculpting Shapes (No redundant pentagons/stars) */}
-            <div className="flex flex-col gap-1.5 pt-1 border-t border-[#E2D6B5]/50">
+            <div className="flex flex-col gap-1.5 pt-1 border-t border-line/50">
               <div className="flex items-center justify-between">
-                <span className="font-semibold text-slate-800 text-[11px]">Sculpting Tool</span>
-                <span className="text-[10px] font-mono font-bold text-amber-800 uppercase px-1.5 py-0.5 bg-amber-100 rounded border border-amber-300">
+                <span className="font-semibold text-ink text-[11px]">Sculpting Tool</span>
+                <span className="text-[10px] cm-num font-bold text-brass uppercase px-1.5 py-0.5 bg-[var(--brass-wash)] rounded border border-[rgba(217,167,87,0.4)]">
                   {brushSettings.landmassShape || 'brush'}
                 </span>
               </div>
@@ -1358,12 +1358,12 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                       onClick={() => onUpdateBrushSettings({ landmassShape: item.id as LandmassShape })}
                       className={`py-2 px-1 rounded-lg border text-center transition-all cursor-pointer flex flex-col items-center justify-center gap-1 ${
                         isSelected
-                          ? 'bg-[#3E2723] text-amber-200 border-[#2D1B18] shadow-xs ring-2 ring-amber-400/60 font-bold'
-                          : 'bg-white text-slate-700 border-[#E2D6B5] hover:bg-[#FDF6E3] hover:border-amber-300'
+                          ? 'cm-chip-ink text-[var(--chip-ink-fg)] border-line shadow-xs ring-2 ring-[rgba(217,167,87,0.6)] font-bold'
+                          : 'bg-card text-ink-soft border-line hover:bg-raised hover:text-ink hover:border-[rgba(217,167,87,0.4)]'
                       }`}
                       title={item.title}
                     >
-                      <Icon className={`w-4 h-4 ${isSelected ? 'text-amber-300' : 'text-slate-600'}`} />
+                      <Icon className={`w-4 h-4 ${isSelected ? 'text-brass' : 'text-ink-mute'}`} />
                       <span className="text-[10px] leading-none">{item.label}</span>
                     </button>
                   );
@@ -1373,8 +1373,8 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
 
             {/* Edge Style: Only shown when using non-brush shapes */}
             {brushSettings.landmassShape && brushSettings.landmassShape !== 'brush' && (
-              <div className="flex flex-col gap-1.5 pt-1 border-t border-[#E2D6B5]/50">
-                <span className="font-semibold text-slate-800 text-[11px]">Shape Coastline Edge</span>
+              <div className="flex flex-col gap-1.5 pt-1 border-t border-line/50">
+                <span className="font-semibold text-ink text-[11px]">Shape Coastline Edge</span>
                 <div className="grid grid-cols-2 gap-1.5">
                   <button
                     id="landmass-edge-fractal"
@@ -1382,8 +1382,8 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                     onClick={() => onUpdateBrushSettings({ landmassEdgeStyle: 'fractal' })}
                     className={`py-1.5 px-2 rounded-lg font-semibold border text-[11px] text-center transition-all cursor-pointer ${
                       brushSettings.landmassEdgeStyle === 'fractal'
-                        ? 'bg-[#3E2723] text-amber-200 border-[#2D1B18]'
-                        : 'bg-white text-slate-700 border-[#E2D6B5]'
+                        ? 'cm-chip-ink text-[var(--chip-ink-fg)] border-line'
+                        : 'bg-card text-ink-soft border-line'
                     }`}
                   >
                     Natural Fractal Coast
@@ -1394,8 +1394,8 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                     onClick={() => onUpdateBrushSettings({ landmassEdgeStyle: 'crisp' })}
                     className={`py-1.5 px-2 rounded-lg font-semibold border text-[11px] text-center transition-all cursor-pointer ${
                       (brushSettings.landmassEdgeStyle || 'crisp') === 'crisp'
-                        ? 'bg-[#3E2723] text-amber-200 border-[#2D1B18]'
-                        : 'bg-white text-slate-700 border-[#E2D6B5]'
+                        ? 'cm-chip-ink text-[var(--chip-ink-fg)] border-line'
+                        : 'bg-card text-ink-soft border-line'
                     }`}
                   >
                     Crisp Geometric
@@ -1406,17 +1406,17 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
 
             {/* Custom Polygon Controls */}
             {brushSettings.landmassShape === 'polygon' && (
-              <div className="rounded-xl border border-amber-300 bg-amber-50/80 p-3 flex flex-col gap-2.5 shadow-xs">
+              <div className="rounded-xl border border-[rgba(217,167,87,0.4)] bg-[var(--brass-wash)] p-3 flex flex-col gap-2.5 shadow-xs">
                 <div className="flex items-center justify-between">
-                  <span className="font-bold text-slate-900 text-xs flex items-center gap-1.5">
+                  <span className="font-bold text-ink text-xs flex items-center gap-1.5">
                     <Spline className="w-3.5 h-3.5 text-amber-700" />
                     Custom Polygon Drafting
                   </span>
-                  <span className="font-mono text-[10px] bg-white px-2 py-0.5 rounded-full border border-amber-200 font-bold text-amber-900">
+                  <span className="cm-num text-[10px] bg-card px-2 py-0.5 rounded-full border border-[rgba(217,167,87,0.3)] font-bold text-brass">
                     {polygonVerticesCount} {polygonVerticesCount === 1 ? 'vertex' : 'vertices'}
                   </span>
                 </div>
-                <p className="text-[11px] text-slate-600 leading-relaxed">
+                <p className="text-[11px] text-ink-mute leading-relaxed">
                   Click anywhere on the map canvas to place vertices. Click near the starting point or double-click to close and sculpt.
                 </p>
                 <div className="flex gap-1.5">
@@ -1425,10 +1425,10 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                     type="button"
                     disabled={polygonVerticesCount < 3}
                     onClick={onCommitPolygon}
-                    className="flex-1 py-1.5 rounded-lg bg-[#3E2723] hover:bg-[#2D1B18] disabled:opacity-40 disabled:pointer-events-none text-amber-200 font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer shadow-xs"
+                    className="flex-1 py-1.5 rounded-lg cm-chip-ink hover:bg-[#2D1B18] disabled:opacity-40 disabled:pointer-events-none text-[var(--chip-ink-fg)] font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer shadow-xs"
                     title="Commit polygon to landmass or water"
                   >
-                    <Check className="w-3.5 h-3.5 text-emerald-400" />
+                    <Check className="w-3.5 h-3.5 text-sage" />
                     {brushSettings.maskMode === 'carve_water' ? 'Carve Water' : 'Sculpt Land'}
                   </button>
                   <button
@@ -1436,7 +1436,7 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                     type="button"
                     disabled={polygonVerticesCount === 0}
                     onClick={onUndoPolygonPoint}
-                    className="p-1.5 rounded-lg bg-white hover:bg-amber-100 disabled:opacity-40 disabled:pointer-events-none text-slate-700 border border-[#E2D6B5] cursor-pointer"
+                    className="p-1.5 rounded-lg bg-card hover:bg-[var(--brass-wash)] disabled:opacity-40 disabled:pointer-events-none text-ink-soft border border-line cursor-pointer"
                     title="Undo last vertex"
                   >
                     <Undo2 className="w-4 h-4" />
@@ -1446,7 +1446,7 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                     type="button"
                     disabled={polygonVerticesCount === 0}
                     onClick={onCancelPolygon}
-                    className="px-2 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 disabled:opacity-40 disabled:pointer-events-none text-red-700 border border-red-200 font-semibold text-xs cursor-pointer"
+                    className="px-2 py-1.5 rounded-lg bg-[var(--danger-wash)] hover:bg-[var(--danger-wash)] disabled:opacity-40 disabled:pointer-events-none text-red-700 border border-[rgba(210,112,94,0.3)] font-semibold text-xs cursor-pointer"
                     title="Cancel polygon"
                   >
                     Clear
@@ -1459,14 +1459,14 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
             {brushSettings.landmassShape &&
               brushSettings.landmassShape !== 'brush' &&
               brushSettings.landmassShape !== 'polygon' && (
-                <div className="rounded-xl border border-sky-200 bg-sky-50/70 p-2.5 flex flex-col gap-2">
+                <div className="rounded-xl border border-[rgba(134,175,166,0.3)] bg-sky-50/70 p-2.5 flex flex-col gap-2">
                   <div className="flex items-center justify-between">
-                    <span className="font-semibold text-slate-800 text-[11px] capitalize">
+                    <span className="font-semibold text-ink text-[11px] capitalize">
                       {brushSettings.landmassShape} Tool
                     </span>
                     <span className="text-[10px] text-sky-800 font-medium">Click & Drag to Size</span>
                   </div>
-                  <p className="text-[10px] text-slate-600 leading-normal">
+                  <p className="text-[10px] text-ink-mute leading-normal">
                     Drag on the map to size and rotate, or click once to place at radius {brushSettings.size}px.
                   </p>
                   {onStampPresetShape && (
@@ -1474,9 +1474,9 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                       id="btn-stamp-shape-center"
                       type="button"
                       onClick={() => onStampPresetShape(brushSettings.landmassShape!)}
-                      className="w-full py-1.5 px-2 rounded-lg bg-white hover:bg-sky-100 border border-sky-300 font-semibold text-sky-900 text-xs flex items-center justify-center gap-1.5 cursor-pointer transition-all shadow-2xs"
+                      className="w-full py-1.5 px-2 rounded-lg bg-card hover:bg-[var(--info-wash)] border border-[rgba(134,175,166,0.4)] font-semibold text-sky-900 text-xs flex items-center justify-center gap-1.5 cursor-pointer transition-all shadow-xs"
                     >
-                      <Sparkles className="w-3.5 h-3.5 text-sky-600" />
+                      <Sparkles className="w-3.5 h-3.5 text-info" />
                       Place at Map Center ({brushSettings.size}px)
                     </button>
                   )}
@@ -1484,31 +1484,31 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
               )}
 
             {/* Water and coastline palette */}
-            <div className="flex flex-col gap-2 pt-1 border-t border-[#E2D6B5]/50">
-              <span className="font-semibold text-slate-700 text-[11px]">Water Palette</span>
+            <div className="flex flex-col gap-2 pt-1 border-t border-line/50">
+              <span className="font-semibold text-ink-soft text-[11px]">Water Palette</span>
               <div className="grid grid-cols-2 gap-2">
-                <label className="flex items-center gap-2 text-[10px] text-slate-600">
+                <label className="flex items-center gap-2 text-[10px] text-ink-mute">
                   <input id="water-deep-color" type="color" value={waterDeepColor} onChange={(e) => onWaterDeepColorChange(e.target.value)} className="w-7 h-7 rounded cursor-pointer border-0 p-0" />
                   Deep water
                 </label>
-                <label className="flex items-center gap-2 text-[10px] text-slate-600">
+                <label className="flex items-center gap-2 text-[10px] text-ink-mute">
                   <input id="water-shallow-color" type="color" value={waterShallowColor} onChange={(e) => onWaterShallowColorChange(e.target.value)} className="w-7 h-7 rounded cursor-pointer border-0 p-0" />
                   Shallows
                 </label>
               </div>
-              <label className="flex items-center gap-2 text-[10px] text-slate-600">
+              <label className="flex items-center gap-2 text-[10px] text-ink-mute">
                 <input id="coastline-color" type="color" value={brushSettings.coastlineColor} onChange={(e) => onUpdateBrushSettings({ coastlineColor: e.target.value })} className="w-7 h-7 rounded cursor-pointer border-0 p-0" />
                 Coastline / foam
               </label>
             </div>
 
             {/* Brush / Shape Size */}
-            <div className="flex flex-col gap-1.5 pt-1 border-t border-[#E2D6B5]/50">
+            <div className="flex flex-col gap-1.5 pt-1 border-t border-line/50">
               <div className="flex justify-between items-center text-[11px]">
-                <span className="font-semibold text-slate-700">
+                <span className="font-semibold text-ink-soft">
                   {brushSettings.landmassShape && brushSettings.landmassShape !== 'brush' ? 'Default Shape Radius' : 'Brush Radius'}
                 </span>
-                <span className="font-mono font-bold text-amber-700">{brushSettings.size}px</span>
+                <span className="cm-num font-bold text-amber-700">{brushSettings.size}px</span>
               </div>
               <input
                 type="range"
@@ -1517,7 +1517,7 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                 step="5"
                 value={brushSettings.size}
                 onChange={(e) => onUpdateBrushSettings({ size: Number(e.target.value) })}
-                className="w-full accent-amber-600 cursor-pointer h-1.5 bg-[#EFE5C9] rounded-lg"
+                className="w-full accent-[var(--brass)] cursor-pointer h-1.5 bg-well rounded-lg"
               />
               <div className="flex gap-1.5 pt-0.5">
                 {[30, 75, 150, 250].map((sz) => (
@@ -1526,8 +1526,8 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                     onClick={() => onUpdateBrushSettings({ size: sz })}
                     className={`flex-1 py-1 rounded border text-[10px] font-medium transition-all cursor-pointer ${
                       brushSettings.size === sz
-                        ? 'bg-[#3E2723] text-amber-200 border-[#2D1B18]'
-                        : 'bg-[#F4EBD0] text-slate-700 border-[#E2D6B5] hover:bg-[#EFE5C9]'
+                        ? 'cm-chip-ink text-[var(--chip-ink-fg)] border-line'
+                        : 'bg-band text-ink-soft border-line hover:bg-well'
                     }`}
                   >
                     {sz}px
@@ -1537,10 +1537,10 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
             </div>
 
             {/* Edge Falloff */}
-            <div className="flex flex-col gap-1.5 pt-1 border-t border-[#E2D6B5]/50">
+            <div className="flex flex-col gap-1.5 pt-1 border-t border-line/50">
               <div className="flex justify-between items-center text-[11px]">
-                <span className="font-semibold text-slate-700">Edge Softness</span>
-                <span className="font-mono font-bold text-amber-700">{Math.round((brushSettings.softness ?? 0.5) * 100)}%</span>
+                <span className="font-semibold text-ink-soft">Edge Softness</span>
+                <span className="cm-num font-bold text-amber-700">{Math.round((brushSettings.softness ?? 0.5) * 100)}%</span>
               </div>
               <input
                 id="landmass-edge-softness"
@@ -1550,16 +1550,16 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                 step="0.05"
                 value={brushSettings.softness ?? 0.5}
                 onChange={(e) => onUpdateBrushSettings({ softness: Number(e.target.value) })}
-                className="w-full accent-amber-600 cursor-pointer h-1.5 bg-[#EFE5C9] rounded-lg"
+                className="w-full accent-[var(--brass)] cursor-pointer h-1.5 bg-well rounded-lg"
                 title="Controls the falloff of add-land and carve-ocean brush edges"
               />
             </div>
 
             {/* Fractal Roughness */}
-            <div className="flex flex-col gap-1.5 pt-1 border-t border-[#E2D6B5]/50">
+            <div className="flex flex-col gap-1.5 pt-1 border-t border-line/50">
               <div className="flex justify-between items-center text-[11px]">
-                <span className="font-semibold text-slate-700">Coastline Fractal Roughness</span>
-                <span className="font-mono font-bold text-amber-700">{Math.round((brushSettings.roughness ?? 0.6) * 100)}%</span>
+                <span className="font-semibold text-ink-soft">Coastline Fractal Roughness</span>
+                <span className="cm-num font-bold text-amber-700">{Math.round((brushSettings.roughness ?? 0.6) * 100)}%</span>
               </div>
               <input
                 type="range"
@@ -1568,33 +1568,33 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                 step="0.05"
                 value={brushSettings.roughness ?? 0.6}
                 onChange={(e) => onUpdateBrushSettings({ roughness: Number(e.target.value) })}
-                className="w-full accent-amber-600 cursor-pointer h-1.5 bg-[#EFE5C9] rounded-lg"
+                className="w-full accent-[var(--brass)] cursor-pointer h-1.5 bg-well rounded-lg"
               />
             </div>
 
             {/* Quick Canvas Flood Actions */}
             {onFillOrClearLandmass && (
-              <div className="flex flex-col gap-1.5 pt-2 border-t border-[#E2D6B5]/50">
-                <span className="font-semibold text-slate-700 text-[11px]">Quick Canvas Fill</span>
+              <div className="flex flex-col gap-1.5 pt-2 border-t border-line/50">
+                <span className="font-semibold text-ink-soft text-[11px]">Quick Canvas Fill</span>
                 <div className="grid grid-cols-2 gap-1.5">
                   <button
                     id="btn-fill-all-land"
                     type="button"
                     onClick={() => onFillOrClearLandmass(true)}
-                    className="py-1.5 px-2 rounded-lg border border-[#E2D6B5] bg-white hover:bg-[#FDF6E3] text-[11px] font-semibold cursor-pointer flex items-center justify-center gap-1.5"
+                    className="py-1.5 px-2 rounded-lg border border-line bg-card hover:bg-panel text-[11px] font-semibold cursor-pointer flex items-center justify-center gap-1.5"
                     title="Fill entire canvas with land so you can carve inland seas and rivers"
                   >
-                    <MountainSnow className="w-3.5 h-3.5 text-amber-500" />
+                    <MountainSnow className="w-3.5 h-3.5 text-brass" />
                     Fill All Land
                   </button>
                   <button
                     id="btn-clear-all-ocean"
                     type="button"
                     onClick={() => onFillOrClearLandmass(false)}
-                    className="py-1.5 px-2 rounded-lg border border-[#E2D6B5] bg-white hover:bg-[#FDF6E3] text-[11px] font-semibold cursor-pointer flex items-center justify-center gap-1.5"
+                    className="py-1.5 px-2 rounded-lg border border-line bg-card hover:bg-panel text-[11px] font-semibold cursor-pointer flex items-center justify-center gap-1.5"
                     title="Reset landmass mask to open ocean"
                   >
-                    <Waves className="w-3.5 h-3.5 text-sky-400" />
+                    <Waves className="w-3.5 h-3.5 text-info" />
                     Reset to Ocean
                   </button>
                 </div>
@@ -1672,7 +1672,7 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                     id="btn-open-shader-lab"
                     type="button"
                     onClick={onOpenShaderLab}
-                    className="flex-1 py-1.5 px-2.5 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer transition-all shadow-2xs"
+                    className="flex-1 py-1.5 px-2.5 rounded-lg border border-[rgba(217,167,87,0.4)] bg-[var(--brass-wash)] hover:bg-[var(--brass-wash)] text-brass font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer transition-all shadow-xs"
                     title="Shader Lab: sample colors, upload textures and build custom pattern shaders"
                   >
                     <Sparkles className="w-3.5 h-3.5 text-amber-700" />
@@ -1683,22 +1683,22 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                   id="btn-toggle-biome-mode"
                   type="button"
                   onClick={() => setBiomeViewMode((m) => (m === 'minimal' ? 'full' : 'minimal'))}
-                  className="py-1.5 px-2.5 rounded-lg border border-[#E2D6B5] bg-white hover:bg-[#FDF6E3] text-slate-700 font-semibold text-xs flex items-center gap-1 cursor-pointer transition-all shadow-2xs"
+                  className="py-1.5 px-2.5 rounded-lg border border-line bg-card hover:bg-panel text-ink-soft font-semibold text-xs flex items-center gap-1 cursor-pointer transition-all shadow-xs"
                   title={biomeViewMode === 'minimal' ? 'Switch to Full Mode to see all textures' : 'Switch to Minimal Mode'}
                 >
-                  <SlidersHorizontal className="w-3 h-3 text-slate-500" />
+                  <SlidersHorizontal className="w-3 h-3 text-ink-mute" />
                   <span>{biomeViewMode === 'minimal' ? 'Full Mode' : 'Minimal'}</span>
                   {biomeViewMode === 'minimal' ? <ChevronDown className="w-3 h-3" /> : <ChevronUp className="w-3 h-3" />}
                 </button>
               </div>
 
               {/* CORE TOOL CONTROLS AT TOP (Never pushed to the bottom!) */}
-              <div className="rounded-xl border border-[#E2D6B5] bg-white/80 p-2.5 flex flex-col gap-2.5 shadow-2xs">
+              <div className="rounded-xl border border-line bg-card p-2.5 flex flex-col gap-2.5 shadow-xs">
                 {/* 1. Brush Radius Slider */}
                 <div className="flex flex-col gap-1">
                   <div className="flex justify-between items-center text-[11px]">
-                    <span className="font-semibold text-slate-700">Brush Radius</span>
-                    <span className="font-mono font-bold text-amber-700">{brushSettings.size}px</span>
+                    <span className="font-semibold text-ink-soft">Brush Radius</span>
+                    <span className="cm-num font-bold text-amber-700">{brushSettings.size}px</span>
                   </div>
                   <input
                     id="biome-brush-radius"
@@ -1708,7 +1708,7 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                     step="5"
                     value={brushSettings.size}
                     onChange={(e) => onUpdateBrushSettings({ size: Number(e.target.value) })}
-                    className="w-full accent-amber-600 cursor-pointer h-1.5 bg-[#EFE5C9] rounded-lg"
+                    className="w-full accent-[var(--brass)] cursor-pointer h-1.5 bg-well rounded-lg"
                   />
                   <div className="flex gap-1 pt-0.5">
                     {[25, 60, 120, 200].map((sz) => (
@@ -1718,8 +1718,8 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                         onClick={() => onUpdateBrushSettings({ size: sz })}
                         className={`flex-1 py-0.5 rounded border text-[10px] font-medium transition-all cursor-pointer ${
                           brushSettings.size === sz
-                            ? 'bg-[#3E2723] text-amber-200 border-[#2D1B18]'
-                            : 'bg-[#F4EBD0] text-slate-700 border-[#E2D6B5] hover:bg-[#EFE5C9]'
+                            ? 'cm-chip-ink text-[var(--chip-ink-fg)] border-line'
+                            : 'bg-band text-ink-soft border-line hover:bg-well'
                         }`}
                       >
                         {sz}px
@@ -1729,10 +1729,10 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                 </div>
 
                 {/* 2. Texture Opacity Slider */}
-                <div className="flex flex-col gap-1 pt-1.5 border-t border-[#E2D6B5]/50">
+                <div className="flex flex-col gap-1 pt-1.5 border-t border-line/50">
                   <div className="flex justify-between items-center text-[11px]">
-                    <span className="font-semibold text-slate-700">Texture Opacity</span>
-                    <span className="font-mono font-bold text-amber-700">{Math.round((brushSettings.opacity ?? 0.85) * 100)}%</span>
+                    <span className="font-semibold text-ink-soft">Texture Opacity</span>
+                    <span className="cm-num font-bold text-amber-700">{Math.round((brushSettings.opacity ?? 0.85) * 100)}%</span>
                   </div>
                   <input
                     id="biome-texture-opacity"
@@ -1742,21 +1742,21 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                     step="0.05"
                     value={brushSettings.opacity ?? 0.85}
                     onChange={(e) => onUpdateBrushSettings({ opacity: Number(e.target.value) })}
-                    className="w-full accent-amber-600 cursor-pointer h-1.5 bg-[#EFE5C9] rounded-lg"
+                    className="w-full accent-[var(--brass)] cursor-pointer h-1.5 bg-well rounded-lg"
                   />
                 </div>
 
                 {/* 3. Paint Target (Land vs Sea vs Both) */}
-                <div className="flex flex-col gap-1.5 pt-1.5 border-t border-[#E2D6B5]/50">
+                <div className="flex flex-col gap-1.5 pt-1.5 border-t border-line/50">
                   <div className="flex items-center justify-between">
-                    <span className="font-semibold text-slate-700 text-[11px]">Paint Target</span>
+                    <span className="font-semibold text-ink-soft text-[11px]">Paint Target</span>
                     <span
-                      className={`text-[9px] font-bold px-1.5 py-0.2 rounded-full border ${
+                      className={`text-[9px] font-bold px-1.5 py-0.5 rounded-full border ${
                         effectiveTarget === 'sea'
-                          ? 'bg-blue-100 text-blue-800 border-blue-300'
+                          ? 'bg-[var(--info-wash)] text-info border-[rgba(134,175,166,0.45)]'
                           : effectiveTarget === 'both'
                           ? 'bg-purple-100 text-purple-800 border-purple-300'
-                          : 'bg-emerald-100 text-emerald-800 border-emerald-300'
+                          : 'bg-[var(--sage-wash)] text-emerald-800 border-[rgba(143,169,123,0.4)]'
                       }`}
                     >
                       {effectiveTarget === 'sea' ? 'Targeting: Sea / Ocean' : effectiveTarget === 'both' ? 'Targeting: All (Land & Sea)' : 'Targeting: Landmass'}
@@ -1779,11 +1779,11 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                           className={`py-1 rounded text-[10px] font-semibold transition-all cursor-pointer border ${
                             isActive
                               ? mode.id === 'water'
-                                ? 'bg-blue-600 text-white border-blue-700 shadow-2xs'
+                                ? 'bg-info-deep text-[var(--text-on-accent)] border-[var(--info-deep)] shadow-xs'
                                 : mode.id === 'both'
-                                ? 'bg-purple-700 text-white border-purple-800 shadow-2xs'
-                                : 'bg-[#3E2723] text-amber-200 border-[#2D1B18] shadow-2xs'
-                              : 'bg-white text-slate-700 border-[#E2D6B5] hover:bg-amber-50'
+                                ? 'bg-purple-700 text-ink border-purple-800 shadow-xs'
+                                : 'cm-chip-ink text-[var(--chip-ink-fg)] border-line shadow-xs'
+                              : 'bg-card text-ink-soft border-line hover:bg-[var(--brass-wash)]'
                           }`}
                           title={
                             mode.id === 'auto'
@@ -1804,14 +1804,14 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
               </div>
 
               {/* SEPARATED TABS: Pro Biomes & Shaders vs Simple Colors */}
-              <div className="flex border-b border-[#E2D6B5] bg-[#F4EBD0]/40 rounded-t-lg overflow-hidden">
+              <div className="flex border-b border-line bg-band rounded-t-lg overflow-hidden">
                 <button
                   type="button"
                   onClick={() => setBiomeSubTab('pro')}
                   className={`flex-1 py-1.5 text-center text-[11px] font-bold transition-all cursor-pointer border-b-2 ${
                     biomeSubTab === 'pro'
-                      ? 'border-[#b45309] text-[#78350f] bg-white'
-                      : 'border-transparent text-slate-500 hover:text-slate-800'
+                      ? 'border-brass text-brass bg-card'
+                      : 'border-transparent text-ink-mute hover:text-ink'
                   }`}
                 >
                   Biomes & Shaders
@@ -1821,8 +1821,8 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                   onClick={() => setBiomeSubTab('colors')}
                   className={`flex-1 py-1.5 text-center text-[11px] font-bold transition-all cursor-pointer border-b-2 ${
                     biomeSubTab === 'colors'
-                      ? 'border-[#b45309] text-[#78350f] bg-white'
-                      : 'border-transparent text-slate-500 hover:text-slate-800'
+                      ? 'border-brass text-brass bg-card'
+                      : 'border-transparent text-ink-mute hover:text-ink'
                   }`}
                 >
                   Simple Colors
@@ -1833,7 +1833,7 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
               {biomeSubTab === 'pro' && (
                 <div className="flex flex-col gap-2.5">
                   {/* Active Selected Texture Card */}
-                  <div className="p-2 rounded-xl border border-amber-300 bg-amber-50/70 flex items-center gap-2.5 shadow-2xs">
+                  <div className="p-2 rounded-xl border border-[rgba(217,167,87,0.4)] bg-[var(--brass-wash)] flex items-center gap-2.5 shadow-xs">
                     {activeBiomeObj.isPattern && activeBiomeObj.patternImageUrl ? (
                       <div
                         className="w-8 h-8 rounded-lg shrink-0 shadow-inner border border-black/20 bg-cover bg-center"
@@ -1846,9 +1846,9 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                       />
                     )}
                     <div className="flex-1 min-w-0">
-                      <div className="text-[10px] text-amber-800 uppercase font-bold tracking-wider leading-none">Active Texture</div>
-                      <div className="font-bold text-slate-900 text-xs truncate leading-tight mt-0.5">{activeBiomeObj.name || (activeBiomeObj as any).label}</div>
-                      <div className="text-[9px] text-slate-500 flex items-center gap-1.5 mt-0.5">
+                      <div className="text-[10px] text-brass uppercase font-bold tracking-wider leading-none">Active Texture</div>
+                      <div className="font-bold text-ink text-xs truncate leading-tight mt-0.5">{activeBiomeObj.name || (activeBiomeObj as any).label}</div>
+                      <div className="text-[9px] text-ink-mute flex items-center gap-1.5 mt-0.5">
                         <span className="capitalize">{activeBiomeObj.detailType || 'biome'}</span>
                         <span>•</span>
                         <span>{isWaterTexture ? 'Water/Sea' : 'Land'}</span>
@@ -1858,7 +1858,7 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                       <button
                         type="button"
                         onClick={() => onUpdateBrushSettings({ brushColorOverride: undefined })}
-                        className="text-[10px] underline text-amber-800 font-semibold"
+                        className="text-[10px] underline text-brass font-semibold"
                         title="Reset custom color override"
                       >
                         Reset Tint
@@ -1870,11 +1870,11 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                   {biomeViewMode === 'minimal' && (
                     <div className="flex flex-col gap-2">
                       <div className="flex items-center justify-between text-[11px]">
-                        <span className="font-semibold text-slate-700">Quick Palette</span>
+                        <span className="font-semibold text-ink-soft">Quick Palette</span>
                         <button
                           type="button"
                           onClick={() => setBiomeViewMode('full')}
-                          className="text-amber-800 hover:underline text-[10px] font-bold flex items-center gap-0.5"
+                          className="text-brass hover:underline text-[10px] font-bold flex items-center gap-0.5"
                         >
                           <span>Full Library ({allBiomesList.length})</span>
                           <ChevronDown className="w-3 h-3" />
@@ -1894,8 +1894,8 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                               }}
                               className={`p-1.5 rounded-lg border text-center flex flex-col items-center gap-1 transition-all cursor-pointer ${
                                 isSel
-                                  ? 'bg-amber-100 border-[#b45309] ring-1 ring-[#b45309] shadow-2xs font-bold'
-                                  : 'bg-white hover:bg-amber-50/70 border-[#E2D6B5]'
+                                  ? 'bg-[var(--brass-wash)] border-brass ring-1 ring-[#b45309] shadow-xs font-bold'
+                                  : 'bg-card hover:bg-[var(--brass-wash)] border-line'
                               }`}
                               title={`${b.name || (b as any).label} (${b.detailType || 'custom'})`}
                             >
@@ -1910,7 +1910,7 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                                   style={{ backgroundColor: b.color }}
                                 />
                               )}
-                              <span className="text-[9px] text-slate-800 truncate w-full leading-tight font-medium">
+                              <span className="text-[9px] text-ink truncate w-full leading-tight font-medium">
                                 {b.name || (b as any).label}
                               </span>
                             </button>
@@ -1922,7 +1922,7 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                         id="btn-open-full-texture-library"
                         type="button"
                         onClick={() => setBiomeViewMode('full')}
-                        className="w-full py-2 px-3 rounded-xl border border-dashed border-[#b45309] bg-white hover:bg-amber-50 text-[#78350f] font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer transition-all shadow-2xs mt-0.5"
+                        className="w-full py-2 px-3 rounded-xl border border-dashed border-brass bg-card hover:bg-[var(--brass-wash)] text-brass font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer transition-all shadow-xs mt-0.5"
                       >
                         <Layers className="w-3.5 h-3.5 text-amber-700" />
                         <span>Open Full Texture Library ({allBiomesList.length})</span>
@@ -1937,19 +1937,19 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                       {/* Search & Collapse header */}
                       <div className="flex items-center gap-1.5">
                         <div className="relative flex-1">
-                          <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
+                          <Search className="w-3.5 h-3.5 text-ink-faint absolute left-2.5 top-1/2 -translate-y-1/2" />
                           <input
                             type="text"
                             value={biomeSearch}
                             onChange={(e) => setBiomeSearch(e.target.value)}
                             placeholder="Search textures..."
-                            className="w-full pl-8 pr-2.5 py-1 text-xs rounded-lg border border-[#E2D6B5] bg-white focus:outline-none focus:border-amber-500"
+                            className="w-full pl-8 pr-2.5 py-1 text-xs rounded-lg border border-line bg-card focus:outline-none focus:border-brass"
                           />
                         </div>
                         <button
                           type="button"
                           onClick={() => setBiomeViewMode('minimal')}
-                          className="px-2 py-1 rounded-lg border border-[#E2D6B5] bg-white hover:bg-amber-50 text-slate-700 text-xs font-semibold cursor-pointer"
+                          className="px-2 py-1 rounded-lg border border-line bg-card hover:bg-[var(--brass-wash)] text-ink-soft text-xs font-semibold cursor-pointer"
                           title="Collapse to minimal mode"
                         >
                           Minimal View
@@ -1958,9 +1958,9 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
 
                       {/* Section 1: Custom Shaders & Imported Textures */}
                       {filteredCustomBiomes.length > 0 && (
-                        <div className="flex flex-col gap-1.5 pb-2 border-b border-[#E2D6B5]/60">
+                        <div className="flex flex-col gap-1.5 pb-2 border-b border-line">
                           <div className="flex items-center justify-between">
-                            <span className="text-[10px] font-bold uppercase tracking-wider text-amber-800">
+                            <span className="text-[10px] font-bold uppercase tracking-wider text-brass">
                               Custom & Imported Shaders ({filteredCustomBiomes.length})
                             </span>
                           </div>
@@ -1977,8 +1977,8 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                                   }}
                                   className={`p-2 rounded-xl border flex items-center gap-2.5 transition-all cursor-pointer text-left ${
                                     isSel
-                                      ? 'bg-amber-50 border-[#b45309] shadow-2xs ring-1 ring-[#b45309]'
-                                      : 'bg-white hover:bg-amber-50/50 border-[#E2D6B5]'
+                                      ? 'bg-[var(--brass-wash)] border-brass shadow-xs ring-1 ring-[#b45309]'
+                                      : 'bg-card hover:bg-[var(--brass-wash)] border-line'
                                   }`}
                                 >
                                   {b.isPattern && b.patternImageUrl ? (
@@ -1993,13 +1993,13 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                                     />
                                   )}
                                   <div className="flex-1 min-w-0">
-                                    <div className="font-bold text-slate-900 text-xs truncate leading-tight flex items-center gap-1.5">
+                                    <div className="font-bold text-ink text-xs truncate leading-tight flex items-center gap-1.5">
                                       <span>{b.name}</span>
-                                      <span className="text-[9px] px-1 py-0.2 rounded bg-amber-100 text-amber-800 border border-amber-300 font-mono">
+                                      <span className="text-[9px] px-1 py-0.5 rounded bg-[var(--brass-wash)] text-brass border border-[rgba(217,167,87,0.4)] cm-num">
                                         {b.isPattern ? 'Pattern' : 'Shader'}
                                       </span>
                                     </div>
-                                    <div className="text-[10px] text-slate-500 capitalize">{b.detailType || 'custom'}</div>
+                                    <div className="text-[10px] text-ink-mute capitalize">{b.detailType || 'custom'}</div>
                                   </div>
                                   {isSel && <CheckCircle className="w-4 h-4 text-amber-600 shrink-0" />}
                                 </button>
@@ -2011,8 +2011,8 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
 
                       {/* Section 2: Water & Sea Textures */}
                       {filteredWaterBiomes.length > 0 && (
-                        <div className="flex flex-col gap-1.5 pb-2 border-b border-[#E2D6B5]/60">
-                          <span className="text-[10px] font-bold uppercase tracking-wider text-blue-700">Water & Sea Shaders</span>
+                        <div className="flex flex-col gap-1.5 pb-2 border-b border-line">
+                          <span className="text-[10px] font-bold uppercase tracking-wider text-info">Water & Sea Shaders</span>
                           <div className="grid grid-cols-2 gap-1.5">
                             {filteredWaterBiomes.map((b) => {
                               const isSel = (brushSettings.selectedBiome || activeBiome) === b.id;
@@ -2026,11 +2026,11 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                                     onSelectBiome(b.id);
                                   }}
                                   className={`p-2 rounded-lg border text-left transition-all cursor-pointer ${
-                                    isSel ? 'bg-blue-50 border-blue-500 ring-1 ring-blue-400' : 'bg-white hover:bg-blue-50/70 border-[#E2D6B5]'
+                                    isSel ? 'bg-[var(--info-wash)] border-info ring-1 ring-[rgba(134,175,166,0.45)]' : 'bg-card hover:bg-[var(--info-wash)] border-line'
                                   }`}
                                 >
                                   <span className="block w-5 h-5 rounded-full border border-black/20 mb-1" style={{ backgroundColor: b.color }} />
-                                  <span className="block text-[10px] font-semibold text-slate-800 leading-tight">{b.label}</span>
+                                  <span className="block text-[10px] font-semibold text-ink leading-tight">{b.label}</span>
                                 </button>
                               );
                             })}
@@ -2041,7 +2041,7 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                       {/* Section 3: Land & Mountain Biomes */}
                       {filteredLandBiomes.length > 0 && (
                         <div className="flex flex-col gap-1.5">
-                          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-600">Terrain & Land Biomes</span>
+                          <span className="text-[10px] font-bold uppercase tracking-wider text-ink-mute">Terrain & Land Biomes</span>
                           <div className="flex flex-col gap-1 max-h-56 overflow-y-auto pr-0.5">
                             {filteredLandBiomes.map((b) => {
                               const isSel =
@@ -2058,7 +2058,7 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                                     onSelectBiome(b.id);
                                   }}
                                   className={`p-2 rounded-xl border flex items-center gap-2.5 transition-all cursor-pointer text-left ${
-                                    isSel ? 'bg-white border-[#b45309] shadow-2xs ring-1 ring-[#b45309]' : 'bg-white/70 hover:bg-white border-[#E2D6B5]'
+                                    isSel ? 'bg-card border-brass shadow-xs ring-1 ring-[#b45309]' : 'bg-card hover:bg-card border-line'
                                   }`}
                                 >
                                   <span
@@ -2066,8 +2066,8 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                                     style={{ backgroundColor: b.color }}
                                   />
                                   <div className="flex-1 min-w-0">
-                                    <div className="font-bold text-slate-900 text-xs leading-tight">{b.label}</div>
-                                    <div className="text-[10px] text-slate-500 truncate">{b.desc}</div>
+                                    <div className="font-bold text-ink text-xs leading-tight">{b.label}</div>
+                                    <div className="text-[10px] text-ink-mute truncate">{b.desc}</div>
                                   </div>
                                   {isSel && <CheckCircle className="w-4 h-4 text-amber-600 shrink-0" />}
                                 </button>
@@ -2084,7 +2084,7 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
               {/* ----------------- TAB 2: SIMPLE FLAT COLORS ----------------- */}
               {biomeSubTab === 'colors' && (
                 <div className="flex flex-col gap-2.5">
-                  <div className="text-[11px] text-slate-600 leading-normal">
+                  <div className="text-[11px] text-ink-mute leading-normal">
                     Flat tint swatches for quick color washes, regional shading, and non-pro tinting.
                   </div>
 
@@ -2098,19 +2098,19 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                           type="button"
                           onClick={() => onUpdateBrushSettings({ brushColorOverride: swatch.color })}
                           className={`p-1.5 rounded-lg border flex flex-col items-center gap-1 transition-all cursor-pointer ${
-                            isSel ? 'bg-amber-100 border-[#b45309] ring-2 ring-[#b45309]' : 'bg-white hover:bg-amber-50 border-[#E2D6B5]'
+                            isSel ? 'bg-[var(--brass-wash)] border-brass ring-2 ring-[#b45309]' : 'bg-card hover:bg-[var(--brass-wash)] border-line'
                           }`}
                           title={swatch.name}
                         >
                           <span className="w-6 h-6 rounded-md shadow-inner border border-black/20" style={{ backgroundColor: swatch.color }} />
-                          <span className="text-[9px] text-slate-700 truncate w-full text-center">{swatch.name.split(' ')[0]}</span>
+                          <span className="text-[9px] text-ink-soft truncate w-full text-center">{swatch.name.split(' ')[0]}</span>
                         </button>
                       );
                     })}
                   </div>
 
                   {/* Custom Color Tint & Eyedropper */}
-                  <div className="p-2.5 rounded-xl border border-violet-200 bg-violet-50/70 flex flex-col gap-2 mt-1">
+                  <div className="p-2.5 rounded-xl border border-[rgba(176,141,156,0.3)] bg-[var(--plum-wash)] flex flex-col gap-2 mt-1">
                     <div className="flex items-center justify-between">
                       <span className="font-bold text-violet-900 text-xs flex items-center gap-1.5">
                         <Palette className="w-3.5 h-3.5 text-violet-700" />
@@ -2137,7 +2137,7 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                           title="Click to pick custom color"
                         />
                       </div>
-                      <span className="text-xs font-mono text-violet-950 flex-1">{brushSettings.brushColorOverride || 'No tint override'}</span>
+                      <span className="text-xs cm-num text-violet-950 flex-1">{brushSettings.brushColorOverride || 'No tint override'}</span>
                     </div>
 
                     {onSampleMapColor && (
@@ -2147,8 +2147,8 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                         onClick={onSampleMapColor}
                         className={`rounded-lg border px-2.5 py-1.5 text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
                           isEyedropperActive
-                            ? 'bg-violet-600 border-violet-700 text-white animate-pulse shadow-sm'
-                            : 'border-violet-300 bg-white text-violet-900 hover:bg-violet-100'
+                            ? 'bg-plum border-violet-700 text-ink animate-pulse shadow-sm'
+                            : 'border-[rgba(176,141,156,0.4)] bg-card text-violet-900 hover:bg-[var(--plum-wash)]'
                         }`}
                         title="Sample color directly from map canvas"
                       >
@@ -2169,7 +2169,7 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
         {activeTool === 'elevation' && (
           <div className="flex flex-col gap-3.5">
             <div className="flex flex-col gap-1.5">
-              <span className="font-semibold text-slate-800 text-[11px]">Sculpting Brush Mode</span>
+              <span className="font-semibold text-ink text-[11px]">Sculpting Brush Mode</span>
               <div className="grid grid-cols-2 gap-1.5">
                 {[
                   { id: 'raise', label: 'Raise Ridges' },
@@ -2182,8 +2182,8 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                     onClick={() => onUpdateBrushSettings({ elevationMode: m.id as any })}
                     className={`py-2 rounded-lg font-semibold border text-center transition-all cursor-pointer text-xs ${
                       brushSettings.elevationMode === m.id
-                        ? 'bg-[#3E2723] text-amber-200 border-[#2D1B18] shadow-xs'
-                        : 'bg-white text-slate-700 border-[#E2D6B5] hover:bg-[#FDF6E3]'
+                        ? 'cm-chip-ink text-[var(--chip-ink-fg)] border-line shadow-xs'
+                        : 'bg-card text-ink-soft border-line hover:bg-raised hover:text-ink'
                     }`}
                   >
                     {m.label}
@@ -2193,10 +2193,10 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
             </div>
 
             {/* Brush Size & Relief Strength */}
-            <div className="flex flex-col gap-2 pt-1 border-t border-[#E2D6B5]/50">
+            <div className="flex flex-col gap-2 pt-1 border-t border-line/50">
               <div className="flex justify-between items-center text-[11px]">
-                <span className="font-semibold text-slate-700">Brush Radius</span>
-                <span className="font-mono font-bold text-amber-700">{brushSettings.size}px</span>
+                <span className="font-semibold text-ink-soft">Brush Radius</span>
+                <span className="cm-num font-bold text-amber-700">{brushSettings.size}px</span>
               </div>
               <input
                 type="range"
@@ -2205,14 +2205,14 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                 step="5"
                 value={brushSettings.size}
                 onChange={(e) => onUpdateBrushSettings({ size: Number(e.target.value) })}
-                className="w-full accent-amber-600 cursor-pointer h-1.5 bg-[#EFE5C9] rounded-lg"
+                className="w-full accent-[var(--brass)] cursor-pointer h-1.5 bg-well rounded-lg"
               />
 
               <div className="flex justify-between items-center text-[11px] pt-1">
-                <span className="font-semibold text-slate-700">
+                <span className="font-semibold text-ink-soft">
                   {brushSettings.elevationMode === 'plateau' ? 'Plateau Elevation Level' : 'Sculpt Intensity'}
                 </span>
-                <span className="font-mono font-bold text-amber-700">{Math.min(100, Math.max(5, Math.abs(brushSettings.elevation)))}%</span>
+                <span className="cm-num font-bold text-amber-700">{Math.min(100, Math.max(5, Math.abs(brushSettings.elevation)))}%</span>
               </div>
               <input
                 id="height-paint-value"
@@ -2222,44 +2222,44 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                 step="5"
                 value={Math.min(100, Math.max(5, Math.abs(brushSettings.elevation)))}
                 onChange={(e) => onUpdateBrushSettings({ elevation: Number(e.target.value) })}
-                className="w-full accent-amber-600 cursor-pointer h-1.5 bg-[#EFE5C9] rounded-lg"
+                className="w-full accent-[var(--brass)] cursor-pointer h-1.5 bg-well rounded-lg"
               />
             </div>
 
             {/* Topographic Contour View Quick Toggle */}
             {onToggleTopographicalView && (
-              <div className="pt-1 border-t border-[#E2D6B5]/50">
+              <div className="pt-1 border-t border-line/50">
                 <button
                   type="button"
                   onClick={onToggleTopographicalView}
                   className={`w-full py-2 px-3 rounded-lg border font-semibold text-xs flex items-center justify-between cursor-pointer transition-all ${
                     topographicalView
-                      ? 'bg-[#3E2723] text-amber-200 border-[#2D1B18]'
-                      : 'bg-white text-slate-700 border-[#E2D6B5]'
+                      ? 'cm-chip-ink text-[var(--chip-ink-fg)] border-line'
+                      : 'bg-card text-ink-soft border-line'
                   }`}
                 >
                   <span>Topographic Contour View</span>
-                  <span className="text-[10px] font-mono uppercase">{topographicalView ? 'ON' : 'OFF'}</span>
+                  <span className="text-[10px] cm-num uppercase">{topographicalView ? 'ON' : 'OFF'}</span>
                 </button>
               </div>
             )}
 
             {/* 1-Click Geological Passes */}
-            <div className="pt-2 border-t border-[#E2D6B5]/50 flex flex-col gap-1.5">
-              <span className="font-semibold text-slate-800 text-[11px]">Automated Relief Passes</span>
+            <div className="pt-2 border-t border-line/50 flex flex-col gap-1.5">
+              <span className="font-semibold text-ink text-[11px]">Automated Relief Passes</span>
               {onDeriveTopography && (
                 <button
                   id="generate-world-features-btn"
                   onClick={onDeriveTopography}
-                  className="w-full py-2 px-3 rounded-lg bg-sky-100 hover:bg-sky-200 border border-sky-300 font-semibold text-sky-900 text-xs flex items-center justify-center gap-2 cursor-pointer shadow-xs"
+                  className="w-full py-2 px-3 rounded-lg bg-[var(--info-wash)] hover:bg-sky-200 border border-[rgba(134,175,166,0.4)] font-semibold text-sky-900 text-xs flex items-center justify-center gap-2 cursor-pointer shadow-xs"
                   title="Derive natural mountain ridges from the interior of your painted continents"
                 >
-                  <MountainSnow className="w-4 h-4 text-sky-700" /> Derive Continental Ridges
+                  <MountainSnow className="w-4 h-4 text-info" /> Derive Continental Ridges
                 </button>
               )}
               <button
                 onClick={onHydraulicErosion}
-                className="w-full py-2 px-3 rounded-lg bg-amber-100 hover:bg-amber-200 border border-amber-300 font-semibold text-amber-900 text-xs flex items-center justify-center gap-2 cursor-pointer shadow-xs"
+                className="w-full py-2 px-3 rounded-lg bg-[var(--brass-wash)] hover:bg-[rgba(239,197,126,0.22)] border border-[rgba(217,167,87,0.4)] font-semibold text-brass text-xs flex items-center justify-center gap-2 cursor-pointer shadow-xs"
               >
                 <Sparkles className="w-4 h-4 text-amber-700" /> Run Hydraulic Erosion
               </button>
@@ -2273,8 +2273,8 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
         {activeTool === 'stamp' && (
           <div className="flex flex-col gap-3.5">
             {/* Active Stamp Preview */}
-            <div className="flex items-center gap-3 bg-white p-2.5 rounded-xl border border-[#E2D6B5]">
-              <div className="w-12 h-12 bg-[#F4EBD0] rounded-lg border border-[#E2D6B5] flex items-center justify-center overflow-hidden shrink-0">
+            <div className="flex items-center gap-3 bg-card p-2.5 rounded-xl border border-line">
+              <div className="w-12 h-12 bg-band rounded-lg border border-line flex items-center justify-center overflow-hidden shrink-0">
                 {selectedStampAsset ? (
                   <img
                     src={selectedStampAsset.imageUrl}
@@ -2282,18 +2282,18 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                     className="max-w-full max-h-full object-contain"
                   />
                 ) : (
-                  <TreePine className="w-6 h-6 text-amber-800" />
+                  <TreePine className="w-6 h-6 text-brass" />
                 )}
               </div>
               <div className="flex-1 min-w-0">
-                <div className="font-bold text-slate-900 text-xs truncate">
+                <div className="font-bold text-ink text-xs truncate">
                   {selectedStampAsset?.name || 'Mountain Peak'}
                 </div>
-                <div className="text-[10px] text-slate-500 capitalize">{selectedStampAsset?.category || 'Landmark'}</div>
+                <div className="text-[10px] text-ink-mute capitalize">{selectedStampAsset?.category || 'Landmark'}</div>
               </div>
               <button
                 onClick={onOpenAssetLibrary}
-                className="px-2.5 py-1.5 rounded-lg bg-[#3E2723] text-amber-200 text-[11px] font-medium hover:bg-[#2D1B18] cursor-pointer shrink-0"
+                className="px-2.5 py-1.5 rounded-lg cm-chip-ink text-[var(--chip-ink-fg)] text-[11px] font-medium hover:bg-[#2D1B18] cursor-pointer shrink-0"
               >
                 Change...
               </button>
@@ -2316,21 +2316,21 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
 
               if (variations.length === 0) return null;
               return (
-                <div className="flex flex-col gap-2 p-2.5 bg-white/80 rounded-xl border border-[#E2D6B5]">
+                <div className="flex flex-col gap-2 p-2.5 bg-card rounded-xl border border-line">
                   <div className="flex items-center justify-between text-[10px]">
-                    <span className="font-bold text-slate-800 capitalize flex items-center gap-1">
+                    <span className="font-bold text-ink capitalize flex items-center gap-1">
                       Quick {curCat.replace('_', ' ')} Shelf
                       {customAssets.some((a) => a.category === curCat || curCat === 'custom') && (
-                        <span className="px-1 py-0.2 bg-amber-100 text-amber-800 rounded text-[9px] font-bold">
+                        <span className="px-1 py-0.5 bg-[var(--brass-wash)] text-brass rounded text-[9px] font-bold">
                           +AI Custom
                         </span>
                       )}
                     </span>
-                    <span className="text-slate-400 font-mono">{variations.length} assets</span>
+                    <span className="text-ink-faint cm-num">{variations.length} assets</span>
                   </div>
 
                   {/* Multi-Stamp Variation Pool Bar */}
-                  <div className="flex items-center justify-between bg-[#F4EBD0]/60 px-2 py-1 rounded-lg border border-[#E2D6B5]">
+                  <div className="flex items-center justify-between bg-band px-2 py-1 rounded-lg border border-line">
                     <span className="text-[10px] font-semibold text-amber-950">
                       Multi-Stamp Pool:{' '}
                       <strong className="text-amber-700">
@@ -2342,7 +2342,7 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                         id="btn-fill-stamp-pool"
                         type="button"
                         onClick={() => onUpdateBrushSettings({ stampPoolIds: variations.map((v) => v.id) })}
-                        className="px-1.5 py-0.5 rounded bg-amber-700 text-white text-[9px] font-semibold hover:bg-amber-800 cursor-pointer"
+                        className="px-1.5 py-0.5 rounded bg-brass-deep text-ink text-[9px] font-semibold hover:bg-brass-deep cursor-pointer"
                         title="Add all variations in this category to the random stroke pool"
                       >
                         Pool All
@@ -2352,7 +2352,7 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                           id="btn-clear-stamp-pool"
                           type="button"
                           onClick={() => onUpdateBrushSettings({ stampPoolIds: [] })}
-                          className="px-1.5 py-0.5 rounded bg-white text-slate-600 border border-[#E2D6B5] text-[9px] font-semibold hover:bg-red-50 hover:text-red-700 cursor-pointer"
+                          className="px-1.5 py-0.5 rounded bg-card text-ink-mute border border-line text-[9px] font-semibold hover:bg-[var(--danger-wash)] hover:text-red-700 cursor-pointer"
                         >
                           Clear
                         </button>
@@ -2377,10 +2377,10 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                             }}
                             className={`w-full h-10 rounded-lg p-1 border flex items-center justify-center transition-all cursor-pointer ${
                               isCur
-                                ? 'bg-amber-100 border-amber-600 ring-2 ring-amber-400 shadow-xs'
+                                ? 'bg-[var(--brass-wash)] border-amber-600 ring-2 ring-brass shadow-xs'
                                 : inPool
-                                ? 'bg-emerald-50/90 border-emerald-500 ring-1 ring-emerald-400'
-                                : 'bg-white border-[#E2D6B5] hover:border-amber-400 hover:bg-amber-50/50'
+                                ? 'bg-[var(--sage-wash)]/90 border-sage ring-1 ring-sage'
+                                : 'bg-card border-line hover:border-brass-bright hover:bg-[var(--brass-wash)]'
                             }`}
                             title={`${v.name}${v.isCustom ? ' (Custom AI Asset)' : ''} — Click to select, Shift+Click or '+' to toggle in Multi-Stamp Pool`}
                           >
@@ -2400,8 +2400,8 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                             }}
                             className={`absolute -top-1 -right-1 w-4 h-4 rounded-full text-[9px] font-bold flex items-center justify-center border shadow-xs cursor-pointer transition-opacity ${
                               inPool
-                                ? 'bg-emerald-600 text-white border-emerald-700 opacity-100'
-                                : 'bg-white text-slate-700 border-slate-300 opacity-0 group-hover:opacity-100'
+                                ? 'bg-sage-deep text-ink border-emerald-700 opacity-100'
+                                : 'bg-card text-ink-soft border-line opacity-0 group-hover:opacity-100'
                             }`}
                             title={inPool ? 'Remove from Multi-Stamp Pool' : 'Add to Multi-Stamp Pool'}
                           >
@@ -2411,7 +2411,7 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                       );
                     })}
                   </div>
-                  <span className="text-[9px] text-slate-500 leading-tight">
+                  <span className="text-[9px] text-ink-mute leading-tight">
                     Tip: Click <strong>+</strong> (or Shift+Click) on multiple stamps to sample randomly on every stroke!
                   </span>
                 </div>
@@ -2420,14 +2420,14 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
 
             {/* Placement Mode */}
             <div className="flex flex-col gap-1.5">
-              <span className="font-semibold text-slate-800 text-[11px]">Placement Method</span>
+              <span className="font-semibold text-ink text-[11px]">Placement Method</span>
               <div className="grid grid-cols-3 gap-1">
                 <button
                   onClick={() => onUpdateBrushSettings({ stampPlacementMode: 'single' })}
                   className={`py-1.5 px-1 rounded-lg font-medium border text-center transition-all cursor-pointer text-[11px] ${
                     brushSettings.stampPlacementMode === 'single' || !brushSettings.stampPlacementMode
-                      ? 'bg-[#3E2723] text-amber-200 border-[#2D1B18]'
-                      : 'bg-white text-slate-700 border-[#E2D6B5] hover:bg-[#FDF6E3]'
+                      ? 'cm-chip-ink text-[var(--chip-ink-fg)] border-line'
+                      : 'bg-card text-ink-soft border-line hover:bg-raised hover:text-ink'
                   }`}
                 >
                   Single
@@ -2436,8 +2436,8 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                   onClick={() => onUpdateBrushSettings({ stampPlacementMode: 'scatter' })}
                   className={`py-1.5 px-1 rounded-lg font-medium border text-center transition-all cursor-pointer text-[11px] ${
                     brushSettings.stampPlacementMode === 'scatter'
-                      ? 'bg-[#3E2723] text-amber-200 border-[#2D1B18]'
-                      : 'bg-white text-slate-700 border-[#E2D6B5] hover:bg-[#FDF6E3]'
+                      ? 'cm-chip-ink text-[var(--chip-ink-fg)] border-line'
+                      : 'bg-card text-ink-soft border-line hover:bg-raised hover:text-ink'
                   }`}
                 >
                   Scatter
@@ -2446,8 +2446,8 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                   onClick={() => onUpdateBrushSettings({ stampPlacementMode: 'ribbon' })}
                   className={`py-1.5 px-1 rounded-lg font-medium border text-center transition-all cursor-pointer text-[11px] ${
                     brushSettings.stampPlacementMode === 'ribbon'
-                      ? 'bg-[#3E2723] text-amber-200 border-[#2D1B18]'
-                      : 'bg-white text-slate-700 border-[#E2D6B5] hover:bg-[#FDF6E3]'
+                      ? 'cm-chip-ink text-[var(--chip-ink-fg)] border-line'
+                      : 'bg-card text-ink-soft border-line hover:bg-raised hover:text-ink'
                   }`}
                 >
                   Ribbon
@@ -2455,10 +2455,10 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
               </div>
 
               {brushSettings.stampPlacementMode === 'scatter' && (
-                <div className="flex flex-col gap-2 mt-1 p-2 bg-white/70 rounded-lg border border-[#E2D6B5]">
+                <div className="flex flex-col gap-2 mt-1 p-2 bg-card rounded-lg border border-line">
                   <div className="flex justify-between items-center text-[10px]">
-                    <span className="font-semibold text-slate-700">Scatter Density (Assets)</span>
-                    <span className="font-mono font-bold text-amber-700">
+                    <span className="font-semibold text-ink-soft">Scatter Density (Assets)</span>
+                    <span className="cm-num font-bold text-amber-700">
                       {brushSettings.scatterDensity ?? 4}
                     </span>
                   </div>
@@ -2469,12 +2469,12 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                     step="1"
                     value={brushSettings.scatterDensity ?? 4}
                     onChange={(e) => onUpdateBrushSettings({ scatterDensity: Number(e.target.value) })}
-                    className="w-full accent-amber-600 cursor-pointer h-1.5 bg-[#EFE5C9] rounded-lg"
+                    className="w-full accent-[var(--brass)] cursor-pointer h-1.5 bg-well rounded-lg"
                   />
 
                   <div className="flex justify-between items-center text-[10px]">
-                    <span className="font-semibold text-slate-700">Scatter Radius</span>
-                    <span className="font-mono font-bold text-amber-700">
+                    <span className="font-semibold text-ink-soft">Scatter Radius</span>
+                    <span className="cm-num font-bold text-amber-700">
                       {brushSettings.scatterRadius ?? 60}px
                     </span>
                   </div>
@@ -2485,16 +2485,16 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                     step="5"
                     value={brushSettings.scatterRadius ?? 60}
                     onChange={(e) => onUpdateBrushSettings({ scatterRadius: Number(e.target.value) })}
-                    className="w-full accent-amber-600 cursor-pointer h-1.5 bg-[#EFE5C9] rounded-lg"
+                    className="w-full accent-[var(--brass)] cursor-pointer h-1.5 bg-well rounded-lg"
                   />
                 </div>
               )}
             </div>
 
             {/* Stamp Scale & Opacity */}
-            <div className="flex flex-col gap-1.5 pt-1 border-t border-[#E2D6B5]/50">
+            <div className="flex flex-col gap-1.5 pt-1 border-t border-line/50">
               <div className="flex justify-between items-center text-[11px]">
-                <span className="font-semibold text-slate-700">Stamp Scale (Alt+Wheel)</span>
+                <span className="font-semibold text-ink-soft">Stamp Scale (Alt+Wheel)</span>
                 <div className="flex items-center gap-1">
                   <input
                     type="number"
@@ -2508,9 +2508,9 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                         onUpdateBrushSettings({ stampScale: Math.max(0.05, Math.min(10, val / 100)) });
                       }
                     }}
-                    className="w-14 px-1.5 py-0.5 text-right font-mono font-bold text-amber-900 bg-white border border-[#E2D6B5] rounded text-[11px]"
+                    className="w-14 px-1.5 py-0.5 text-right cm-num font-bold text-brass bg-card border border-line rounded text-[11px]"
                   />
-                  <span className="text-[10px] text-slate-500 font-mono">%</span>
+                  <span className="text-[10px] text-ink-mute cm-num">%</span>
                 </div>
               </div>
               <input
@@ -2520,14 +2520,14 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                 step="0.05"
                 value={Math.min(2.5, Math.max(0.3, brushSettings.stampScale ?? 1.0))}
                 onChange={(e) => onUpdateBrushSettings({ stampScale: Number(e.target.value) })}
-                className="w-full accent-amber-600 cursor-pointer h-1.5 bg-[#EFE5C9] rounded-lg"
+                className="w-full accent-[var(--brass)] cursor-pointer h-1.5 bg-well rounded-lg"
               />
             </div>
 
-            <div className="flex flex-col gap-1.5 pt-1 border-t border-[#E2D6B5]/50">
+            <div className="flex flex-col gap-1.5 pt-1 border-t border-line/50">
               <div className="flex justify-between items-center text-[11px]">
-                <span className="font-semibold text-slate-700">Asset Opacity</span>
-                <span className="font-mono font-bold text-amber-700">
+                <span className="font-semibold text-ink-soft">Asset Opacity</span>
+                <span className="cm-num font-bold text-amber-700">
                   {Math.round((brushSettings.stampOpacity ?? 1.0) * 100)}%
                 </span>
               </div>
@@ -2538,15 +2538,15 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                 step="0.05"
                 value={brushSettings.stampOpacity ?? 1.0}
                 onChange={(e) => onUpdateBrushSettings({ stampOpacity: Number(e.target.value) })}
-                className="w-full accent-amber-600 cursor-pointer h-1.5 bg-[#EFE5C9] rounded-lg"
+                className="w-full accent-[var(--brass)] cursor-pointer h-1.5 bg-well rounded-lg"
               />
             </div>
 
             {/* Rotation & Flipping */}
-            <div className="flex flex-col gap-1.5 pt-1 border-t border-[#E2D6B5]/50">
+            <div className="flex flex-col gap-1.5 pt-1 border-t border-line/50">
               <div className="flex justify-between items-center text-[11px]">
-                <span className="font-semibold text-slate-700">Rotation (Shift+Wheel)</span>
-                <span className="font-mono font-bold text-amber-700">{brushSettings.stampRotation ?? 0}°</span>
+                <span className="font-semibold text-ink-soft">Rotation (Shift+Wheel)</span>
+                <span className="cm-num font-bold text-amber-700">{brushSettings.stampRotation ?? 0}°</span>
               </div>
               <input
                 type="range"
@@ -2555,7 +2555,7 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                 step="5"
                 value={brushSettings.stampRotation ?? 0}
                 onChange={(e) => onUpdateBrushSettings({ stampRotation: Number(e.target.value) })}
-                className="w-full accent-amber-600 cursor-pointer h-1.5 bg-[#EFE5C9] rounded-lg"
+                className="w-full accent-[var(--brass)] cursor-pointer h-1.5 bg-well rounded-lg"
               />
               <div className="flex items-center justify-between pt-1">
                 <label className="flex items-center gap-1.5 cursor-pointer text-[11px]">
@@ -2583,8 +2583,8 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                   onClick={() => onUpdateBrushSettings({ stampFlipX: !brushSettings.stampFlipX })}
                   className={`py-1 px-2 rounded font-medium border text-[11px] flex items-center justify-center gap-1.5 cursor-pointer ${
                     brushSettings.stampFlipX
-                      ? 'bg-[#3E2723] text-amber-200 border-[#2D1B18]'
-                      : 'bg-white hover:bg-slate-50 text-slate-700 border-[#E2D6B5]'
+                      ? 'cm-chip-ink text-[var(--chip-ink-fg)] border-line'
+                      : 'bg-card hover:bg-well text-ink-soft border-line'
                   }`}
                 >
                   <FlipHorizontal className="w-3.5 h-3.5" /> Flip X
@@ -2594,14 +2594,14 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                   onClick={() => onUpdateBrushSettings({ stampFlipY: !brushSettings.stampFlipY })}
                   className={`py-1 px-2 rounded font-medium border text-[11px] flex items-center justify-center gap-1.5 cursor-pointer ${
                     brushSettings.stampFlipY
-                      ? 'bg-[#3E2723] text-amber-200 border-[#2D1B18]'
-                      : 'bg-white hover:bg-slate-50 text-slate-700 border-[#E2D6B5]'
+                      ? 'cm-chip-ink text-[var(--chip-ink-fg)] border-line'
+                      : 'bg-card hover:bg-well text-ink-soft border-line'
                   }`}
                 >
                   <FlipVertical className="w-3.5 h-3.5" /> Flip Y
                 </button>
               </div>
-              <label className="flex items-center gap-2 cursor-pointer text-[11px] pt-0.5 text-slate-700 select-none">
+              <label className="flex items-center gap-2 cursor-pointer text-[11px] pt-0.5 text-ink-soft select-none">
                 <input
                   id="chk-randomize-flip-x"
                   type="checkbox"
@@ -2614,12 +2614,12 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
             </div>
 
             {/* Collapsible: Pre-Placement Visual Blending & HSBC Grading */}
-            <div className="flex flex-col border-t border-[#E2D6B5]/60 pt-1.5">
+            <div className="flex flex-col border-t border-line pt-1.5">
               <button
                 id="btn-toggle-brush-grading"
                 type="button"
                 onClick={() => toggleSection('brushGrading')}
-                className="flex items-center justify-between py-1 text-[11px] font-bold text-slate-800 hover:text-amber-800 cursor-pointer"
+                className="flex items-center justify-between py-1 text-[11px] font-bold text-ink hover:text-brass cursor-pointer"
               >
                 <span className="flex items-center gap-1.5">
                   <Palette className="w-3.5 h-3.5 text-amber-700" />
@@ -2628,13 +2628,13 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                 {openSections.brushGrading ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
               </button>
               {openSections.brushGrading && (
-                <div className="flex flex-col gap-2 pt-1.5 pb-1 pl-1 bg-white/60 p-2 rounded-lg border border-[#E2D6B5]">
+                <div className="flex flex-col gap-2 pt-1.5 pb-1 pl-1 bg-card p-2 rounded-lg border border-line">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[10px] font-semibold text-slate-600">Blend Mode</span>
+                    <span className="text-[10px] font-semibold text-ink-mute">Blend Mode</span>
                     <select
                       value={brushSettings.stampBlendMode || 'source-over'}
                       onChange={(e) => onUpdateBrushSettings({ stampBlendMode: e.target.value as StampBlendMode })}
-                      className="px-2 py-1 bg-white border border-[#E2D6B5] rounded text-[10px] font-semibold text-slate-800 cursor-pointer"
+                      className="px-2 py-1 bg-card border border-line rounded text-[10px] font-semibold text-ink cursor-pointer"
                     >
                       <option value="source-over">Normal</option>
                       <option value="multiply">Multiply (Ink Blend)</option>
@@ -2645,7 +2645,7 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                   </div>
                   <div className="grid grid-cols-2 gap-2">
                     <div className="flex flex-col gap-0.5">
-                      <span className="text-[10px] text-slate-600">Hue ({brushSettings.stampHue ?? 0}°)</span>
+                      <span className="text-[10px] text-ink-mute">Hue ({brushSettings.stampHue ?? 0}°)</span>
                       <input
                         type="range"
                         min="-180"
@@ -2653,11 +2653,11 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                         step="5"
                         value={brushSettings.stampHue ?? 0}
                         onChange={(e) => onUpdateBrushSettings({ stampHue: Number(e.target.value) })}
-                        className="w-full accent-amber-600 cursor-pointer h-1.5 bg-[#EFE5C9] rounded-lg"
+                        className="w-full accent-[var(--brass)] cursor-pointer h-1.5 bg-well rounded-lg"
                       />
                     </div>
                     <div className="flex flex-col gap-0.5">
-                      <span className="text-[10px] text-slate-600">Sat ({brushSettings.stampSaturation ?? 100}%)</span>
+                      <span className="text-[10px] text-ink-mute">Sat ({brushSettings.stampSaturation ?? 100}%)</span>
                       <input
                         type="range"
                         min="0"
@@ -2665,11 +2665,11 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                         step="5"
                         value={brushSettings.stampSaturation ?? 100}
                         onChange={(e) => onUpdateBrushSettings({ stampSaturation: Number(e.target.value) })}
-                        className="w-full accent-amber-600 cursor-pointer h-1.5 bg-[#EFE5C9] rounded-lg"
+                        className="w-full accent-[var(--brass)] cursor-pointer h-1.5 bg-well rounded-lg"
                       />
                     </div>
                     <div className="flex flex-col gap-0.5">
-                      <span className="text-[10px] text-slate-600">Bright ({brushSettings.stampBrightness ?? 100}%)</span>
+                      <span className="text-[10px] text-ink-mute">Bright ({brushSettings.stampBrightness ?? 100}%)</span>
                       <input
                         type="range"
                         min="25"
@@ -2677,11 +2677,11 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                         step="5"
                         value={brushSettings.stampBrightness ?? 100}
                         onChange={(e) => onUpdateBrushSettings({ stampBrightness: Number(e.target.value) })}
-                        className="w-full accent-amber-600 cursor-pointer h-1.5 bg-[#EFE5C9] rounded-lg"
+                        className="w-full accent-[var(--brass)] cursor-pointer h-1.5 bg-well rounded-lg"
                       />
                     </div>
                     <div className="flex flex-col gap-0.5">
-                      <span className="text-[10px] text-slate-600">Contrast ({brushSettings.stampContrast ?? 100}%)</span>
+                      <span className="text-[10px] text-ink-mute">Contrast ({brushSettings.stampContrast ?? 100}%)</span>
                       <input
                         type="range"
                         min="25"
@@ -2689,7 +2689,7 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                         step="5"
                         value={brushSettings.stampContrast ?? 100}
                         onChange={(e) => onUpdateBrushSettings({ stampContrast: Number(e.target.value) })}
-                        className="w-full accent-amber-600 cursor-pointer h-1.5 bg-[#EFE5C9] rounded-lg"
+                        className="w-full accent-[var(--brass)] cursor-pointer h-1.5 bg-well rounded-lg"
                       />
                     </div>
                   </div>
@@ -2698,12 +2698,12 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
             </div>
 
             {/* Collapsible: Pre-Placement Shadow & Ground Occlusion */}
-            <div className="flex flex-col border-t border-[#E2D6B5]/60 pt-1.5">
+            <div className="flex flex-col border-t border-line pt-1.5">
               <button
                 id="btn-toggle-brush-shadow"
                 type="button"
                 onClick={() => toggleSection('brushShadow')}
-                className="flex items-center justify-between py-1 text-[11px] font-bold text-slate-800 hover:text-amber-800 cursor-pointer"
+                className="flex items-center justify-between py-1 text-[11px] font-bold text-ink hover:text-brass cursor-pointer"
               >
                 <span className="flex items-center gap-1.5">
                   <Sparkles className="w-3.5 h-3.5 text-amber-700" />
@@ -2712,9 +2712,9 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                 {openSections.brushShadow ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
               </button>
               {openSections.brushShadow && (
-                <div className="flex flex-col gap-2 pt-1.5 pb-1 pl-1 bg-white/60 p-2 rounded-lg border border-[#E2D6B5]">
+                <div className="flex flex-col gap-2 pt-1.5 pb-1 pl-1 bg-card p-2 rounded-lg border border-line">
                   <label className="flex items-center justify-between text-[11px] cursor-pointer">
-                    <span className="font-medium text-slate-700">Drop Shadow on Place</span>
+                    <span className="font-medium text-ink-soft">Drop Shadow on Place</span>
                     <input
                       type="checkbox"
                       checked={Boolean(brushSettings.stampShadowEnabled)}
@@ -2724,8 +2724,8 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                   </label>
                   <div className="flex flex-col gap-0.5">
                     <div className="flex justify-between text-[10px]">
-                      <span className="text-slate-600">Ground Occlusion</span>
-                      <span className="font-mono font-bold text-amber-800">
+                      <span className="text-ink-mute">Ground Occlusion</span>
+                      <span className="cm-num font-bold text-brass">
                         {Math.round(Number(brushSettings.stampGroundOcclusion || 0) * 100)}%
                       </span>
                     </div>
@@ -2736,7 +2736,7 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                       step="0.05"
                       value={Number(brushSettings.stampGroundOcclusion || 0)}
                       onChange={(e) => onUpdateBrushSettings({ stampGroundOcclusion: Number(e.target.value) })}
-                      className="w-full accent-amber-600 cursor-pointer h-1.5 bg-[#EFE5C9] rounded-lg"
+                      className="w-full accent-[var(--brass)] cursor-pointer h-1.5 bg-well rounded-lg"
                     />
                   </div>
                 </div>
@@ -2752,14 +2752,14 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
           <div className="flex flex-col gap-3.5">
             {/* Active Drawing Alert */}
             {activePathDraft && (
-              <div className="bg-amber-50 p-2.5 rounded-xl border border-amber-300 flex items-center justify-between">
+              <div className="bg-[var(--brass-wash)] p-2.5 rounded-xl border border-[rgba(217,167,87,0.4)] flex items-center justify-between">
                 <div>
-                  <div className="font-bold text-amber-900 text-xs">Drawing Path...</div>
+                  <div className="font-bold text-brass text-xs">Drawing Path...</div>
                   <div className="text-[10px] text-amber-700">{activePathDraft.points.length} nodes placed</div>
                 </div>
                 <button
                   onClick={onFinishActivePath}
-                  className="px-2.5 py-1 rounded bg-amber-700 text-white font-semibold text-xs hover:bg-amber-800 cursor-pointer"
+                  className="px-2.5 py-1 rounded bg-brass-deep text-ink font-semibold text-xs hover:bg-brass-deep cursor-pointer"
                 >
                   Finish Path
                 </button>
@@ -2768,7 +2768,7 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
 
             {/* Path Type */}
             <div className="flex flex-col gap-1.5">
-              <span className="font-semibold text-slate-800 text-[11px]">Route & Waterway Presets</span>
+              <span className="font-semibold text-ink text-[11px]">Route & Waterway Presets</span>
               <div className="grid grid-cols-2 gap-1.5">
                 {[
                   { id: 'river', label: 'Natural River', textureId: 'river_water', color: '#2f7bc9', width: 8, defaultTaper: true, defaultDouble: false },
@@ -2799,8 +2799,8 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                       }}
                       className={`py-2 px-1.5 rounded-lg font-medium border text-center transition-all cursor-pointer text-xs flex items-center justify-start gap-2 ${
                         isSelected
-                          ? 'bg-[#3E2723] text-amber-200 border-[#2D1B18] shadow-xs ring-1 ring-amber-500'
-                          : 'bg-white text-slate-700 border-[#E2D6B5] hover:bg-[#FDF6E3]'
+                          ? 'cm-chip-ink text-[var(--chip-ink-fg)] border-line shadow-xs ring-1 ring-amber-500'
+                          : 'bg-card text-ink-soft border-line hover:bg-raised hover:text-ink'
                       }`}
                     >
                       <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: p.color }} />
@@ -2812,12 +2812,12 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
             </div>
 
             {/* Compact Surface Material Override (Replaces 100-line duplicate swatch list) */}
-            <div className="flex flex-col gap-1.5 pt-1 border-t border-[#E2D6B5]/50">
-              <span className="font-semibold text-slate-800 text-[11px]">Surface Material / Shader</span>
+            <div className="flex flex-col gap-1.5 pt-1 border-t border-line/50">
+              <span className="font-semibold text-ink text-[11px]">Surface Material / Shader</span>
               <select
                 value={pathTextureId || 'default'}
                 onChange={(e) => onPathTextureIdChange?.(e.target.value)}
-                className="w-full px-2.5 py-1.5 rounded-lg border border-[#E2D6B5] bg-white text-xs font-medium cursor-pointer"
+                className="w-full px-2.5 py-1.5 rounded-lg border border-line bg-card text-xs font-medium cursor-pointer"
               >
                 <option value="default">Solid Cartographic Tint</option>
                 <optgroup label="Standard Materials">
@@ -2840,10 +2840,10 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
             </div>
 
             {/* Line Width */}
-            <div className="flex flex-col gap-1.5 pt-1 border-t border-[#E2D6B5]/50">
+            <div className="flex flex-col gap-1.5 pt-1 border-t border-line/50">
               <div className="flex justify-between items-center text-[11px]">
-                <span className="font-semibold text-slate-700">Line Width</span>
-                <span className="font-mono font-bold text-amber-700">{pathWidth ?? brushSettings.size ?? 8}px</span>
+                <span className="font-semibold text-ink-soft">Line Width</span>
+                <span className="cm-num font-bold text-amber-700">{pathWidth ?? brushSettings.size ?? 8}px</span>
               </div>
               <input
                 type="range"
@@ -2856,14 +2856,14 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                   onPathWidthChange?.(val);
                   onUpdateBrushSettings({ size: val });
                 }}
-                className="w-full accent-amber-600 cursor-pointer h-1.5 bg-[#EFE5C9] rounded-lg"
+                className="w-full accent-[var(--brass)] cursor-pointer h-1.5 bg-well rounded-lg"
               />
             </div>
 
             {/* Color Choice */}
-            <div className="flex flex-col gap-1 pt-1 border-t border-[#E2D6B5]/50">
-              <span className="font-semibold text-slate-700 text-[11px]">Path Tint Color</span>
-              <div className="flex items-center gap-2 bg-white p-1 rounded-lg border border-[#E2D6B5]">
+            <div className="flex flex-col gap-1 pt-1 border-t border-line/50">
+              <span className="font-semibold text-ink-soft text-[11px]">Path Tint Color</span>
+              <div className="flex items-center gap-2 bg-card p-1 rounded-lg border border-line">
                 <input
                   type="color"
                   value={pathColor || '#38bdf8'}
@@ -2874,19 +2874,19 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                   type="text"
                   value={pathColor || '#38bdf8'}
                   onChange={(e) => onPathColorChange(e.target.value)}
-                  className="w-full text-xs font-mono uppercase bg-transparent outline-none"
+                  className="w-full text-xs cm-num uppercase bg-transparent outline-none"
                 />
               </div>
             </div>
 
             {/* Path Routing & Ergonomic Toggles */}
-            <div className="flex flex-col gap-2 pt-1 border-t border-[#E2D6B5]/50">
-              <span className="font-semibold text-slate-800 text-[11px]">Routing & Boundary Rules</span>
+            <div className="flex flex-col gap-2 pt-1 border-t border-line/50">
+              <span className="font-semibold text-ink text-[11px]">Routing & Boundary Rules</span>
 
-              <label className="flex items-center justify-between cursor-pointer text-xs bg-white/70 p-2 rounded-lg border border-[#E2D6B5]">
+              <label className="flex items-center justify-between cursor-pointer text-xs bg-card p-2 rounded-lg border border-line">
                 <div className="flex flex-col pr-2">
-                  <span className="font-semibold text-slate-800">Restrict to Landmass</span>
-                  <span className="text-[10px] text-slate-500">Limits routes & rivers to land (mirrors biome limits; no water spill)</span>
+                  <span className="font-semibold text-ink">Restrict to Landmass</span>
+                  <span className="text-[10px] text-ink-mute">Limits routes & rivers to land (mirrors biome limits; no water spill)</span>
                 </div>
                 <input
                   type="checkbox"
@@ -2896,10 +2896,10 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                 />
               </label>
 
-              <label className="flex items-center justify-between cursor-pointer text-xs bg-white/70 p-2 rounded-lg border border-[#E2D6B5]">
+              <label className="flex items-center justify-between cursor-pointer text-xs bg-card p-2 rounded-lg border border-line">
                 <div className="flex flex-col pr-2">
-                  <span className="font-semibold text-slate-800">Auto-Merge Overlapping Ends</span>
-                  <span className="text-[10px] text-slate-500">Automatically fuses connected routes & rivers to eliminate seams</span>
+                  <span className="font-semibold text-ink">Auto-Merge Overlapping Ends</span>
+                  <span className="text-[10px] text-ink-mute">Automatically fuses connected routes & rivers to eliminate seams</span>
                 </div>
                 <input
                   type="checkbox"
@@ -2937,17 +2937,17 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
         {/* ============================================================== */}
         {activeTool === 'territory' && (
           <div className="flex flex-col gap-3.5">
-            <div className="bg-amber-50/90 p-3 rounded-xl border border-amber-300 flex flex-col gap-2">
+            <div className="bg-[var(--brass-wash)] p-3 rounded-xl border border-[rgba(217,167,87,0.4)] flex flex-col gap-2">
               <div className="flex items-center justify-between">
                 <span className="font-bold text-amber-950 text-xs flex items-center gap-1.5">
                   <Shield className="w-4 h-4 text-amber-700" />
                   Political Region Polygon
                 </span>
-                <span className="font-mono text-[10px] font-bold text-amber-800 bg-amber-100 px-1.5 py-0.5 rounded border border-amber-300">
+                <span className="cm-num text-[10px] font-bold text-brass bg-[var(--brass-wash)] px-1.5 py-0.5 rounded border border-[rgba(217,167,87,0.4)]">
                   {territoryVerticesCount} pts
                 </span>
               </div>
-              <p className="text-[11px] text-amber-900 leading-relaxed">
+              <p className="text-[11px] text-brass leading-relaxed">
                 <strong>Click on the map</strong> to place border vertices around a kingdom or province. <strong>Double-click</strong> or press <strong>Enter</strong> to close and commit the territory.
               </p>
               {territoryVerticesCount > 0 && (
@@ -2957,7 +2957,7 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                     type="button"
                     disabled={territoryVerticesCount < 3}
                     onClick={onCommitTerritory}
-                    className="flex-1 py-1.5 px-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 disabled:opacity-40 text-white font-semibold text-[11px] cursor-pointer"
+                    className="flex-1 py-1.5 px-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 disabled:opacity-40 text-ink font-semibold text-[11px] cursor-pointer"
                   >
                     Finish Region ({territoryVerticesCount})
                   </button>
@@ -2965,7 +2965,7 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                     id="btn-undo-territory-vertex"
                     type="button"
                     onClick={onUndoTerritoryPoint}
-                    className="py-1.5 px-2 rounded-lg bg-white hover:bg-amber-100 text-amber-900 border border-amber-300 font-semibold text-[11px] cursor-pointer"
+                    className="py-1.5 px-2 rounded-lg bg-card hover:bg-[var(--brass-wash)] text-brass border border-[rgba(217,167,87,0.4)] font-semibold text-[11px] cursor-pointer"
                   >
                     Undo Pt
                   </button>
@@ -2973,7 +2973,7 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                     id="btn-cancel-territory"
                     type="button"
                     onClick={onCancelTerritory}
-                    className="py-1.5 px-2 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 font-semibold text-[11px] cursor-pointer"
+                    className="py-1.5 px-2 rounded-lg bg-[var(--danger-wash)] hover:bg-[var(--danger-wash)] text-red-700 border border-[rgba(210,112,94,0.3)] font-semibold text-[11px] cursor-pointer"
                   >
                     Cancel
                   </button>
@@ -2982,20 +2982,20 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
             </div>
 
             <div className="flex flex-col gap-1">
-              <span className="font-semibold text-slate-800 text-[11px]">Kingdom / Territory Title</span>
+              <span className="font-semibold text-ink text-[11px]">Kingdom / Territory Title</span>
               <input
                 id="input-territory-name"
                 type="text"
                 value={brushSettings.territoryName ?? 'Kingdom of Eldoria'}
                 onChange={(e) => onUpdateBrushSettings({ territoryName: e.target.value })}
                 placeholder="e.g. Kingdom of Eldoria"
-                className="w-full px-2.5 py-1.5 bg-white border border-[#E2D6B5] rounded-md text-xs font-semibold"
+                className="w-full px-2.5 py-1.5 bg-card border border-line rounded-md text-xs font-semibold"
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-2 pt-1 border-t border-[#E2D6B5]/50">
+            <div className="grid grid-cols-2 gap-2 pt-1 border-t border-line/50">
               <div className="flex flex-col gap-1">
-                <span className="font-semibold text-slate-700 text-[11px]">Region Fill Color</span>
+                <span className="font-semibold text-ink-soft text-[11px]">Region Fill Color</span>
                 <input
                   id="input-territory-fill-color"
                   type="color"
@@ -3006,24 +3006,24 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                       territoryBorderColor: e.target.value,
                     });
                   }}
-                  className="w-full h-8 rounded cursor-pointer border border-[#E2D6B5]"
+                  className="w-full h-8 rounded cursor-pointer border border-line"
                 />
               </div>
               <div className="flex flex-col gap-1">
-                <span className="font-semibold text-slate-700 text-[11px]">Border Line Color</span>
+                <span className="font-semibold text-ink-soft text-[11px]">Border Line Color</span>
                 <input
                   id="input-territory-border-color"
                   type="color"
                   value={brushSettings.territoryBorderColor || '#b45309'}
                   onChange={(e) => onUpdateBrushSettings({ territoryBorderColor: e.target.value })}
-                  className="w-full h-8 rounded cursor-pointer border border-[#E2D6B5]"
+                  className="w-full h-8 rounded cursor-pointer border border-line"
                 />
               </div>
             </div>
 
             {/* Quick Heraldic Faction Presets */}
             <div className="flex flex-col gap-1">
-              <span className="text-[10px] font-semibold text-slate-600">Heraldic Realm Swatches</span>
+              <span className="text-[10px] font-semibold text-ink-mute">Heraldic Realm Swatches</span>
               <div className="grid grid-cols-6 gap-1.5">
                 {[
                   { fill: '#f59e0b', border: '#b45309', label: 'Solar Gold' },
@@ -3042,7 +3042,7 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                         territoryBorderColor: preset.border,
                       })
                     }
-                    className="h-6 rounded-md border border-slate-300 shadow-xs cursor-pointer transition-transform hover:scale-105"
+                    className="h-6 rounded-md border border-line shadow-xs cursor-pointer transition-transform hover:scale-105"
                     style={{ backgroundColor: preset.fill }}
                     title={preset.label}
                   />
@@ -3050,10 +3050,10 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
               </div>
             </div>
 
-            <div className="flex flex-col gap-1.5 pt-1 border-t border-[#E2D6B5]/50">
+            <div className="flex flex-col gap-1.5 pt-1 border-t border-line/50">
               <div className="flex justify-between items-center text-[11px]">
-                <span className="font-semibold text-slate-700">Region Fill Opacity</span>
-                <span className="font-mono font-bold text-amber-700">
+                <span className="font-semibold text-ink-soft">Region Fill Opacity</span>
+                <span className="cm-num font-bold text-amber-700">
                   {Math.round((brushSettings.territoryFillOpacity ?? 0.18) * 100)}%
                 </span>
               </div>
@@ -3064,14 +3064,14 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                 step="0.02"
                 value={brushSettings.territoryFillOpacity ?? 0.18}
                 onChange={(e) => onUpdateBrushSettings({ territoryFillOpacity: Number(e.target.value) })}
-                className="w-full accent-amber-600 cursor-pointer h-1.5 bg-[#EFE5C9] rounded-lg"
+                className="w-full accent-[var(--brass)] cursor-pointer h-1.5 bg-well rounded-lg"
               />
             </div>
 
-            <div className="flex flex-col gap-1.5 pt-1 border-t border-[#E2D6B5]/50">
+            <div className="flex flex-col gap-1.5 pt-1 border-t border-line/50">
               <div className="flex justify-between items-center text-[11px]">
-                <span className="font-semibold text-slate-700">Inner Border Glow Width</span>
-                <span className="font-mono font-bold text-amber-700">
+                <span className="font-semibold text-ink-soft">Inner Border Glow Width</span>
+                <span className="cm-num font-bold text-amber-700">
                   {brushSettings.territoryInnerGlowWidth ?? 22}px
                 </span>
               </div>
@@ -3082,12 +3082,12 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                 step="2"
                 value={brushSettings.territoryInnerGlowWidth ?? 22}
                 onChange={(e) => onUpdateBrushSettings({ territoryInnerGlowWidth: Number(e.target.value) })}
-                className="w-full accent-amber-600 cursor-pointer h-1.5 bg-[#EFE5C9] rounded-lg"
+                className="w-full accent-[var(--brass)] cursor-pointer h-1.5 bg-well rounded-lg"
               />
             </div>
 
-            <div className="flex flex-col gap-1.5 pt-1 border-t border-[#E2D6B5]/50">
-              <span className="font-semibold text-slate-700 text-[11px]">Border Line Style</span>
+            <div className="flex flex-col gap-1.5 pt-1 border-t border-line/50">
+              <span className="font-semibold text-ink-soft text-[11px]">Border Line Style</span>
               <div className="grid grid-cols-3 gap-1.5">
                 {[
                   { id: 'dashed', label: 'Dashed' },
@@ -3100,8 +3100,8 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                     onClick={() => onUpdateBrushSettings({ territoryBorderStyle: s.id as any })}
                     className={`py-1.5 rounded-lg font-medium border text-xs cursor-pointer ${
                       (brushSettings.territoryBorderStyle || 'dashed') === s.id
-                        ? 'bg-[#3E2723] text-amber-200 border-[#2D1B18]'
-                        : 'bg-white text-slate-700 border-[#E2D6B5] hover:bg-[#FDF6E3]'
+                        ? 'cm-chip-ink text-[var(--chip-ink-fg)] border-line'
+                        : 'bg-card text-ink-soft border-line hover:bg-raised hover:text-ink'
                     }`}
                   >
                     {s.label}
@@ -3119,26 +3119,26 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
           <div className="flex flex-col gap-3.5">
             {/* Text String Input */}
             <div className="flex flex-col gap-1">
-              <span className="font-semibold text-slate-800 text-[11px]">Annotation Text</span>
+              <span className="font-semibold text-ink text-[11px]">Annotation Text</span>
               <input
                 type="text"
                 value={activeTextString ?? ''}
                 onChange={(e) => onTextStringChange(e.target.value)}
                 placeholder="e.g. Whispering Woods, Dragon Isle..."
-                className="w-full px-2.5 py-1.5 bg-white border border-[#E2D6B5] rounded-md text-xs font-semibold focus:outline-none focus:ring-1 focus:ring-amber-500"
+                className="w-full px-2.5 py-1.5 bg-card border border-line rounded-md text-xs font-semibold focus:outline-none focus:ring-1 focus:ring-brass"
               />
-              <span className="text-[10px] text-slate-500">Click on the map to stamp this label.</span>
+              <span className="text-[10px] text-ink-mute">Click on the map to stamp this label.</span>
             </div>
 
-            <div className="flex flex-col gap-1.5 pt-1 border-t border-[#E2D6B5]/50">
-              <span className="font-semibold text-slate-700 text-[11px]">Label Preset</span>
+            <div className="flex flex-col gap-1.5 pt-1 border-t border-line/50">
+              <span className="font-semibold text-ink-soft text-[11px]">Label Preset</span>
               <div className="grid grid-cols-3 gap-1">
                 {[
                   { id: 'standard', label: 'Standard' },
                   { id: 'regal_serif', label: 'Regal' },
                   { id: 'imperial_spaced', label: 'Imperial' },
                 ].map((preset) => (
-                  <button key={preset.id} onClick={() => onTextPresetStyleChange(preset.id)} className={`rounded border px-1 py-1.5 text-[10px] font-semibold ${textPresetStyle === preset.id ? 'border-amber-700 bg-amber-100 text-amber-900' : 'border-[#E2D6B5] bg-white text-slate-700 hover:bg-[#FDF6E3]'}`}>
+                  <button key={preset.id} onClick={() => onTextPresetStyleChange(preset.id)} className={`rounded border px-1 py-1.5 text-[10px] font-semibold ${textPresetStyle === preset.id ? 'border-amber-700 bg-[var(--brass-wash)] text-brass' : 'border-line bg-card text-ink-soft hover:bg-panel'}`}>
                     {preset.label}
                   </button>
                 ))}
@@ -3146,12 +3146,12 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
             </div>
 
             {/* Font Family */}
-            <div className="flex flex-col gap-1 pt-1 border-t border-[#E2D6B5]/50">
-              <span className="font-semibold text-slate-700 text-[11px]">Font Family</span>
+            <div className="flex flex-col gap-1 pt-1 border-t border-line/50">
+              <span className="font-semibold text-ink-soft text-[11px]">Font Family</span>
               <select
                 value={activeFontFamily || "'Cinzel', serif"}
                 onChange={(e) => onFontFamilyChange(e.target.value)}
-                className="w-full px-2 py-1.5 bg-white border border-[#E2D6B5] rounded-md text-xs cursor-pointer focus:outline-none"
+                className="w-full px-2 py-1.5 bg-card border border-line rounded-md text-xs cursor-pointer focus:outline-none"
               >
                 {FONT_OPTIONS.map((f) => (
                   <option key={f.value} value={f.value}>
@@ -3162,10 +3162,10 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
             </div>
 
             {/* Font Size & Scale (User Request 5) */}
-            <div className="flex flex-col gap-1.5 pt-1 border-t border-[#E2D6B5]/50">
+            <div className="flex flex-col gap-1.5 pt-1 border-t border-line/50">
               <div className="flex justify-between items-center text-[11px]">
-                <span className="font-semibold text-slate-700">Font Size</span>
-                <span className="font-mono font-bold text-amber-700">{activeFontSize ?? 24}px</span>
+                <span className="font-semibold text-ink-soft">Font Size</span>
+                <span className="cm-num font-bold text-amber-700">{activeFontSize ?? 24}px</span>
               </div>
               <input
                 type="range"
@@ -3174,14 +3174,14 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                 step="2"
                 value={activeFontSize ?? 24}
                 onChange={(e) => onFontSizeChange(Number(e.target.value))}
-                className="w-full accent-amber-600 cursor-pointer h-1.5 bg-[#EFE5C9] rounded-lg"
+                className="w-full accent-[var(--brass)] cursor-pointer h-1.5 bg-well rounded-lg"
               />
             </div>
 
             {/* Color Choice for Fonts (User Request 5) */}
-            <div className="flex flex-col gap-1 pt-1 border-t border-[#E2D6B5]/50">
-              <span className="font-semibold text-slate-700 text-[11px]">Font Color</span>
-              <div className="flex items-center gap-2 bg-white p-1 rounded-lg border border-[#E2D6B5]">
+            <div className="flex flex-col gap-1 pt-1 border-t border-line/50">
+              <span className="font-semibold text-ink-soft text-[11px]">Font Color</span>
+              <div className="flex items-center gap-2 bg-card p-1 rounded-lg border border-line">
                 <input
                   type="color"
                   value={activeTextColor || '#fef3c7'}
@@ -3192,14 +3192,14 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                   type="text"
                   value={activeTextColor || '#fef3c7'}
                   onChange={(e) => onTextColorChange(e.target.value)}
-                  className="w-full text-xs font-mono uppercase bg-transparent outline-none"
+                  className="w-full text-xs cm-num uppercase bg-transparent outline-none"
                 />
               </div>
             </div>
 
             {/* Banner Style & Color Choice for Label Box (User Request 5) */}
-            <div className="flex flex-col gap-1.5 pt-1 border-t border-[#E2D6B5]/50">
-              <span className="font-semibold text-slate-700 text-[11px]">Label Box Style</span>
+            <div className="flex flex-col gap-1.5 pt-1 border-t border-line/50">
+              <span className="font-semibold text-ink-soft text-[11px]">Label Box Style</span>
               <div className="grid grid-cols-3 gap-1">
                 {[
                   { id: 'none', label: 'None' },
@@ -3214,8 +3214,8 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                     onClick={() => onBannerStyleChange(b.id)}
                     className={`py-1 rounded text-[10px] font-medium border text-center transition-all cursor-pointer ${
                       activeBannerStyle === b.id
-                        ? 'bg-[#3E2723] text-amber-200 border-[#2D1B18]'
-                        : 'bg-white text-slate-700 border-[#E2D6B5] hover:bg-[#FDF6E3]'
+                        ? 'cm-chip-ink text-[var(--chip-ink-fg)] border-line'
+                        : 'bg-card text-ink-soft border-line hover:bg-raised hover:text-ink'
                     }`}
                   >
                     {b.label}
@@ -3225,10 +3225,10 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
             </div>
 
             {/* Arc Curvature */}
-            <div className="flex flex-col gap-1.5 pt-1 border-t border-[#E2D6B5]/50">
+            <div className="flex flex-col gap-1.5 pt-1 border-t border-line/50">
               <div className="flex justify-between items-center text-[11px]">
-                <span className="font-semibold text-slate-700">Arc Curvature</span>
-                <span className="font-mono font-bold text-amber-700">{textCurvature ?? 0}</span>
+                <span className="font-semibold text-ink-soft">Arc Curvature</span>
+                <span className="cm-num font-bold text-amber-700">{textCurvature ?? 0}</span>
               </div>
               <input
                 type="range"
@@ -3237,7 +3237,7 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                 step="1"
                 value={textCurvature ?? 0}
                 onChange={(e) => onTextCurvatureChange(Number(e.target.value))}
-                className="w-full accent-amber-600 cursor-pointer h-1.5 bg-[#EFE5C9] rounded-lg"
+                className="w-full accent-[var(--brass)] cursor-pointer h-1.5 bg-well rounded-lg"
               />
             </div>
           </div>
@@ -3248,11 +3248,11 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
         {/* ============================================================== */}
         {activeTool === 'eraser' && (
           <div className="flex flex-col gap-3.5">
-            <div className="bg-amber-50/90 p-3 rounded-xl border border-amber-300 flex flex-col gap-1.5">
-              <div className="flex items-center gap-1.5 font-bold text-amber-900 text-xs">
-                <CheckCircle className="w-4 h-4 text-emerald-600" /> Upgraded Precision Eraser
+            <div className="bg-[var(--brass-wash)] p-3 rounded-xl border border-[rgba(217,167,87,0.4)] flex flex-col gap-1.5">
+              <div className="flex items-center gap-1.5 font-bold text-brass text-xs">
+                <CheckCircle className="w-4 h-4 text-sage" /> Upgraded Precision Eraser
               </div>
-              <p className="text-[11px] text-amber-800 leading-relaxed">
+              <p className="text-[11px] text-brass leading-relaxed">
                 <strong>Click directly</strong> on any stamp, label, or river on the canvas to delete it instantly with single-click accuracy. Or <strong>drag across</strong> to sweep-erase an area.
               </p>
             </div>
@@ -3260,8 +3260,8 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
             {/* Sweep Brush Size */}
             <div className="flex flex-col gap-1.5">
               <div className="flex justify-between items-center text-[11px]">
-                <span className="font-semibold text-slate-700">Sweep Brush Radius</span>
-                <span className="font-mono font-bold text-amber-700">{brushSettings.size ?? 30}px</span>
+                <span className="font-semibold text-ink-soft">Sweep Brush Radius</span>
+                <span className="cm-num font-bold text-amber-700">{brushSettings.size ?? 30}px</span>
               </div>
               <input
                 type="range"
@@ -3270,13 +3270,13 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                 step="5"
                 value={brushSettings.size ?? 30}
                 onChange={(e) => onUpdateBrushSettings({ size: Number(e.target.value) })}
-                className="w-full accent-amber-600 cursor-pointer h-1.5 bg-[#EFE5C9] rounded-lg"
+                className="w-full accent-[var(--brass)] cursor-pointer h-1.5 bg-well rounded-lg"
               />
             </div>
 
             {/* Eraser Target Filter */}
-            <div className="flex flex-col gap-1.5 pt-1 border-t border-[#E2D6B5]/50">
-              <span className="font-semibold text-slate-800 text-[11px]">Erase Target Filter</span>
+            <div className="flex flex-col gap-1.5 pt-1 border-t border-line/50">
+              <span className="font-semibold text-ink text-[11px]">Erase Target Filter</span>
               <div className="grid grid-cols-2 gap-1.5">
                 {[
                   { id: 'all', label: 'All Features' },
@@ -3290,8 +3290,8 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                     onClick={() => onUpdateBrushSettings({ eraserTarget: t.id as any })}
                     className={`py-1.5 rounded-lg font-medium border text-center transition-all cursor-pointer text-xs ${
                       (brushSettings.eraserTarget || 'all') === t.id
-                        ? 'bg-[#3E2723] text-amber-200 border-[#2D1B18]'
-                        : 'bg-white text-slate-700 border-[#E2D6B5] hover:bg-[#FDF6E3]'
+                        ? 'cm-chip-ink text-[var(--chip-ink-fg)] border-line'
+                        : 'bg-card text-ink-soft border-line hover:bg-raised hover:text-ink'
                     }`}
                   >
                     {t.label}
@@ -3301,10 +3301,10 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
             </div>
 
             {/* Stamp Thinning Brush Probability (Inkarnate-style forest/mountain thinning) */}
-            <div className="flex flex-col gap-2 pt-2 border-t border-[#E2D6B5]/60 bg-white/70 p-2.5 rounded-xl border">
+            <div className="flex flex-col gap-2 pt-2 border-t border-line bg-card p-2.5 rounded-xl border">
               <div className="flex justify-between items-center text-[11px]">
-                <span className="font-bold text-slate-800">Stamp Thinning Density</span>
-                <span className="font-mono font-bold text-amber-800">
+                <span className="font-bold text-ink">Stamp Thinning Density</span>
+                <span className="cm-num font-bold text-brass">
                   {brushSettings.stampEraserDensity ?? 100}%
                 </span>
               </div>
@@ -3316,7 +3316,7 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                 step="5"
                 value={brushSettings.stampEraserDensity ?? 100}
                 onChange={(e) => onUpdateBrushSettings({ stampEraserDensity: Number(e.target.value) })}
-                className="w-full accent-amber-600 cursor-pointer h-1.5 bg-[#EFE5C9] rounded-lg"
+                className="w-full accent-[var(--brass)] cursor-pointer h-1.5 bg-well rounded-lg"
               />
               <div className="grid grid-cols-3 gap-1">
                 {[
@@ -3330,15 +3330,15 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                     onClick={() => onUpdateBrushSettings({ stampEraserDensity: preset.val })}
                     className={`py-1 rounded text-[10px] font-semibold border cursor-pointer ${
                       (brushSettings.stampEraserDensity ?? 100) === preset.val
-                        ? 'bg-amber-800 text-amber-100 border-amber-900'
-                        : 'bg-[#F4EBD0] text-slate-700 border-[#E2D6B5] hover:bg-[#EFE5C9]'
+                        ? 'bg-brass-deep text-[var(--chip-ink-fg)] border-amber-900'
+                        : 'bg-band text-ink-soft border-line hover:bg-well'
                     }`}
                   >
                     {preset.label}
                   </button>
                 ))}
               </div>
-              <p className="text-[10px] text-slate-500 leading-tight">
+              <p className="text-[10px] text-ink-mute leading-tight">
                 Lower density below 100% to organically thin out dense scattered forests or mountains on each brush pass without wiping clearings bare. Locked stamps are protected.
               </p>
             </div>
@@ -3352,7 +3352,7 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
           <div className="flex flex-col gap-3.5">
             {/* Grid Pattern Selector */}
             <div className="flex flex-col gap-1.5">
-              <span className="font-semibold text-slate-800 text-[11px]">Grid Overlay Pattern</span>
+              <span className="font-semibold text-ink text-[11px]">Grid Overlay Pattern</span>
               <div className="grid grid-cols-2 gap-1.5">
                 {[
                   { id: 'none', label: 'No Grid' },
@@ -3368,8 +3368,8 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                     onClick={() => onUpdateGridConfig({ type: g.id as GridType })}
                     className={`py-2 px-2 rounded-lg font-semibold border text-xs cursor-pointer transition-all ${
                       gridConfig.type === g.id
-                        ? 'bg-[#3E2723] text-amber-200 border-[#2D1B18]'
-                        : 'bg-white text-slate-700 border-[#E2D6B5]'
+                        ? 'cm-chip-ink text-[var(--chip-ink-fg)] border-line'
+                        : 'bg-card text-ink-soft border-line'
                     }`}
                   >
                     {g.label}
@@ -3380,10 +3380,10 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
 
             {/* Grid Size, Opacity & Color */}
             {gridConfig.type !== 'none' && (
-              <div className="flex flex-col gap-2 pt-1 border-t border-[#E2D6B5]/50">
+              <div className="flex flex-col gap-2 pt-1 border-t border-line/50">
                 <div className="flex justify-between items-center text-[11px]">
-                  <span className="font-semibold text-slate-700">Cell Size</span>
-                  <span className="font-mono font-bold text-amber-700">{gridConfig.size}px</span>
+                  <span className="font-semibold text-ink-soft">Cell Size</span>
+                  <span className="cm-num font-bold text-amber-700">{gridConfig.size}px</span>
                 </div>
                 <input
                   type="range"
@@ -3392,12 +3392,12 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                   step="4"
                   value={gridConfig.size}
                   onChange={(e) => onUpdateGridConfig({ size: Number(e.target.value) })}
-                  className="w-full accent-amber-600 cursor-pointer h-1.5 bg-[#EFE5C9] rounded-lg"
+                  className="w-full accent-[var(--brass)] cursor-pointer h-1.5 bg-well rounded-lg"
                 />
 
                 <div className="flex justify-between items-center text-[11px] pt-1">
-                  <span className="font-semibold text-slate-700">Grid Line Opacity</span>
-                  <span className="font-mono font-bold text-amber-700">{Math.round((gridConfig.opacity ?? 0.25) * 100)}%</span>
+                  <span className="font-semibold text-ink-soft">Grid Line Opacity</span>
+                  <span className="cm-num font-bold text-amber-700">{Math.round((gridConfig.opacity ?? 0.25) * 100)}%</span>
                 </div>
                 <input
                   type="range"
@@ -3406,29 +3406,29 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                   step="0.05"
                   value={gridConfig.opacity ?? 0.25}
                   onChange={(e) => onUpdateGridConfig({ opacity: Number(e.target.value) })}
-                  className="w-full accent-amber-600 cursor-pointer h-1.5 bg-[#EFE5C9] rounded-lg"
+                  className="w-full accent-[var(--brass)] cursor-pointer h-1.5 bg-well rounded-lg"
                 />
 
                 <div className="flex items-center justify-between pt-1">
-                  <span className="font-semibold text-slate-700 text-[11px]">Grid Line Color</span>
+                  <span className="font-semibold text-ink-soft text-[11px]">Grid Line Color</span>
                   <input
                     type="color"
                     value={gridConfig.color || '#ffffff'}
                     onChange={(e) => onUpdateGridConfig({ color: e.target.value })}
-                    className="w-8 h-6 rounded cursor-pointer border border-[#E2D6B5]"
+                    className="w-8 h-6 rounded cursor-pointer border border-line"
                   />
                 </div>
               </div>
             )}
 
             {/* Cartographic Atlas Overlays (Compass Rose, Scale Bar, Frame, Rhumb Lines) */}
-            <div className="flex flex-col gap-2 pt-2 border-t border-[#E2D6B5]/50">
-              <span className="font-semibold text-slate-800 text-[11px]">Cartographic Atlas Overlays</span>
+            <div className="flex flex-col gap-2 pt-2 border-t border-line/50">
+              <span className="font-semibold text-ink text-[11px]">Cartographic Atlas Overlays</span>
 
-              <label className="flex items-center justify-between cursor-pointer text-xs bg-white/70 p-2 rounded-lg border border-[#E2D6B5]">
+              <label className="flex items-center justify-between cursor-pointer text-xs bg-card p-2 rounded-lg border border-line">
                 <div>
-                  <div className="font-semibold text-slate-800">Engraved Compass Rose</div>
-                  <div className="text-[10px] text-slate-500">8-point ornate cardinal rose on map corner</div>
+                  <div className="font-semibold text-ink">Engraved Compass Rose</div>
+                  <div className="text-[10px] text-ink-mute">8-point ornate cardinal rose on map corner</div>
                 </div>
                 <input
                   id="chk-grid-compass-rose"
@@ -3452,8 +3452,8 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                       onClick={() => onUpdateGridConfig({ compassCorner: c.id as any })}
                       className={`py-1 rounded text-[10px] font-semibold border cursor-pointer ${
                         (gridConfig.compassCorner || 'top-right') === c.id
-                          ? 'bg-[#3E2723] text-amber-200 border-[#2D1B18]'
-                          : 'bg-white text-slate-700 border-[#E2D6B5]'
+                          ? 'cm-chip-ink text-[var(--chip-ink-fg)] border-line'
+                          : 'bg-card text-ink-soft border-line'
                       }`}
                     >
                       {c.label}
@@ -3462,10 +3462,10 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                 </div>
               )}
 
-              <label className="flex items-center justify-between cursor-pointer text-xs bg-white/70 p-2 rounded-lg border border-[#E2D6B5]">
+              <label className="flex items-center justify-between cursor-pointer text-xs bg-card p-2 rounded-lg border border-line">
                 <div>
-                  <div className="font-semibold text-slate-800">Distance Scale Bar</div>
-                  <div className="text-[10px] text-slate-500">Segmented cartographic ruler in bottom-right</div>
+                  <div className="font-semibold text-ink">Distance Scale Bar</div>
+                  <div className="text-[10px] text-ink-mute">Segmented cartographic ruler in bottom-right</div>
                 </div>
                 <input
                   id="chk-grid-scale-bar"
@@ -3477,9 +3477,9 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
               </label>
 
               {gridConfig.showScaleBar && (
-                <div className="grid grid-cols-2 gap-1.5 bg-white/60 p-2 rounded-lg border border-[#E2D6B5]">
+                <div className="grid grid-cols-2 gap-1.5 bg-card p-2 rounded-lg border border-line">
                   <div className="flex flex-col gap-0.5">
-                    <span className="text-[10px] text-slate-600">Bar Span</span>
+                    <span className="text-[10px] text-ink-mute">Bar Span</span>
                     <input
                       type="number"
                       min="10"
@@ -3487,15 +3487,15 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                       step="10"
                       value={gridConfig.scaleBarDistance || 200}
                       onChange={(e) => onUpdateGridConfig({ scaleBarDistance: Math.max(10, Number(e.target.value) || 200) })}
-                      className="px-2 py-1 rounded border border-[#E2D6B5] bg-white text-xs font-mono"
+                      className="px-2 py-1 rounded border border-line bg-card text-xs cm-num"
                     />
                   </div>
                   <div className="flex flex-col gap-0.5">
-                    <span className="text-[10px] text-slate-600">Unit</span>
+                    <span className="text-[10px] text-ink-mute">Unit</span>
                     <select
                       value={gridConfig.scaleBarUnit || 'miles'}
                       onChange={(e) => onUpdateGridConfig({ scaleBarUnit: e.target.value as any })}
-                      className="px-2 py-1 rounded border border-[#E2D6B5] bg-white text-xs font-semibold cursor-pointer"
+                      className="px-2 py-1 rounded border border-line bg-card text-xs font-semibold cursor-pointer"
                     >
                       <option value="miles">Miles</option>
                       <option value="leagues">Leagues</option>
@@ -3505,10 +3505,10 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                 </div>
               )}
 
-              <label className="flex items-center justify-between cursor-pointer text-xs bg-white/70 p-2 rounded-lg border border-[#E2D6B5]">
+              <label className="flex items-center justify-between cursor-pointer text-xs bg-card p-2 rounded-lg border border-line">
                 <div>
-                  <div className="font-semibold text-slate-800">Ornamental Atlas Frame</div>
-                  <div className="text-[10px] text-slate-500">Classic alternating degree frame around map</div>
+                  <div className="font-semibold text-ink">Ornamental Atlas Frame</div>
+                  <div className="text-[10px] text-ink-mute">Classic alternating degree frame around map</div>
                 </div>
                 <input
                   id="chk-grid-map-border"
@@ -3519,10 +3519,10 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                 />
               </label>
 
-              <label className="flex items-center justify-between cursor-pointer text-xs bg-white/70 p-2 rounded-lg border border-[#E2D6B5]">
+              <label className="flex items-center justify-between cursor-pointer text-xs bg-card p-2 rounded-lg border border-line">
                 <div>
-                  <div className="font-semibold text-slate-800">Portolan Nautical Rhumb Lines</div>
-                  <div className="text-[10px] text-slate-500">16-point sea navigation ray network</div>
+                  <div className="font-semibold text-ink">Portolan Nautical Rhumb Lines</div>
+                  <div className="text-[10px] text-ink-mute">16-point sea navigation ray network</div>
                 </div>
                 <input
                   id="chk-grid-rhumb-lines"
@@ -3533,10 +3533,10 @@ export const ToolSettingsPanel: React.FC<ToolSettingsPanelProps> = React.memo(({
                 />
               </label>
 
-              <label className="flex items-center justify-between cursor-pointer text-xs bg-white/70 p-2 rounded-lg border border-[#E2D6B5]">
+              <label className="flex items-center justify-between cursor-pointer text-xs bg-card p-2 rounded-lg border border-line">
                 <div>
-                  <div className="font-semibold text-slate-800">Margin Coordinates (A–Z / 1–20)</div>
-                  <div className="text-[10px] text-slate-500">Alphanumeric index along map borders</div>
+                  <div className="font-semibold text-ink">Margin Coordinates (A–Z / 1–20)</div>
+                  <div className="text-[10px] text-ink-mute">Alphanumeric index along map borders</div>
                 </div>
                 <input
                   id="chk-grid-coordinates"

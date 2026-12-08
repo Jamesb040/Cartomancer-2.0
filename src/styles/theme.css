@@ -1,0 +1,249 @@
+/* ============================================================================
+ * Cartomancer — Theme Tokens
+ * ----------------------------------------------------------------------------
+ * Two warm themes share one semantic token vocabulary:
+ *
+ *   «Guild Hall at Dusk»  (default, warm dark)   — :root
+ *   «Sunlit Parchment»    (warm light toggle)    — [data-theme="parchment"]
+ *
+ * Nothing in this file affects canvas pixels; it only dresses the workshop.
+ * ========================================================================= */
+
+:root,
+:root[data-theme='guildhall'] {
+  color-scheme: dark;
+
+  /* --- Surfaces: espresso / walnut / warm charcoal ------------------------ */
+  --surface-void: #0e0b08;        /* behind everything / canvas mount edge  */
+  --surface-0: #15110d;           /* app shell, tool rail, navbar           */
+  --surface-1: #1c1712;           /* panels & drawers                       */
+  --surface-2: #241d16;           /* raised cards, popovers                 */
+  --surface-3: #2e251c;           /* hover / raised-high, inset chips       */
+  --surface-band: #231b14;        /* panel header bands                     */
+  --surface-inset: #120e0a;       /* wells: inputs, minimap, code blocks    */
+  --surface-table: #191410;       /* drafting table felt behind the sheet   */
+
+  /* --- Ink: cream & parchment -------------------------------------------- */
+  --text-strong: #f4e9d2;
+  --text-body: #d9c9ac;
+  --text-muted: #a89477;
+  --text-faint: #a3937a;
+  --text-on-accent: #2a1d0c;
+
+  /* --- Hairlines: brass-tinted, never pure gray --------------------------- */
+  --border-subtle: rgba(216, 183, 122, 0.14);
+  --border-strong: rgba(216, 183, 122, 0.28);
+  --border-inset: rgba(0, 0, 0, 0.5);
+
+  /* --- Burnished brass: primary accent ------------------------------------- */
+  --brass: #d9a757;
+  --brass-strong: #efc57e;
+  --brass-deep: #a97a33;
+  --brass-wash: rgba(217, 167, 87, 0.12);
+  --brass-text: #efc57e;
+  /* Button gradient stops (kept separate from --brass-deep so brass buttons
+     stay luminous in the dark theme while borders stay deep). */
+  --brass-btn-from: #efc57e;
+  --brass-btn-to: #b8813a;
+
+  /* --- Botanical sage: active / positive ----------------------------------- */
+  --sage: #8fa97b;
+  --sage-strong: #a9c294;
+  --sage-deep: #5f7a50;
+  --sage-wash: rgba(143, 169, 123, 0.13);
+  --sage-text: #a9c294;
+
+  /* --- Terracotta: warm highlight / attention ------------------------------ */
+  --terracotta: #c97b5a;
+  --terracotta-strong: #e39a78;
+  --terracotta-wash: rgba(201, 123, 90, 0.14);
+  --terracotta-text: #e39a78;
+
+  /* --- Supporting warm hues ------------------------------------------------ */
+  --danger: #d2705e;
+  --danger-wash: rgba(210, 112, 94, 0.14);
+  --danger-text: #e59484;
+  --info: #86afa6;                /* muted lagoon teal — never cold neon    */
+  --info-deep: #5d877f;
+  --info-wash: rgba(134, 175, 166, 0.14);
+  --info-text: #9cc2b9;
+  --plum: #b08d9c;
+  --plum-wash: rgba(176, 141, 156, 0.14);
+  --plum-text: #c7a6b3;
+
+  /* --- Chip used for "inked" accents (was #3E2723) ------------------------- */
+  --chip-ink-bg: #33281d;
+  --chip-ink-fg: #f0d9ac;
+
+  /* --- Depth: soft, lamp-lit shadows -------------------------------------- */
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4), 0 10px 26px -14px rgba(0, 0, 0, 0.75);
+  --shadow-lift: 0 2px 5px rgba(0, 0, 0, 0.38), 0 18px 44px -18px rgba(0, 0, 0, 0.85);
+  --shadow-float: 0 28px 70px -22px rgba(0, 0, 0, 0.9), 0 6px 16px rgba(0, 0, 0, 0.45);
+  --shadow-sheet: 0 1px 0 rgba(255, 236, 200, 0.06) inset, 0 2px 6px rgba(0, 0, 0, 0.5),
+    0 34px 70px -28px rgba(0, 0, 0, 0.95), 0 80px 120px -60px rgba(0, 0, 0, 0.9);
+  --shadow-brass-glow: 0 0 0 1px rgba(217, 167, 87, 0.4), 0 0 18px rgba(217, 167, 87, 0.28);
+  --focus-ring: rgba(239, 197, 126, 0.75);
+
+  /* --- Workspace dressing -------------------------------------------------- */
+  --sheet-edge: #0d0906;          /* dark leather mount under the paper     */
+  --sheet-paper-rim: #f1e2bf;     /* the visible paper gutter of the sheet  */
+  --grid-dot: rgba(217, 167, 87, 0.11);
+  --grid-dot-faint: rgba(217, 167, 87, 0.05);
+  --table-vignette: rgba(0, 0, 0, 0.5);
+
+  /* --- Texture & chrome details -------------------------------------------- */
+  --grain-opacity: 0.055;
+  --grain-blend: overlay;
+  --scrim-color: #120d08;
+  --selection-bg: rgba(217, 167, 87, 0.3);
+  --scroll-thumb: rgba(216, 183, 122, 0.22);
+  --scroll-thumb-hover: rgba(217, 167, 87, 0.55);
+  --track-bg: #140f0b;
+  --track-border: rgba(216, 183, 122, 0.16);
+
+  /* Chevron used by <select>; colored per theme. */
+  --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.4 6 6.4l5-5' fill='none' stroke='%23d9a757' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+
+  /* Ambient brass hairline gradient used on panel tops */
+  --hairline-warm: linear-gradient(
+    90deg,
+    transparent,
+    rgba(217, 167, 87, 0.35),
+    transparent
+  );
+}
+
+[data-theme='parchment'] {
+  color-scheme: light;
+
+  /* --- Surfaces: vellum, cream, sunlit linen ------------------------------- */
+  --surface-void: #d8c6a3;
+  --surface-0: #eee1c4;
+  --surface-1: #f8efd9;
+  --surface-2: #fff9ec;
+  --surface-3: #f1e4c8;
+  --surface-band: #ecdcba;
+  --surface-inset: #e7d7b6;
+  --surface-table: #e6d6b5;
+
+  /* --- Ink: warm sepia ------------------------------------------------------ */
+  --text-strong: #33251a;
+  --text-body: #4b3826;
+  --text-muted: #755c42;
+  --text-faint: #6f5a43;
+  --text-on-accent: #fff7e6;
+
+  /* --- Hairlines ------------------------------------------------------------ */
+  --border-subtle: rgba(90, 66, 38, 0.16);
+  --border-strong: rgba(90, 66, 38, 0.32);
+  --border-inset: rgba(90, 66, 38, 0.22);
+
+  /* --- Accents: ochre, terracotta, forest ---------------------------------- */
+  --brass: #a6762c;
+  --brass-strong: #8c6120;
+  --brass-deep: #6b4915;
+  --brass-wash: rgba(166, 118, 44, 0.12);
+  --brass-text: #8c6120;
+  /* Deeper ochre so the cream label clears AA across the whole gradient. */
+  --brass-btn-from: #96661f;
+  --brass-btn-to: #8c6120;
+
+  --sage: #3f6b4e;
+  --sage-strong: #2f543c;
+  --sage-deep: #24422e;
+  --sage-wash: rgba(63, 107, 78, 0.1);
+  --sage-text: #2f543c;
+
+  --terracotta: #b15a3c;
+  --terracotta-strong: #96462c;
+  --terracotta-wash: rgba(177, 90, 60, 0.1);
+  --terracotta-text: #96462c;
+
+  --danger: #a8483a;
+  --danger-wash: rgba(168, 72, 58, 0.1);
+  --danger-text: #96382b;
+  --info: #4c7b74;
+  --info-deep: #3a615b;
+  --info-wash: rgba(76, 123, 116, 0.1);
+  --info-text: #3a615b;
+  --plum: #8e5d74;
+  --plum-wash: rgba(142, 93, 116, 0.1);
+  --plum-text: #7c4d63;
+
+  --chip-ink-bg: #3b2b1c;
+  --chip-ink-fg: #f4e3c2;
+
+  /* --- Depth: softer daylight shadows -------------------------------------- */
+  --shadow-card: 0 1px 2px rgba(76, 56, 28, 0.1), 0 10px 22px -14px rgba(76, 56, 28, 0.32);
+  --shadow-lift: 0 2px 4px rgba(76, 56, 28, 0.12), 0 18px 36px -18px rgba(76, 56, 28, 0.38);
+  --shadow-float: 0 30px 70px -26px rgba(76, 56, 28, 0.5), 0 6px 16px rgba(76, 56, 28, 0.14);
+  --shadow-sheet: 0 1px 0 rgba(255, 255, 255, 0.55) inset, 0 2px 5px rgba(76, 56, 28, 0.22),
+    0 30px 60px -26px rgba(76, 56, 28, 0.45), 0 70px 110px -60px rgba(76, 56, 28, 0.4);
+  --shadow-brass-glow: 0 0 0 1px rgba(166, 118, 44, 0.35), 0 0 16px rgba(166, 118, 44, 0.22);
+  --focus-ring: rgba(140, 97, 32, 0.6);
+
+  --sheet-edge: #b79c6d;
+  --sheet-paper-rim: #fff6e2;
+  --grid-dot: rgba(107, 73, 21, 0.14);
+  --grid-dot-faint: rgba(107, 73, 21, 0.06);
+  --table-vignette: rgba(80, 58, 30, 0.22);
+
+  --grain-opacity: 0.04;
+  --grain-blend: multiply;
+  --scrim-color: #3b2b1c;
+  --selection-bg: rgba(166, 118, 44, 0.24);
+  --scroll-thumb: rgba(90, 66, 38, 0.28);
+  --scroll-thumb-hover: rgba(140, 97, 32, 0.6);
+  --track-bg: #e0cda8;
+  --track-border: rgba(90, 66, 38, 0.22);
+
+  --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.4 6 6.4l5-5' fill='none' stroke='%238c6120' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+
+  --hairline-warm: linear-gradient(
+    90deg,
+    transparent,
+    rgba(140, 97, 32, 0.3),
+    transparent
+  );
+}
+
+/* ---------------------------------------------------------------------------
+ * Tailwind v4 bridge — exposes tokens as utilities (bg-panel, text-ink, …).
+ * `inline` keeps utilities pointing at the live custom properties so theme
+ * switching does not need a rebuild.
+ * ------------------------------------------------------------------------- */
+@theme inline {
+  --font-sans: 'Alegreya Sans', 'Segoe UI', 'Helvetica Neue', sans-serif;
+  --font-display: 'Fraunces Variable', 'Iowan Old Style', Georgia, 'Times New Roman', serif;
+
+  --color-shell: var(--surface-0);
+  --color-panel: var(--surface-1);
+  --color-card: var(--surface-2);
+  --color-raised: var(--surface-3);
+  --color-band: var(--surface-band);
+  --color-well: var(--surface-inset);
+  --color-table: var(--surface-table);
+
+  --color-ink: var(--text-strong);
+  --color-ink-soft: var(--text-body);
+  --color-ink-mute: var(--text-muted);
+  --color-ink-faint: var(--text-faint);
+
+  --color-line: var(--border-subtle);
+  --color-line-strong: var(--border-strong);
+  --color-shell: var(--surface-0);
+
+  --color-brass: var(--brass);
+  --color-brass-bright: var(--brass-strong);
+  --color-brass-deep: var(--brass-deep);
+  --color-sage: var(--sage);
+  --color-sage-deep: var(--sage-deep);
+  --color-clay: var(--terracotta);
+  --color-danger: var(--danger);
+  --color-info: var(--info);
+  --color-info-deep: var(--info-deep);
+  --color-lagoon: var(--info);
+  --color-plum: var(--plum);
+
+  --radius-organic: 0.9rem;
+}

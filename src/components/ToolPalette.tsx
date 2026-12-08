@@ -1,5 +1,9 @@
 /**
- * Cartomancer Fantasy Map Maker - Merak-Inspired Categorized Left Tool Rail
+ * Cartomancer Fantasy Map Maker - Cartographer's Tool Rail
+ * ----------------------------------------------------------------------------
+ * A walnut rail of hand-tool buttons. The active tool reads as a pressed brass
+ * stamp with a warm lamp glow; hovering raises a small "field note" card with
+ * the tool's name, hotkey and a line of flavor.
  */
 
 import React from 'react';
@@ -35,6 +39,7 @@ interface ToolDefinition {
   group: 'terrain' | 'atlas' | 'utility';
   icon: React.ElementType;
   description: string;
+  flavor: string;
 }
 
 const TOOLS: ToolDefinition[] = [
@@ -45,6 +50,7 @@ const TOOLS: ToolDefinition[] = [
     group: 'terrain',
     icon: MousePointer,
     description: 'Select, move, scale, or rotate placed stamps, territories, paths, and labels',
+    flavor: 'Pick up an object and nudge it into place.',
   },
   {
     id: 'mask',
@@ -53,6 +59,7 @@ const TOOLS: ToolDefinition[] = [
     group: 'terrain',
     icon: MountainSnow,
     description: 'Sculpt continents, islands, and coastlines (Add Land / Carve Ocean)',
+    flavor: 'Raise a continent from the deep, or drown a shore.',
   },
   {
     id: 'elevation',
@@ -61,6 +68,7 @@ const TOOLS: ToolDefinition[] = [
     group: 'terrain',
     icon: TrendingUp,
     description: 'Paint elevation contour heights, mountain ridges, and hillshading relief',
+    flavor: 'Lift ridges and uplands till the lamplight catches them.',
   },
   {
     id: 'brush',
@@ -69,6 +77,7 @@ const TOOLS: ToolDefinition[] = [
     group: 'terrain',
     icon: Paintbrush,
     description: 'Paint biomes: meadows, deserts, snow, rocks, marshes, volcanic soil',
+    flavor: 'Meadows, pinewoods, dunes — one dab at a time.',
   },
   {
     id: 'path',
@@ -77,6 +86,7 @@ const TOOLS: ToolDefinition[] = [
     group: 'atlas',
     icon: Spline,
     description: 'Draw winding rivers, cobblestone roads, and trade routes',
+    flavor: 'Let rivers wander and roads find their way.',
   },
   {
     id: 'territory',
@@ -85,6 +95,7 @@ const TOOLS: ToolDefinition[] = [
     group: 'atlas',
     icon: Shield,
     description: 'Draw kingdom regions and political territories with inner border glow',
+    flavor: 'Claim borders with a herald\u2019s flourish.',
   },
   {
     id: 'stamp',
@@ -93,6 +104,7 @@ const TOOLS: ToolDefinition[] = [
     group: 'atlas',
     icon: TreePine,
     description: 'Place mountains, forests, castles, and custom uploaded AI assets',
+    flavor: 'Set down forests, keeps and little wonders.',
   },
   {
     id: 'text',
@@ -101,6 +113,7 @@ const TOOLS: ToolDefinition[] = [
     group: 'atlas',
     icon: Type,
     description: 'Add ornate medieval and fantasy typography annotations',
+    flavor: 'Name the seas and title the world.',
   },
   {
     id: 'grid',
@@ -109,6 +122,7 @@ const TOOLS: ToolDefinition[] = [
     group: 'utility',
     icon: Grid,
     description: 'Configure tactical square, hexagonal, or isometric map grids',
+    flavor: 'Square up your atlas for the players.',
   },
   {
     id: 'eraser',
@@ -117,6 +131,7 @@ const TOOLS: ToolDefinition[] = [
     group: 'utility',
     icon: Eraser,
     description: 'Erase or probabilistically thin out placed stamps, paths, territories, or labels',
+    flavor: 'Soft pencil-rubber for second thoughts.',
   },
 ];
 
@@ -141,7 +156,7 @@ export const ToolPalette: React.FC<ToolPaletteProps> = React.memo(({
         return;
       }
 
-      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
 
       const key = e.key.toUpperCase();
       const match = TOOLS.find((t) => t.hotkey === key);
@@ -164,7 +179,7 @@ export const ToolPalette: React.FC<ToolPaletteProps> = React.memo(({
   return (
     <aside
       id="tool-palette"
-      className="w-14 bg-[#0B101B] border-r border-slate-800 flex flex-col items-center py-2.5 gap-1.5 z-20 select-none justify-between"
+      className="cm-rail flex flex-col items-center py-2.5 gap-1.5 z-30 select-none justify-between shrink-0"
     >
       <div className="flex flex-col gap-1 w-full px-2">
         {TOOLS.map((tool, index) => {
@@ -175,47 +190,42 @@ export const ToolPalette: React.FC<ToolPaletteProps> = React.memo(({
 
           return (
             <React.Fragment key={tool.id}>
-              {showDivider && <div className="h-[1px] w-7 mx-auto bg-slate-800 my-1" />}
+              {showDivider && <div className="cm-rail-divider" />}
               <button
                 id={`tool-btn-${tool.id}`}
                 onClick={() => onSelectTool(tool.id)}
-                className={`group relative w-10 h-10 rounded-xl flex items-center justify-center transition-colors cursor-pointer ${
-                  isActive
-                    ? 'bg-amber-500 text-slate-950 font-bold shadow-md'
-                    : 'text-slate-400 hover:text-slate-100 hover:bg-[#162032]'
-                }`}
-                title={`${tool.name} (${tool.hotkey}) - ${
-                  isActive && isToolSettingsOpen
-                    ? 'Click to collapse settings panel'
-                    : tool.description
-                }`}
+                data-active={isActive}
+                className="cm-tool-btn group"
+                aria-pressed={isActive}
+                aria-label={`${tool.name} (${tool.hotkey})`}
               >
-                <Icon className="w-4.5 h-4.5" />
+                <Icon className="w-[18px] h-[18px]" strokeWidth={isActive ? 2.1 : 1.8} />
 
                 {/* Hotkey Badge */}
                 <span
-                  className={`absolute bottom-0.5 right-1 text-[9px] font-mono font-bold leading-none ${
-                    isActive ? 'text-slate-950' : 'text-slate-500 group-hover:text-slate-300'
+                  className={`cm-hotkey ${
+                    isActive ? 'opacity-80' : 'text-ink-faint group-hover:text-ink-soft'
                   }`}
                 >
                   {tool.hotkey}
                 </span>
 
-                {/* Panel Open Indicator Pip */}
+                {/* Panel Open Indicator Pip — a lit lamp */}
                 {isActive && isToolSettingsOpen && (
-                  <span className="absolute -right-2 top-1/2 -translate-y-1/2 w-1 h-4 bg-amber-400 rounded-l-full" />
+                  <span className="cm-tool-active-lamp" aria-hidden="true" />
                 )}
 
-                {/* Floating Tooltip */}
-                <div className="pointer-events-none absolute left-full ml-3 px-3 py-2 bg-[#0F1623] text-slate-100 text-xs font-semibold rounded-xl shadow-2xl border border-slate-700 whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity z-50">
-                  <div className="flex items-center gap-2">
+                {/* Friendly Field Note Tooltip */}
+                <div className="cm-tooltip" role="tooltip">
+                  <div className="cm-tooltip-title">
                     <span>{tool.name}</span>
-                    <span className="text-amber-400 font-mono text-[10px]">
-                      [{tool.hotkey}]
-                    </span>
+                    <span className="cm-kbd">{tool.hotkey}</span>
                   </div>
-                  <div className="text-[10px] font-normal text-slate-400 max-w-xs text-left mt-0.5">
-                    {tool.description}
+                  <div className="cm-tooltip-flavor">{tool.flavor}</div>
+                  <div className="cm-tooltip-desc">
+                    {isActive && isToolSettingsOpen
+                      ? 'Click again to fold the options drawer away.'
+                      : tool.description}
                   </div>
                 </div>
               </button>
@@ -225,18 +235,27 @@ export const ToolPalette: React.FC<ToolPaletteProps> = React.memo(({
       </div>
 
       {/* Bottom Studio Buttons: Planet Advisor & Asset Outliner */}
-      <div className="w-full px-2 pt-2 border-t border-slate-800 flex flex-col items-center gap-1.5">
+      <div className="w-full px-2 pt-2 border-t border-line flex flex-col items-center gap-1.5">
         {onOpenWorldAdvisor && (
           <button
             id="tool-palette-world-advisor-btn"
             onClick={onOpenWorldAdvisor}
-            className="group relative w-10 h-10 rounded-xl flex items-center justify-center transition-colors bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 border border-amber-500/30 cursor-pointer"
-            title="Planet Advisor & Canvas Size Studio (W)"
+            className="cm-tool-btn group"
+            style={{ color: 'var(--sage-text)' }}
+            aria-label="Planet Advisor (W)"
           >
-            <Globe className="w-4.5 h-4.5" />
-            <span className="absolute bottom-0.5 right-1 text-[9px] font-mono font-bold leading-none text-amber-400/80">
-              W
-            </span>
+            <Globe className="w-[18px] h-[18px]" />
+            <span className="cm-hotkey opacity-70">W</span>
+            <div className="cm-tooltip" role="tooltip">
+              <div className="cm-tooltip-title">
+                <span>Planet Advisor</span>
+                <span className="cm-kbd">W</span>
+              </div>
+              <div className="cm-tooltip-flavor">Consult the cosmology desk.</div>
+              <div className="cm-tooltip-desc">
+                Canvas sizes, tectonic sculpting, river basins and ecosystem seeding.
+              </div>
+            </div>
           </button>
         )}
 
@@ -244,15 +263,26 @@ export const ToolPalette: React.FC<ToolPaletteProps> = React.memo(({
           <button
             id="tool-palette-asset-table-btn"
             onClick={onOpenAssetOutliner}
-            className="group relative w-10 h-10 rounded-xl flex items-center justify-center transition-colors bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 cursor-pointer"
-            title="Master Asset Outliner (L) - Search, Select, Locate and Delete rendered elements"
+            className="cm-tool-btn group"
+            style={{ color: 'var(--sage-text)' }}
+            aria-label="Master Asset Outliner (L)"
           >
-            <Layers className="w-4.5 h-4.5" />
+            <Layers className="w-[18px] h-[18px]" />
             {assetCount !== undefined && assetCount > 0 && (
-              <span className="absolute -top-1 -right-1 bg-emerald-500 text-slate-950 text-[9px] font-mono tabular-nums font-bold px-1 rounded-full">
+              <span className="absolute -top-1 -right-1 min-w-[15px] h-[15px] px-1 grid place-items-center bg-sage text-[9px] font-bold text-[var(--text-on-accent)] rounded-full border border-[var(--sage-deep)] shadow-sm">
                 {assetCount > 99 ? '99+' : assetCount}
               </span>
             )}
+            <div className="cm-tooltip" role="tooltip">
+              <div className="cm-tooltip-title">
+                <span>Asset Outliner</span>
+                <span className="cm-kbd">L</span>
+              </div>
+              <div className="cm-tooltip-flavor">The ledger of everything placed.</div>
+              <div className="cm-tooltip-desc">
+                Search, locate, and tidy every stamp, path and label on the sheet.
+              </div>
+            </div>
           </button>
         )}
       </div>

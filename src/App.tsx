@@ -29,6 +29,7 @@ import {
 } from './types';
 import { DEFAULT_BIOMES, DEFAULT_STAMP_ASSETS } from './data/defaultAssets';
 import { TEMPLATES } from './data/templates';
+import { buildFirstRealm } from './utils/scenes/firstRealm';
 import { imageManager } from './utils/imageManager';
 import { assetStorage } from './utils/assetStorage';
 import { AutosavePayload, AutosaveRecord } from './utils/projectAutosave';
@@ -64,6 +65,8 @@ import { useTransformManager } from './hooks/useTransformManager';
 import { useEraser } from './hooks/useEraser';
 import { useAutosave } from './hooks/useAutosave';
 import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts';
+import { useUiTheme } from './hooks/useUiTheme';
+import { Compass } from 'lucide-react';
 
 // Subcomponents
 import { Navbar } from './components/Navbar';
@@ -88,6 +91,10 @@ const safeProjectFilename = (name: string): string =>
   name.trim().toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') || 'cartomancer_map';
 
 export default function App() {
+  // --- Workshop Lighting (presentation-only theme state) ---
+  const { theme: uiTheme, toggleTheme: toggleUiTheme, setPreference: setUiThemePreference } =
+    useUiTheme();
+
   // --- Project Configuration ---
   const [projectName, setProjectName] = useState('Realm of Eldoria');
   const [dimensions, setDimensions] = useState<CanvasDimensions>(DEFAULT_DIMENSIONS);
@@ -231,6 +238,7 @@ export default function App() {
   const viewportRef = useRef<HTMLDivElement>(null);
   const mapStageRef = useRef<HTMLDivElement>(null);
   const brushPreviewRef = useRef<HTMLDivElement>(null);
+  const brushRingFrameRef = useRef<number | null>(null);
   const hudCoordsRef = useRef<HTMLSpanElement>(null);
   const mainCanvasRef = useRef<HTMLCanvasElement>(null);
   const maskCanvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -394,6 +402,57 @@ export default function App() {
     ]
   );
 
+  // Mirror of the redraw coordinator so schedulers defined below can call the
+  // latest closure without re-subscribing.
+  const requestRedrawRef = useRef(requestRedraw);
+  requestRedrawRef.current = requestRedraw;
+
+  // --- Frame-coalesced terrain repaint -------------------------------------
+  // A stroke can fire several mousemoves per frame; repainting each one is
+  // wasted work and makes the brush feel heavy. Collapse them to one paint
+  // per animation frame.
+  const terrainRepaintFrameRef = useRef<number | null>(null);
+  const scheduleTerrainRepaint = useCallback(() => {
+    if (terrainRepaintFrameRef.current !== null) return;
+    terrainRepaintFrameRef.current = requestAnimationFrame(() => {
+      terrainRepaintFrameRef.current = null;
+      requestRedrawRef.current();
+    });
+  }, []);
+
+  // --- Asset arrival → repaint ---------------------------------------------
+  // The opening render happens before the stamp PNGs have decoded, so stamps
+  // are skipped by the renderer on the first pass. Repaint as art lands, and
+  // again once the queue drains. Coalesced to roughly one repaint every other
+  // frame so a burst of 100+ assets cannot thrash the canvas.
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    let minimapPending = false;
+
+    const queueRepaint = () => {
+      if (timer !== null) return;
+      timer = setTimeout(() => {
+        timer = null;
+        requestRedrawRef.current();
+        if (!minimapPending) {
+          minimapPending = true;
+          // The navigator reads from the main canvas, so it only needs one
+          // catch-up bump per burst rather than one per asset.
+          setTimeout(() => {
+            minimapPending = false;
+            setMinimapTick((t) => t + 1);
+          }, 220);
+        }
+      }, 32);
+    };
+
+    const unsubscribe = imageManager.onAssetLoaded(queueRepaint);
+    return () => {
+      unsubscribe();
+      if (timer !== null) clearTimeout(timer);
+    };
+  }, []);
+
   // --- 2. Viewport Hook (with Alt+Wheel & Shift+Wheel Canvas Hotkeys) ---
   const handleModifierWheel = useCallback(
     (e: WheelEvent): boolean => {
@@ -495,6 +554,16 @@ export default function App() {
     mapStageRef,
     onModifierWheel: handleModifierWheel,
   });
+
+  // Dismiss viewport-local overlays when drawers open/close, since that
+  // resizes the canvas area and would otherwise leave them floating.
+  useEffect(() => {
+    const viewportEl = viewportRef.current;
+    if (!viewportEl || typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(() => setContextMenu(null));
+    observer.observe(viewportEl);
+    return () => observer.disconnect();
+  }, []);
 
   // --- 3. Map History Hook ---
   const {
@@ -907,61 +976,43 @@ export default function App() {
     let newPaths = tmpl.project.paths ? tmpl.project.paths.map((p) => ({ ...p, points: [...p.points] })) : [];
     let newLabels = tmpl.project.labels ? tmpl.project.labels.map((l) => ({ ...l })) : [];
 
-    // The default realm is an interactive fixture, not an empty canvas. It
-    // deliberately uses the repository's discovered PNG packs so every reload
-    // exercises selection, depth sorting, paths, masking, and export.
+    // The opening realm is a designed scene — one coherent island with biome
+    // bands, a relief spine, settlements pinned to real anchors, a river that
+    // flows downhill and cartographer's flourishes. Built in a helper so this
+    // component stays readable; it only fills the offscreen canvases and
+    // returns the matching vector content.
     if (templateKey === 'mythic_realm') {
-      const assetsByCategory = (category: string) =>
-        DEFAULT_STAMP_ASSETS.filter((asset) => asset.category === category);
-      const demoStamp = (category: string, index: number, x: number, y: number, scale: number, layer: number): PlacedStamp | null => {
-        const asset = assetsByCategory(category)[index % Math.max(1, assetsByCategory(category).length)];
-        if (!asset) return null;
-        return {
-          id: `demo_${category}_${index}`,
-          assetId: asset.id,
-          x,
-          y,
-          scale,
-          rotation: ((index * 17) % 24) - 12,
-          flipX: index % 3 === 0,
-          flipY: false,
-          opacity: 0.94,
-          layer,
-          createdAt: 1000 + index,
-        };
-      };
+      const scene = buildFirstRealm(
+        {
+          mask: maskCanvasRef.current,
+          texture: textureCanvasRef.current,
+          waterTexture: waterTextureCanvasRef.current,
+          elevation: elevationCanvasRef.current,
+        },
+        dimensions,
+        { deep: tmpl.project.waterDeepColor ?? '#173b3a', shallow: tmpl.project.waterShallowColor ?? '#4d8b84' }
+      );
 
-      const demoStamps = [
-        ...Array.from({ length: 9 }, (_, i) => demoStamp('trees', i, 300 + (i % 3) * 90, 340 + Math.floor(i / 3) * 72, 0.30 + (i % 3) * 0.04, 1)),
-        ...Array.from({ length: 3 }, (_, i) => demoStamp('swamps', i, 720 + (i % 3) * 55, 585, 0.36, 0)),
-        ...Array.from({ length: 2 }, (_, i) => demoStamp('forts', i, 390 + i * 360, 270 + (i % 2) * 40, 0.42, 3)),
-        ...Array.from({ length: 2 }, (_, i) => demoStamp('lakes', i, 300 + i * 360, 650, 0.42, 0)),
-        ...Array.from({ length: 2 }, (_, i) => demoStamp('piers', i, 830 + i * 55, 470 + (i % 2) * 24, 0.38, 2)),
-      ].filter((stamp): stamp is PlacedStamp => Boolean(stamp));
-      newStamps = demoStamps;
+      newStamps = scene.stamps;
+      newPaths = scene.paths;
+      newLabels = scene.labels;
 
-      newPaths = [
-        {
-          id: 'demo_river_main', style: 'river', points: [{ x: 360, y: 170 }, { x: 420, y: 265 }, { x: 470, y: 370 }, { x: 550, y: 465 }, { x: 690, y: 540 }, { x: 850, y: 610 }], width: 10, color: '#38bdf8', textureId: 'river_water', opacity: 0.95, smoothed: true, taper: true, restrictToLand: true,
-        },
-        {
-          id: 'demo_river_branch', style: 'river', points: [{ x: 690, y: 540 }, { x: 650, y: 475 }, { x: 620, y: 390 }, { x: 590, y: 315 }], width: 6, color: '#60a5fa', textureId: 'river_water', opacity: 0.9, smoothed: true, taper: true, restrictToLand: true,
-        },
-        {
-          id: 'demo_road_north', style: 'road', points: [{ x: 315, y: 210 }, { x: 420, y: 265 }, { x: 550, y: 300 }, { x: 680, y: 300 }, { x: 850, y: 390 }], width: 7, color: '#a16207', textureId: 'dirt_road', opacity: 0.9, smoothed: true, taper: false, restrictToLand: true,
-        },
-        {
-          id: 'demo_border', style: 'border', points: [{ x: 220, y: 300 }, { x: 430, y: 240 }, { x: 700, y: 270 }, { x: 930, y: 430 }, { x: 820, y: 680 }], width: 3, color: '#b45309', opacity: 0.7, smoothed: true, taper: false, restrictToLand: true, dashPattern: [8, 6],
-        },
-      ];
+      stampsRef.current = newStamps;
+      pathsRef.current = newPaths;
+      labelsRef.current = newLabels;
+      setStamps(newStamps);
+      setPaths(newPaths);
+      setLabels(newLabels);
 
-      const demoLabels: PlacedText[] = [
-        { id: 'demo_label_realm', text: 'The Sundered Realm', x: 560, y: 115, fontSize: 34, scale: 1, fontFamily: "'Cinzel', serif", color: '#fef3c7', strokeColor: '#1e293b', strokeWidth: 4, rotation: 0, bannerStyle: 'royal_banner', boxColor: '#78350f', boxBorderColor: '#f59e0b', boxOpacity: 0.9, letterSpacing: 4, curvature: 0, stylePreset: 'regal_serif' },
-        { id: 'demo_label_northwatch', text: 'Northwatch', x: 315, y: 175, fontSize: 18, scale: 1, fontFamily: "'Cinzel', serif", color: '#fef3c7', strokeColor: '#1e293b', strokeWidth: 3, rotation: -8, bannerStyle: 'stone_plaque', boxColor: '#334155', boxBorderColor: '#cbd5e1', boxOpacity: 0.88, letterSpacing: 2, curvature: 0, stylePreset: 'standard' },
-        { id: 'demo_label_fen', text: 'The Low Fen', x: 760, y: 665, fontSize: 20, scale: 1, fontFamily: "'Cinzel', serif", color: '#ecfccb', strokeColor: '#1e293b', strokeWidth: 3, rotation: -5, bannerStyle: 'parchment_ribbon', boxColor: '#365314', boxBorderColor: '#bef264', boxOpacity: 0.82, letterSpacing: 3, curvature: 12, stylePreset: 'imperial_spaced' },
-        { id: 'demo_label_river', text: 'Aurelian River', x: 565, y: 455, fontSize: 17, scale: 1, fontFamily: "'Cinzel', serif", color: '#e0f2fe', strokeColor: '#0c4a6e', strokeWidth: 3, rotation: 18, bannerStyle: 'none', letterSpacing: 2, curvature: 28, stylePreset: 'standard' },
-      ];
-      newLabels = demoLabels;
+      CanvasRenderer.invalidateTerrainCache('all');
+      if (pushHistory) {
+        pushHistorySnapshot(`Load ${tmpl.name}`, { stamps: newStamps, paths: newPaths, labels: newLabels });
+      } else {
+        pushHistorySnapshot('Initial Map State', { stamps: newStamps, paths: newPaths, labels: newLabels });
+      }
+      requestRedraw();
+      setMinimapTick((t) => t + 1);
+      return;
     }
 
     const mask = maskCanvasRef.current;
@@ -2005,6 +2056,7 @@ export default function App() {
     setIsAssetOutlinerOpen,
     handleUndo,
     handleRedo,
+    onToggleUiTheme: toggleUiTheme,
     handleSaveJson,
     handleLoadJson,
     onDeleteSelected: handleDeleteSelected,
@@ -2479,11 +2531,23 @@ export default function App() {
     const coords = getCanvasCoords(e);
     cursorPosRef.current = coords;
 
-    // Fast DOM-direct updates for brush ring and HUD coordinates (zero React re-render lag)
+    // Move the ring in the same frame the paint lands. Painting happens
+    // synchronously inside this handler, so setting `left/top` here would be
+    // queued after the (expensive) canvas work and trail the cursor by a
+    // frame. rAF lands both together.
     if (brushPreviewRef.current) {
       const r = brushSettings.size * zoom;
-      brushPreviewRef.current.style.left = `${pan.x + coords.x * zoom - r}px`;
-      brushPreviewRef.current.style.top = `${pan.y + coords.y * zoom - r}px`;
+      const ringLeft = `${pan.x + coords.x * zoom - r}px`;
+      const ringTop = `${pan.y + coords.y * zoom - r}px`;
+      if (brushRingFrameRef.current !== null) {
+        cancelAnimationFrame(brushRingFrameRef.current);
+      }
+      brushRingFrameRef.current = requestAnimationFrame(() => {
+        brushRingFrameRef.current = null;
+        if (!brushPreviewRef.current) return;
+        brushPreviewRef.current.style.left = ringLeft;
+        brushPreviewRef.current.style.top = ringTop;
+      });
     }
     if (hudCoordsRef.current) {
       hudCoordsRef.current.textContent = `X: ${coords.x} · Y: ${coords.y}`;
@@ -2577,11 +2641,14 @@ export default function App() {
         elevationCanvas: elevationCanvasRef.current,
         heightField: numericHeightfieldEnabled ? heightFieldRef.current : null,
         customBiomes,
-          onRequestRedraw: requestRedraw,
+          // Pattern shaders repaint themselves when their tile decodes; the
+          // stroke's own repaint below covers everything else. Passing
+          // requestRedraw here too would render every mousemove twice.
+          onRequestRedraw: scheduleTerrainRepaint,
         }
       );
       lastPaintPointRef.current = coords;
-      requestRedraw();
+      scheduleTerrainRepaint();
     } else if (activePathDraft) {
       let nextPt = coords;
       if (pathAutoMerge) {
@@ -2781,7 +2848,7 @@ export default function App() {
   const activeBiome = (brushSettings.selectedBiome as BiomePreset) || 'lush_grass';
 
   return (
-    <div id="cartomancer-app" className="h-screen w-screen flex flex-col bg-[#0B101B] text-slate-100 overflow-hidden font-sans select-none">
+    <div id="cartomancer-app" className="h-screen w-screen flex flex-col bg-shell text-ink-soft overflow-hidden font-sans select-none">
       {/* 1. Top Navigation Bar */}
       <Navbar
         projectName={projectName}
@@ -2827,6 +2894,8 @@ export default function App() {
         onTriggerAutosave={triggerAutosave}
         onRestoreAutosave={handleRestoreRecoveryDraft}
         hasRecoveryDraft={Boolean(recoveryDraft)}
+        uiTheme={uiTheme}
+        onSelectTheme={setUiThemePreference}
       />
 
       {/* 2. Main Center Workspace */}
@@ -3121,7 +3190,10 @@ export default function App() {
           {/* Right-Click Canvas Context Menu */}
           {contextMenu && (
             <CanvasContextMenu
+              // The menu now lives inside #map-viewport, so coordinates are viewport-local
+              // and cannot desync when the drawers resize the canvas area.
               position={contextMenu}
+              clampToViewport={false}
               hasSelection={Boolean(selectedStamp || selectedLabel || selectedPath || selectedTerritory)}
               isStampSelected={Boolean(selectedStamp)}
               isMultiStampSelected={selectedStampIds.length > 1}
@@ -3152,13 +3224,13 @@ export default function App() {
           )}
           {isEyedropperActive && (
             <div
-              className="absolute pointer-events-none z-40 bg-slate-900/90 text-white text-[11px] font-semibold px-2.5 py-1 rounded-md shadow-lg border border-violet-400 flex items-center gap-1.5"
+              className="cm-eyedropper-hint absolute pointer-events-none z-40 cm-hud text-ink text-[11px] font-semibold px-2.5 py-1 flex items-center gap-1.5 border-[rgba(176,141,156,0.6)]"
               style={{
                 left: pan.x + cursorPos.x * zoom + 16,
                 top: pan.y + cursorPos.y * zoom + 16,
               }}
             >
-              <span className="w-2.5 h-2.5 rounded-full bg-violet-400 animate-pulse" />
+              <span className="w-2.5 h-2.5 rounded-full bg-plum animate-pulse" />
               <span>Click to sample color (Esc to cancel)</span>
             </div>
           )}
@@ -3166,10 +3238,11 @@ export default function App() {
             <div
               ref={brushPreviewRef}
               id="brush-cursor-preview"
-              className="absolute pointer-events-none z-30 rounded-full border-2 border-amber-400/85 bg-amber-300/10"
+              className="absolute pointer-events-none z-30 rounded-full border-2 border-[var(--brass-strong)]"
               style={{
-                left: pan.x + cursorPosRef.current.x * zoom - brushSettings.size * zoom,
-                top: pan.y + cursorPosRef.current.y * zoom - brushSettings.size * zoom,
+                // Position is owned by the rAF in handleMouseMove while the
+                // pointer is moving; this label is only the initial mount
+                // position, which is why it must not re-assert itself.
                 width: brushSettings.size * zoom * 2,
                 height: brushSettings.size * zoom * 2,
               }}
@@ -3178,7 +3251,7 @@ export default function App() {
           {marquee && (
             <div
               id="selection-marquee"
-              className="absolute pointer-events-none z-30 border border-[#0284c7] bg-[#38bdf8]/15"
+              className="absolute pointer-events-none z-30 border border-[var(--brass)] bg-[var(--brass-wash)]"
               style={{
                 left: Math.min(marquee.startX, marquee.currentX),
                 top: Math.min(marquee.startY, marquee.currentY),
@@ -3187,10 +3260,30 @@ export default function App() {
               }}
             />
           )}
+          {/* The map sheet: a static (non-transformed) paper frame resting on the
+              drafting table. All geometry stays on #map-stage so hit-testing via
+              getBoundingClientRect() remains pixel-exact. */}
+          <div
+            id="map-sheet-frame"
+            className="cm-sheet-frame absolute top-0 left-0 origin-top-left pointer-events-none z-[1]"
+            style={{
+              transform: `translate3d(${pan.x - 3}px, ${pan.y - 3}px, 0px) scale(${zoom})`,
+              willChange: 'transform',
+              width: dimensions.width + 6,
+              height: dimensions.height + 6,
+            }}
+          >
+            <span className="cm-corner cm-corner-tl" aria-hidden="true" />
+            <span className="cm-corner cm-corner-tr" aria-hidden="true" />
+            <span className="cm-corner cm-corner-bl" aria-hidden="true" />
+            <span className="cm-corner cm-corner-br" aria-hidden="true" />
+            <span className="cm-sheet-shadow" aria-hidden="true" />
+          </div>
+
           <div
             ref={mapStageRef}
             id="map-stage"
-            className="absolute origin-top-left shadow-2xl select-none"
+            className="absolute origin-top-left select-none z-[2]"
             style={{
               transform: `translate3d(${pan.x}px, ${pan.y}px, 0px) scale(${zoom})`,
               willChange: 'transform',
@@ -3203,7 +3296,7 @@ export default function App() {
               id="main-map-canvas"
               width={dimensions.width}
               height={dimensions.height}
-              className="rounded-sm shadow-2xl ring-2 ring-slate-700/90 block bg-[#0f172a]"
+              className="block"
             />
 
             {/* Interactive Landmass Shape & Polygon Drafting Overlay */}
@@ -3232,7 +3325,7 @@ export default function App() {
                           cy={landmassShapes.activeShapeDraft.startY}
                           r={4}
                           fill="#ffffff"
-                          stroke="#3E2723"
+                          stroke="#33281d"
                           strokeWidth={2}
                         />
                         <g
@@ -3244,7 +3337,7 @@ export default function App() {
                             width="80"
                             height="20"
                             rx="4"
-                            fill="#3E2723"
+                            fill="#33281d"
                             opacity="0.88"
                           />
                           <text
@@ -3326,33 +3419,51 @@ export default function App() {
             )}
           </div>
 
-          {/* Bottom-Left Studio Telemetry Readout */}
-          <div className="absolute bottom-3 left-3 bg-[#0F1623]/95 backdrop-blur-md border border-slate-700/80 rounded-xl px-3 py-1.5 flex items-center gap-3 text-[11px] text-slate-300 shadow-xl pointer-events-none select-none z-20">
-            <span ref={hudCoordsRef} id="hud-coords-readout" className="font-mono tabular-nums text-slate-200">
-              X: {cursorPosRef.current.x} · Y: {cursorPosRef.current.y}
-            </span>
-            <span className="text-slate-600" aria-hidden="true">·</span>
-            <span className="font-mono tabular-nums text-slate-300">
-              {dimensions.width} × {dimensions.height}
-            </span>
-            <span className="text-slate-600" aria-hidden="true">·</span>
-            <span className="text-amber-400 font-semibold capitalize">
-              Tool: {activeTool}
-            </span>
-          </div>
+          {/* Unified HUD dock: drafting-bench readout + world navigator */}
+          <div className="cm-hud-dock absolute bottom-3 left-3 right-3 flex items-end justify-between gap-3">
+            {/* Bottom-Left Drafting Bench Readout */}
+            <div
+              id="hud-telemetry"
+              className="cm-hud pl-2 pr-3 py-1.5 flex items-center gap-2.5 pointer-events-none select-none"
+            >
+              <span className="w-5 h-5 rounded-md grid place-items-center bg-[var(--brass-wash)] border border-[rgba(217,167,87,0.28)] text-brass shrink-0">
+                <Compass className="w-3 h-3" />
+              </span>
+              <span className="flex flex-col leading-none gap-0.5">
+                <span className="cm-hud-label">Sheet</span>
+                <span className="cm-num text-[11px] font-semibold text-ink-soft">
+                  {dimensions.width} × {dimensions.height}
+                </span>
+              </span>
+              <span className="w-px h-6 bg-[var(--border-subtle)]" aria-hidden="true" />
+              <span className="flex flex-col leading-none gap-0.5">
+                <span className="cm-hud-label">Cursor</span>
+                <span ref={hudCoordsRef} id="hud-coords-readout" className="cm-num text-[11px] text-ink-soft">
+                  {cursorPosRef.current.x}, {cursorPosRef.current.y}
+                </span>
+              </span>
+              <span className="w-px h-6 bg-[var(--border-subtle)]" aria-hidden="true" />
+              <span className="flex flex-col leading-none gap-0.5">
+                <span className="cm-hud-label">In hand</span>
+                <span id="hud-active-tool" className="text-[11px] font-semibold text-brass capitalize">
+                  {activeTool}
+                </span>
+              </span>
+            </div>
 
-          {/* Bottom-Right Interactive World Navigator & Map Size Switcher */}
-          <MinimapNavigator
-            mainCanvasRef={mainCanvasRef}
-            viewportRef={viewportRef}
-            dimensions={dimensions}
-            zoom={zoom}
-            pan={pan}
-            onPanChange={(nextPan) => setPan(nextPan)}
-            onFitToScreen={() => fitToScreen()}
-            onResizeCanvas={handleResizeCanvas}
-            renderTrigger={minimapTick}
-          />
+            {/* Bottom-Right Interactive World Navigator & Map Size Switcher */}
+            <MinimapNavigator
+              mainCanvasRef={mainCanvasRef}
+              viewportRef={viewportRef}
+              dimensions={dimensions}
+              zoom={zoom}
+              pan={pan}
+              onPanChange={(nextPan) => setPan(nextPan)}
+              onFitToScreen={() => fitToScreen()}
+              onResizeCanvas={handleResizeCanvas}
+              renderTrigger={minimapTick}
+            />
+          </div>
         </div>
 
         <LayersPanel

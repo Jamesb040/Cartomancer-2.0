@@ -16,6 +16,8 @@ import {
 
 interface CanvasContextMenuProps {
   position: { x: number; y: number } | null;
+  /** When false the menu is positioned relative to the canvas viewport. */
+  clampToViewport?: boolean;
   hasSelection: boolean;
   isStampSelected: boolean;
   isMultiStampSelected: boolean;
@@ -38,6 +40,7 @@ interface CanvasContextMenuProps {
 
 export const CanvasContextMenu: React.FC<CanvasContextMenuProps> = ({
   position,
+  clampToViewport = true,
   hasSelection,
   isStampSelected,
   isMultiStampSelected,
@@ -59,8 +62,12 @@ export const CanvasContextMenu: React.FC<CanvasContextMenuProps> = ({
 }) => {
   if (!position) return null;
 
-  const menuX = Math.min(window.innerWidth - 220, Math.max(12, position.x));
-  const menuY = Math.min(window.innerHeight - 320, Math.max(12, position.y));
+  const menuX = clampToViewport
+    ? Math.min(window.innerWidth - 220, Math.max(12, position.x))
+    : Math.max(12, position.x);
+  const menuY = clampToViewport
+    ? Math.min(window.innerHeight - 320, Math.max(12, position.y))
+    : Math.max(12, position.y);
 
   const runAction = (fn: () => void) => {
     fn();
@@ -73,7 +80,7 @@ export const CanvasContextMenu: React.FC<CanvasContextMenuProps> = ({
       style={{ transform: `translate3d(${menuX}px, ${menuY}px, 0)` }}
       onMouseDown={(e) => e.stopPropagation()}
       onClick={(e) => e.stopPropagation()}
-      className="fixed top-0 left-0 z-50 w-52 py-1.5 rounded-xl bg-slate-900/95 backdrop-blur-md border border-slate-700 shadow-2xl text-slate-100 text-xs select-none"
+      className={`${clampToViewport ? 'fixed' : 'absolute'} top-0 left-0 z-50 w-52 py-1.5 rounded-xl overflow-hidden text-xs select-none`}
     >
       {hasSelection ? (
         <>
@@ -82,45 +89,45 @@ export const CanvasContextMenu: React.FC<CanvasContextMenuProps> = ({
               <button
                 type="button"
                 onClick={() => runAction(onBringToFront)}
-                className="w-full px-3 py-1.5 hover:bg-slate-800 flex items-center justify-between text-left cursor-pointer"
+                className="cm-menu-item px-3 py-1.5 justify-between rounded-none"
               >
                 <span className="flex items-center gap-2">
-                  <ArrowUpToLine className="w-3.5 h-3.5 text-amber-400" />
+                  <ArrowUpToLine className="w-3.5 h-3.5 text-brass" />
                   Bring to Front
                 </span>
-                <span className="text-[10px] text-slate-400 font-mono">]</span>
+                <span className="text-[10px] text-ink-faint cm-num">]</span>
               </button>
               <button
                 type="button"
                 onClick={() => runAction(onSendToBack)}
-                className="w-full px-3 py-1.5 hover:bg-slate-800 flex items-center justify-between text-left cursor-pointer"
+                className="cm-menu-item px-3 py-1.5 justify-between rounded-none"
               >
                 <span className="flex items-center gap-2">
-                  <ArrowDownToLine className="w-3.5 h-3.5 text-slate-400" />
+                  <ArrowDownToLine className="w-3.5 h-3.5 text-ink-faint" />
                   Send to Back
                 </span>
-                <span className="text-[10px] text-slate-400 font-mono">[</span>
+                <span className="text-[10px] text-ink-faint cm-num">[</span>
               </button>
               <button
                 type="button"
                 disabled={isLocked}
                 onClick={() => runAction(onFlipX)}
-                className="w-full px-3 py-1.5 hover:bg-slate-800 flex items-center justify-between text-left disabled:opacity-40 cursor-pointer"
+                className="cm-menu-item px-3 py-1.5 justify-between rounded-none disabled:opacity-40"
               >
                 <span className="flex items-center gap-2">
-                  <FlipHorizontal className="w-3.5 h-3.5 text-sky-400" />
+                  <FlipHorizontal className="w-3.5 h-3.5 text-info" />
                   Flip Horizontal
                 </span>
-                <span className="text-[10px] text-slate-400 font-mono">X</span>
+                <span className="text-[10px] text-ink-faint cm-num">X</span>
               </button>
 
-              <div className="my-1 border-t border-slate-800" />
+              <div className="my-1 border-t border-line" aria-hidden="true" />
 
               {isMultiStampSelected && (
                 <button
                   type="button"
                   onClick={() => runAction(onGroup)}
-                  className="w-full px-3 py-1.5 hover:bg-slate-800 flex items-center gap-2 text-left text-sky-300 cursor-pointer"
+                  className="cm-menu-item px-3 py-1.5 gap-2 rounded-none text-info"
                 >
                   <Group className="w-3.5 h-3.5" />
                   Group Selected Stamps
@@ -130,7 +137,7 @@ export const CanvasContextMenu: React.FC<CanvasContextMenuProps> = ({
                 <button
                   type="button"
                   onClick={() => runAction(onUngroup)}
-                  className="w-full px-3 py-1.5 hover:bg-slate-800 flex items-center gap-2 text-left text-amber-300 cursor-pointer"
+                  className="cm-menu-item px-3 py-1.5 gap-2 rounded-none text-brass"
                 >
                   <Ungroup className="w-3.5 h-3.5" />
                   Ungroup Stamps
@@ -140,38 +147,38 @@ export const CanvasContextMenu: React.FC<CanvasContextMenuProps> = ({
               <button
                 type="button"
                 onClick={() => runAction(onCopyStyle)}
-                className="w-full px-3 py-1.5 hover:bg-slate-800 flex items-center gap-2 text-left cursor-pointer"
+                className="cm-menu-item px-3 py-1.5 gap-2 rounded-none"
               >
-                <ClipboardCopy className="w-3.5 h-3.5 text-emerald-400" />
+                <ClipboardCopy className="w-3.5 h-3.5 text-sage" />
                 Copy Visual Style
               </button>
               <button
                 type="button"
                 disabled={!hasStyleClipboard || isLocked}
                 onClick={() => runAction(onPasteStyle)}
-                className="w-full px-3 py-1.5 hover:bg-slate-800 flex items-center gap-2 text-left disabled:opacity-40 cursor-pointer"
+                className="cm-menu-item px-3 py-1.5 gap-2 rounded-none disabled:opacity-40"
               >
-                <ClipboardPaste className="w-3.5 h-3.5 text-emerald-400" />
+                <ClipboardPaste className="w-3.5 h-3.5 text-sage" />
                 Paste Visual Style
               </button>
 
-              <div className="my-1 border-t border-slate-800" />
+              <div className="my-1 border-t border-line" aria-hidden="true" />
             </>
           )}
 
           <button
             type="button"
             onClick={() => runAction(onToggleLock)}
-            className="w-full px-3 py-1.5 hover:bg-slate-800 flex items-center gap-2 text-left cursor-pointer"
+            className="cm-menu-item px-3 py-1.5 gap-2 rounded-none"
           >
             {isLocked ? (
               <>
-                <Unlock className="w-3.5 h-3.5 text-amber-400" />
+                <Unlock className="w-3.5 h-3.5 text-brass" />
                 <span>Unlock Object</span>
               </>
             ) : (
               <>
-                <Lock className="w-3.5 h-3.5 text-slate-400" />
+                <Lock className="w-3.5 h-3.5 text-ink-faint" />
                 <span>Lock Position</span>
               </>
             )}
@@ -180,9 +187,9 @@ export const CanvasContextMenu: React.FC<CanvasContextMenuProps> = ({
           <button
             type="button"
             onClick={() => runAction(onDuplicate)}
-            className="w-full px-3 py-1.5 hover:bg-slate-800 flex items-center gap-2 text-left cursor-pointer"
+            className="cm-menu-item px-3 py-1.5 gap-2 rounded-none"
           >
-            <Copy className="w-3.5 h-3.5 text-slate-300" />
+            <Copy className="w-3.5 h-3.5 text-ink-soft" />
             Duplicate
           </button>
 
@@ -190,27 +197,27 @@ export const CanvasContextMenu: React.FC<CanvasContextMenuProps> = ({
             type="button"
             disabled={isLocked}
             onClick={() => runAction(onDelete)}
-            className="w-full px-3 py-1.5 hover:bg-red-500/20 text-red-400 flex items-center justify-between text-left disabled:opacity-40 cursor-pointer"
+            className="w-full px-3 py-1.5 hover:bg-[var(--danger-wash)] text-danger flex items-center justify-between text-left cursor-pointer transition-colors disabled:opacity-40"
           >
             <span className="flex items-center gap-2">
               <Trash2 className="w-3.5 h-3.5" />
               Delete
             </span>
-            <span className="text-[10px] font-mono">Del</span>
+            <span className="text-[10px] cm-num">Del</span>
           </button>
         </>
       ) : (
         <>
-          <div className="px-3 py-1 text-[10px] text-slate-400 font-semibold">Canvas Quick Actions</div>
+          <div className="px-3 py-1 text-[10px] text-ink-faint font-semibold">Canvas Quick Actions</div>
           {hasStyleClipboard && (
-            <div className="px-3 py-1 text-[10px] text-emerald-400">Style copied in clipboard</div>
+            <div className="px-3 py-1 text-[10px] text-sage">Style copied in clipboard</div>
           )}
           <button
             type="button"
             onClick={() => runAction(onFitToScreen)}
-            className="w-full px-3 py-1.5 hover:bg-slate-800 flex items-center gap-2 text-left cursor-pointer"
+            className="cm-menu-item px-3 py-1.5 gap-2 rounded-none"
           >
-            <Maximize2 className="w-3.5 h-3.5 text-amber-400" />
+            <Maximize2 className="w-3.5 h-3.5 text-brass" />
             Fit Map to Screen
           </button>
         </>

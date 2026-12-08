@@ -285,26 +285,26 @@ export const AssetOutlinerModal: React.FC<AssetOutlinerModalProps> = ({
   return (
     <aside
       id="asset-outliner-panel"
-      className={`fixed right-0 top-14 bottom-0 z-40 bg-[#FDF6E3] border-l-2 border-[#E2D6B5] shadow-2xl flex flex-col select-none overflow-hidden transition-all duration-200 text-slate-800 ${
+      className={`fixed right-0 top-14 bottom-0 z-40 bg-panel border-l-2 border-line shadow-2xl flex flex-col select-none overflow-hidden transition-all duration-200 text-ink ${
         isWide ? 'w-[640px] max-w-[96vw]' : 'w-[440px] max-w-[92vw]'
       }`}
     >
       {/* Header */}
-      <div className="px-4 py-3 bg-gradient-to-r from-[#F4EBD0] via-[#FDF6E3] to-[#F4EBD0] border-b border-[#E2D6B5] flex items-center justify-between gap-2">
+      <div className="cm-modal-header gap-2">
         <div className="flex items-center gap-2.5 min-w-0">
-          <div className="w-8 h-8 rounded-lg bg-[#14532d]/10 border border-[#14532d]/30 flex items-center justify-center text-[#14532d] shrink-0">
+          <div className="cm-panel-tool-icon shrink-0">
             <Layers className="w-4 h-4" />
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-1.5">
-              <h2 className="font-['Cinzel'] font-bold text-sm text-slate-800 tracking-wider truncate">
+              <h2 className="cm-panel-title truncate">
                 Asset Table Inspector
               </h2>
-              <span className="px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-[#14532d] text-white shrink-0">
+              <span className="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-[#14532d] text-ink shrink-0">
                 {items.length}
               </span>
             </div>
-            <p className="text-[11px] text-slate-500 truncate">
+            <p className="cm-panel-subtitle truncate">
               Click any row to locate on live map
             </p>
           </div>
@@ -314,14 +314,14 @@ export const AssetOutlinerModal: React.FC<AssetOutlinerModalProps> = ({
           <button
             onClick={() => setIsWide(!isWide)}
             title={isWide ? 'Compact Panel' : 'Expand Panel'}
-            className="p-1.5 text-slate-600 hover:text-slate-900 hover:bg-[#E2D6B5]/60 rounded-lg transition-colors"
+            className="p-1.5 text-ink-mute hover:text-ink hover:bg-raised/60 rounded-lg transition-colors"
           >
             {isWide ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
           </button>
           <button
             onClick={onClose}
             title="Close Asset Table"
-            className="p-1.5 text-slate-500 hover:text-slate-900 hover:bg-[#E2D6B5]/60 rounded-lg transition-colors"
+            className="p-1.5 text-ink-mute hover:text-ink hover:bg-raised/60 rounded-lg transition-colors"
           >
             <X className="w-4 h-4" />
           </button>
@@ -329,8 +329,8 @@ export const AssetOutlinerModal: React.FC<AssetOutlinerModalProps> = ({
       </div>
 
         {/* Category Stat Chips */}
-        <div className="px-6 py-2.5 bg-[#F4EBD0]/70 border-b border-[#E2D6B5] flex items-center gap-2 overflow-x-auto scrollbar-none text-xs">
-          <span className="text-slate-500 font-semibold text-[11px] whitespace-nowrap">
+        <div className="px-6 py-2.5 bg-band/70 border-b border-line flex items-center gap-2 overflow-x-auto scrollbar-none text-xs">
+          <span className="text-ink-mute font-semibold text-[11px] whitespace-nowrap">
             Quick Categories:
           </span>
 
@@ -338,8 +338,8 @@ export const AssetOutlinerModal: React.FC<AssetOutlinerModalProps> = ({
             onClick={() => setSelectedCategory('all')}
             className={`px-2.5 py-1 rounded-full font-medium whitespace-nowrap transition-colors flex items-center gap-1.5 ${
               selectedCategory === 'all'
-                ? 'bg-slate-800 text-white'
-                : 'bg-white text-slate-700 hover:bg-slate-100 border border-[#E2D6B5]'
+                ? 'bg-raised text-ink'
+                : 'bg-card text-ink-soft hover:bg-well border border-line'
             }`}
           >
             All Categories ({items.length})
@@ -350,8 +350,8 @@ export const AssetOutlinerModal: React.FC<AssetOutlinerModalProps> = ({
               onClick={() => setSelectedCategory('settlements')}
               className={`px-2.5 py-1 rounded-full font-medium whitespace-nowrap transition-colors flex items-center gap-1.5 ${
                 selectedCategory === 'settlements'
-                  ? 'bg-[#14532d] text-white'
-                  : 'bg-white text-slate-700 hover:bg-slate-100 border border-[#E2D6B5]'
+                  ? 'bg-[#14532d] text-ink'
+                  : 'bg-card text-ink-soft hover:bg-well border border-line'
               }`}
             >
               <Castle className="w-3.5 h-3.5" />
@@ -364,8 +364,8 @@ export const AssetOutlinerModal: React.FC<AssetOutlinerModalProps> = ({
               onClick={() => setSelectedCategory('castles')}
               className={`px-2.5 py-1 rounded-full font-medium whitespace-nowrap transition-colors flex items-center gap-1.5 ${
                 selectedCategory === 'castles'
-                  ? 'bg-[#14532d] text-white'
-                  : 'bg-white text-slate-700 hover:bg-slate-100 border border-[#E2D6B5]'
+                  ? 'bg-[#14532d] text-ink'
+                  : 'bg-card text-ink-soft hover:bg-well border border-line'
               }`}
             >
               <Castle className="w-3.5 h-3.5" />
@@ -378,8 +378,8 @@ export const AssetOutlinerModal: React.FC<AssetOutlinerModalProps> = ({
               onClick={() => setSelectedCategory('mountains')}
               className={`px-2.5 py-1 rounded-full font-medium whitespace-nowrap transition-colors flex items-center gap-1.5 ${
                 selectedCategory === 'mountains'
-                  ? 'bg-[#14532d] text-white'
-                  : 'bg-white text-slate-700 hover:bg-slate-100 border border-[#E2D6B5]'
+                  ? 'bg-[#14532d] text-ink'
+                  : 'bg-card text-ink-soft hover:bg-well border border-line'
               }`}
             >
               <Mountain className="w-3.5 h-3.5" />
@@ -392,8 +392,8 @@ export const AssetOutlinerModal: React.FC<AssetOutlinerModalProps> = ({
               onClick={() => setSelectedCategory('trees')}
               className={`px-2.5 py-1 rounded-full font-medium whitespace-nowrap transition-colors flex items-center gap-1.5 ${
                 selectedCategory === 'trees'
-                  ? 'bg-[#14532d] text-white'
-                  : 'bg-white text-slate-700 hover:bg-slate-100 border border-[#E2D6B5]'
+                  ? 'bg-[#14532d] text-ink'
+                  : 'bg-card text-ink-soft hover:bg-well border border-line'
               }`}
             >
               <Trees className="w-3.5 h-3.5" />
@@ -406,8 +406,8 @@ export const AssetOutlinerModal: React.FC<AssetOutlinerModalProps> = ({
               onClick={() => setSelectedCategory('rivers')}
               className={`px-2.5 py-1 rounded-full font-medium whitespace-nowrap transition-colors flex items-center gap-1.5 ${
                 selectedCategory === 'rivers'
-                  ? 'bg-[#0369a1] text-white'
-                  : 'bg-white text-slate-700 hover:bg-slate-100 border border-[#E2D6B5]'
+                  ? 'bg-[#0369a1] text-ink'
+                  : 'bg-card text-ink-soft hover:bg-well border border-line'
               }`}
             >
               <Waves className="w-3.5 h-3.5" />
@@ -420,8 +420,8 @@ export const AssetOutlinerModal: React.FC<AssetOutlinerModalProps> = ({
               onClick={() => setSelectedCategory('paths')}
               className={`px-2.5 py-1 rounded-full font-medium whitespace-nowrap transition-colors flex items-center gap-1.5 ${
                 selectedCategory === 'paths'
-                  ? 'bg-[#b45309] text-white'
-                  : 'bg-white text-slate-700 hover:bg-slate-100 border border-[#E2D6B5]'
+                  ? 'bg-[#b45309] text-ink'
+                  : 'bg-card text-ink-soft hover:bg-well border border-line'
               }`}
             >
               <Route className="w-3.5 h-3.5" />
@@ -434,8 +434,8 @@ export const AssetOutlinerModal: React.FC<AssetOutlinerModalProps> = ({
               onClick={() => setSelectedCategory('labels')}
               className={`px-2.5 py-1 rounded-full font-medium whitespace-nowrap transition-colors flex items-center gap-1.5 ${
                 selectedCategory === 'labels'
-                  ? 'bg-[#7e22ce] text-white'
-                  : 'bg-white text-slate-700 hover:bg-slate-100 border border-[#E2D6B5]'
+                  ? 'bg-[#7e22ce] text-ink'
+                  : 'bg-card text-ink-soft hover:bg-well border border-line'
               }`}
             >
               <Type className="w-3.5 h-3.5" />
@@ -448,8 +448,8 @@ export const AssetOutlinerModal: React.FC<AssetOutlinerModalProps> = ({
               onClick={() => setSelectedCategory('decorations')}
               className={`px-2.5 py-1 rounded-full font-medium whitespace-nowrap transition-colors flex items-center gap-1.5 ${
                 selectedCategory === 'decorations'
-                  ? 'bg-[#c2410c] text-white'
-                  : 'bg-white text-slate-700 hover:bg-slate-100 border border-[#E2D6B5]'
+                  ? 'bg-[#c2410c] text-ink'
+                  : 'bg-card text-ink-soft hover:bg-well border border-line'
               }`}
             >
               <Shield className="w-3.5 h-3.5" />
@@ -459,15 +459,15 @@ export const AssetOutlinerModal: React.FC<AssetOutlinerModalProps> = ({
         </div>
 
         {/* Search & Tabs Toolbar */}
-        <div className="px-6 py-3 bg-white border-b border-[#E2D6B5] flex flex-wrap items-center justify-between gap-3">
+        <div className="px-6 py-3 bg-card border-b border-line flex flex-wrap items-center justify-between gap-3">
           {/* Tabs */}
-          <div className="flex items-center gap-1 bg-[#F4EBD0] p-1 rounded-lg border border-[#E2D6B5]">
+          <div className="flex items-center gap-1 bg-band p-1 rounded-lg border border-line">
             <button
               onClick={() => setActiveTab('all')}
               className={`px-3 py-1 rounded-md text-xs font-semibold transition-colors ${
                 activeTab === 'all'
-                  ? 'bg-white text-slate-800 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-card text-ink shadow-xs'
+                  : 'text-ink-mute hover:text-ink'
               }`}
             >
               All Assets ({items.length})
@@ -476,8 +476,8 @@ export const AssetOutlinerModal: React.FC<AssetOutlinerModalProps> = ({
               onClick={() => setActiveTab('stamps')}
               className={`px-3 py-1 rounded-md text-xs font-semibold transition-colors ${
                 activeTab === 'stamps'
-                  ? 'bg-white text-slate-800 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-card text-ink shadow-xs'
+                  : 'text-ink-mute hover:text-ink'
               }`}
             >
               Stamps ({stamps.length})
@@ -486,8 +486,8 @@ export const AssetOutlinerModal: React.FC<AssetOutlinerModalProps> = ({
               onClick={() => setActiveTab('rivers')}
               className={`px-3 py-1 rounded-md text-xs font-semibold transition-colors ${
                 activeTab === 'rivers'
-                  ? 'bg-white text-slate-800 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-card text-ink shadow-xs'
+                  : 'text-ink-mute hover:text-ink'
               }`}
             >
               Rivers ({categoryCounts.rivers || 0})
@@ -496,8 +496,8 @@ export const AssetOutlinerModal: React.FC<AssetOutlinerModalProps> = ({
               onClick={() => setActiveTab('paths')}
               className={`px-3 py-1 rounded-md text-xs font-semibold transition-colors ${
                 activeTab === 'paths'
-                  ? 'bg-white text-slate-800 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-card text-ink shadow-xs'
+                  : 'text-ink-mute hover:text-ink'
               }`}
             >
               Roads & Routes ({categoryCounts.paths || 0})
@@ -506,8 +506,8 @@ export const AssetOutlinerModal: React.FC<AssetOutlinerModalProps> = ({
               onClick={() => setActiveTab('labels')}
               className={`px-3 py-1 rounded-md text-xs font-semibold transition-colors ${
                 activeTab === 'labels'
-                  ? 'bg-white text-slate-800 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-card text-ink shadow-xs'
+                  : 'text-ink-mute hover:text-ink'
               }`}
             >
               Labels ({labels.length})
@@ -516,18 +516,18 @@ export const AssetOutlinerModal: React.FC<AssetOutlinerModalProps> = ({
 
           {/* Search bar */}
           <div className="relative flex-1 max-w-sm">
-            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-ink-faint" />
             <input
               type="text"
               placeholder="Search by name, category, or (x,y)..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-3 py-1.5 bg-[#FDF6E3] border border-[#E2D6B5] rounded-lg text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-[#14532d]"
+              className="w-full pl-9 pr-3 py-1.5 bg-panel border border-line rounded-lg text-xs text-ink placeholder:text-ink-faint focus:outline-none focus:ring-1 focus:ring-[#14532d]"
             />
             {searchQuery && (
               <button
                 onClick={() => setSearchQuery('')}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-ink-faint hover:text-ink-mute"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -537,19 +537,19 @@ export const AssetOutlinerModal: React.FC<AssetOutlinerModalProps> = ({
           {/* Batch Actions */}
           {selectedCount > 0 ? (
             <div className="flex items-center gap-2">
-              <span className="text-xs font-bold text-slate-700">
+              <span className="text-xs font-bold text-ink-soft">
                 {selectedCount} selected
               </span>
               <button
                 onClick={handleDeleteSelectedBatch}
-                className="px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white rounded-lg text-xs font-bold flex items-center gap-1.5 transition-colors shadow-xs"
+                className="px-3 py-1.5 bg-danger hover:bg-red-700 text-ink rounded-lg text-xs font-bold flex items-center gap-1.5 transition-colors shadow-xs"
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 Delete Selected
               </button>
               <button
                 onClick={deselectAll}
-                className="px-2.5 py-1.5 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-lg text-xs font-semibold transition-colors"
+                className="px-2.5 py-1.5 bg-raised hover:bg-card text-ink-soft rounded-lg text-xs font-semibold transition-colors"
               >
                 Deselect
               </button>
@@ -557,35 +557,35 @@ export const AssetOutlinerModal: React.FC<AssetOutlinerModalProps> = ({
           ) : (
             <button
               onClick={selectAllFiltered}
-              className="px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-[#E2D6B5] rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors"
+              className="px-3 py-1.5 bg-card hover:bg-well text-ink-soft border border-line rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors"
             >
-              <CheckSquare className="w-3.5 h-3.5 text-slate-500" />
+              <CheckSquare className="w-3.5 h-3.5 text-ink-mute" />
               Select All Visible
             </button>
           )}
         </div>
 
         {/* Main Table */}
-        <div className="flex-1 overflow-y-auto p-4 bg-[#FDF6E3]">
+        <div className="flex-1 overflow-y-auto p-4 bg-panel">
           {filteredItems.length === 0 ? (
-            <div className="h-64 flex flex-col items-center justify-center text-slate-400 text-center">
+            <div className="h-64 flex flex-col items-center justify-center text-ink-faint text-center">
               <Layers className="w-12 h-12 mb-2 stroke-1 opacity-50" />
-              <p className="text-sm font-semibold text-slate-600">No assets match your search/filter</p>
-              <p className="text-xs text-slate-500 mt-1">
+              <p className="text-sm font-semibold text-ink-mute">No assets match your search/filter</p>
+              <p className="text-xs text-ink-mute mt-1">
                 Try selecting "All Assets" or clearing the search bar
               </p>
             </div>
           ) : (
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b-2 border-[#E2D6B5] text-[11px] font-bold text-slate-500 uppercase tracking-wider bg-[#F4EBD0]/50 sticky top-0 z-10 backdrop-blur-xs">
+                <tr className="border-b-2 border-line text-[11px] font-bold text-ink-mute uppercase tracking-wider bg-band sticky top-0 z-10 backdrop-blur-xs">
                   <th className="py-2.5 px-3 w-10 text-center">
                     <button
                       onClick={selectedCount === filteredItems.length ? deselectAll : selectAllFiltered}
-                      className="text-slate-500 hover:text-slate-800"
+                      className="text-ink-mute hover:text-ink"
                     >
                       {selectedCount > 0 && selectedCount === filteredItems.length ? (
-                        <CheckSquare className="w-4 h-4 text-[#14532d]" />
+                        <CheckSquare className="w-4 h-4 text-sage" />
                       ) : (
                         <Square className="w-4 h-4" />
                       )}
@@ -599,19 +599,19 @@ export const AssetOutlinerModal: React.FC<AssetOutlinerModalProps> = ({
                   <th className="py-2.5 px-3 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E2D6B5]/60 text-xs">
+              <tbody className="divide-y divide-[#d8c6a3]/60 text-xs">
                 {filteredItems.map((item) => {
                   const isChecked = !!selectedItems[item.id];
                   return (
                     <tr
                       key={item.id}
                       onClick={() => onSelectAndFocus(item.rawType, item.id, item.x, item.y)}
-                      className={`group hover:bg-[#F4EBD0]/90 transition-colors cursor-pointer ${
+                      className={`group hover:bg-band/90 transition-colors cursor-pointer ${
                         item.isSelected
                           ? 'bg-[#14532d]/15 font-medium border-l-4 border-l-[#14532d]'
                           : isChecked
-                          ? 'bg-amber-50'
-                          : 'bg-white/70'
+                          ? 'bg-[var(--brass-wash)]'
+                          : 'bg-card'
                       }`}
                     >
                       {/* Checkbox */}
@@ -621,10 +621,10 @@ export const AssetOutlinerModal: React.FC<AssetOutlinerModalProps> = ({
                             e.stopPropagation();
                             toggleSelectItem(item.id);
                           }}
-                          className="text-slate-400 hover:text-slate-700"
+                          className="text-ink-faint hover:text-ink-soft"
                         >
                           {isChecked ? (
-                            <CheckSquare className="w-4 h-4 text-[#14532d]" />
+                            <CheckSquare className="w-4 h-4 text-sage" />
                           ) : (
                             <Square className="w-4 h-4" />
                           )}
@@ -633,7 +633,7 @@ export const AssetOutlinerModal: React.FC<AssetOutlinerModalProps> = ({
 
                       {/* Preview */}
                       <td className="py-2.5 px-3 text-center">
-                        <div className="w-9 h-9 rounded-md bg-[#F4EBD0] border border-[#E2D6B5] flex items-center justify-center overflow-hidden mx-auto">
+                        <div className="w-9 h-9 rounded-md bg-band border border-line flex items-center justify-center overflow-hidden mx-auto">
                           {item.rawType === 'stamp' && item.imageUrl ? (
                             <img
                               src={item.imageUrl}
@@ -662,33 +662,33 @@ export const AssetOutlinerModal: React.FC<AssetOutlinerModalProps> = ({
 
                       {/* Name */}
                       <td className="py-2.5 px-3">
-                        <div className="font-semibold text-slate-800 flex items-center gap-1.5">
+                        <div className="font-semibold text-ink flex items-center gap-1.5">
                           {item.name}
                           {item.isSelected && (
-                            <span className="text-[10px] px-1.5 py-0.2 bg-[#14532d] text-white rounded-sm">
+                            <span className="text-[10px] px-1.5 py-0.5 bg-[#14532d] text-ink rounded-sm">
                               Active
                             </span>
                           )}
                         </div>
-                        <div className="text-[10px] text-slate-400 font-mono">
+                        <div className="text-[10px] text-ink-faint cm-num">
                           ID: {item.id}
                         </div>
                       </td>
 
                       {/* Category */}
                       <td className="py-2.5 px-3">
-                        <span className="px-2 py-0.5 rounded-full text-[11px] font-medium bg-[#E2D6B5]/60 text-slate-700 capitalize">
+                        <span className="px-2 py-0.5 rounded-full text-[11px] font-medium bg-raised/60 text-ink-soft capitalize">
                           {item.category.replace('_', ' ')}
                         </span>
                       </td>
 
                       {/* Coordinates */}
-                      <td className="py-2.5 px-3 font-mono text-[11px] text-slate-600">
+                      <td className="py-2.5 px-3 cm-num text-[11px] text-ink-mute">
                         X: {item.x}, Y: {item.y}
                       </td>
 
                       {/* Details */}
-                      <td className="py-2.5 px-3 text-slate-500 text-[11px]">
+                      <td className="py-2.5 px-3 text-ink-mute text-[11px]">
                         {item.details}
                       </td>
 
@@ -702,7 +702,7 @@ export const AssetOutlinerModal: React.FC<AssetOutlinerModalProps> = ({
                               e.stopPropagation();
                               onSelectAndFocus(item.rawType, item.id, item.x, item.y);
                             }}
-                            className="p-1.5 text-teal-700 hover:text-white hover:bg-teal-700 rounded-md transition-colors"
+                            className="p-1.5 text-teal-700 hover:text-ink hover:bg-teal-700 rounded-md transition-colors"
                           >
                             <Crosshair className="w-4 h-4" />
                           </button>
@@ -714,7 +714,7 @@ export const AssetOutlinerModal: React.FC<AssetOutlinerModalProps> = ({
                               e.stopPropagation();
                               handleDeleteItem(item);
                             }}
-                            className="p-1.5 text-red-600 hover:text-white hover:bg-red-600 rounded-md transition-colors"
+                            className="p-1.5 text-danger hover:text-ink hover:bg-danger rounded-md transition-colors"
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>
@@ -729,15 +729,15 @@ export const AssetOutlinerModal: React.FC<AssetOutlinerModalProps> = ({
         </div>
 
         {/* Footer */}
-        <div className="px-4 py-3 bg-[#F4EBD0] border-t border-[#E2D6B5] flex items-center justify-between text-xs text-slate-600 shrink-0">
+        <div className="px-4 py-3 bg-band border-t border-line flex items-center justify-between cm-modal-subtitle shrink-0">
           <div>
-            Showing <strong className="text-slate-800">{filteredItems.length}</strong> of{' '}
-            <strong className="text-slate-800">{items.length}</strong> items
+            Showing <strong className="text-ink">{filteredItems.length}</strong> of{' '}
+            <strong className="text-ink">{items.length}</strong> items
           </div>
           <div className="flex items-center gap-2">
             <button
               onClick={onClose}
-              className="px-3 py-1 bg-white hover:bg-slate-100 text-slate-800 font-semibold rounded-lg border border-[#E2D6B5] transition-colors"
+              className="px-3 py-1 bg-card hover:bg-well text-ink font-semibold rounded-lg border border-line transition-colors"
             >
               Done
             </button>
