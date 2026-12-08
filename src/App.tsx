@@ -3368,48 +3368,51 @@ export default function App() {
             )}
           </div>
 
-          {/* Bottom-Left Drafting Bench Readout */}
-          <div
-            id="hud-telemetry"
-            className="cm-hud absolute bottom-3 left-3 pl-2 pr-3 py-1.5 flex items-center gap-2.5 pointer-events-none select-none z-20"
-          >
-            <span className="w-5 h-5 rounded-md grid place-items-center bg-[var(--brass-wash)] border border-[rgba(217,167,87,0.28)] text-brass shrink-0">
-              <Compass className="w-3 h-3" />
-            </span>
-            <span className="flex flex-col leading-none gap-0.5">
-              <span className="cm-hud-label">Sheet</span>
-              <span className="cm-num text-[11px] font-semibold text-ink-soft">
-                {dimensions.width} × {dimensions.height}
+          {/* Unified HUD dock: drafting-bench readout + world navigator */}
+          <div className="cm-hud-dock absolute bottom-3 left-3 right-3 flex items-end justify-between gap-3">
+            {/* Bottom-Left Drafting Bench Readout */}
+            <div
+              id="hud-telemetry"
+              className="cm-hud pl-2 pr-3 py-1.5 flex items-center gap-2.5 pointer-events-none select-none"
+            >
+              <span className="w-5 h-5 rounded-md grid place-items-center bg-[var(--brass-wash)] border border-[rgba(217,167,87,0.28)] text-brass shrink-0">
+                <Compass className="w-3 h-3" />
               </span>
-            </span>
-            <span className="w-px h-6 bg-[var(--border-subtle)]" aria-hidden="true" />
-            <span className="flex flex-col leading-none gap-0.5">
-              <span className="cm-hud-label">Cursor</span>
-              <span ref={hudCoordsRef} id="hud-coords-readout" className="cm-num text-[11px] text-ink-soft">
-                {cursorPosRef.current.x}, {cursorPosRef.current.y}
+              <span className="flex flex-col leading-none gap-0.5">
+                <span className="cm-hud-label">Sheet</span>
+                <span className="cm-num text-[11px] font-semibold text-ink-soft">
+                  {dimensions.width} × {dimensions.height}
+                </span>
               </span>
-            </span>
-            <span className="w-px h-6 bg-[var(--border-subtle)]" aria-hidden="true" />
-            <span className="flex flex-col leading-none gap-0.5">
-              <span className="cm-hud-label">In hand</span>
-              <span id="hud-active-tool" className="text-[11px] font-semibold text-brass capitalize">
-                {activeTool}
+              <span className="w-px h-6 bg-[var(--border-subtle)]" aria-hidden="true" />
+              <span className="flex flex-col leading-none gap-0.5">
+                <span className="cm-hud-label">Cursor</span>
+                <span ref={hudCoordsRef} id="hud-coords-readout" className="cm-num text-[11px] text-ink-soft">
+                  {cursorPosRef.current.x}, {cursorPosRef.current.y}
+                </span>
               </span>
-            </span>
-          </div>
+              <span className="w-px h-6 bg-[var(--border-subtle)]" aria-hidden="true" />
+              <span className="flex flex-col leading-none gap-0.5">
+                <span className="cm-hud-label">In hand</span>
+                <span id="hud-active-tool" className="text-[11px] font-semibold text-brass capitalize">
+                  {activeTool}
+                </span>
+              </span>
+            </div>
 
-          {/* Bottom-Right Interactive World Navigator & Map Size Switcher */}
-          <MinimapNavigator
-            mainCanvasRef={mainCanvasRef}
-            viewportRef={viewportRef}
-            dimensions={dimensions}
-            zoom={zoom}
-            pan={pan}
-            onPanChange={(nextPan) => setPan(nextPan)}
-            onFitToScreen={() => fitToScreen()}
-            onResizeCanvas={handleResizeCanvas}
-            renderTrigger={minimapTick}
-          />
+            {/* Bottom-Right Interactive World Navigator & Map Size Switcher */}
+            <MinimapNavigator
+              mainCanvasRef={mainCanvasRef}
+              viewportRef={viewportRef}
+              dimensions={dimensions}
+              zoom={zoom}
+              pan={pan}
+              onPanChange={(nextPan) => setPan(nextPan)}
+              onFitToScreen={() => fitToScreen()}
+              onResizeCanvas={handleResizeCanvas}
+              renderTrigger={minimapTick}
+            />
+          </div>
         </div>
 
         <LayersPanel

@@ -142,7 +142,7 @@ export const MinimapNavigator: React.FC<MinimapNavigatorProps> = React.memo(({
 
   if (isCollapsed) {
     return (
-      <div className="absolute bottom-3 right-3 z-20 flex items-center gap-1.5">
+      <div className="flex items-center gap-1.5">
         <button
           id="btn-expand-minimap"
           onClick={() => setIsCollapsed(false)}
@@ -163,7 +163,7 @@ export const MinimapNavigator: React.FC<MinimapNavigatorProps> = React.memo(({
   return (
     <div
       id="minimap-navigator"
-      className="cm-minimap absolute bottom-3 right-3 z-20 w-[212px] overflow-hidden select-none"
+      className="cm-minimap w-[212px] max-w-full overflow-hidden select-none"
     >
       {/* Header */}
       <div className="cm-minimap-header flex items-center justify-between">

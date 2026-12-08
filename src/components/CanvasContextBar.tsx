@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   PlacedStamp,
   PlacedTerritory,
@@ -70,6 +70,22 @@ export const CanvasContextBar: React.FC<CanvasContextBarProps> = ({
   onUpdateSelectedTerritory,
 }) => {
   const [showGradingPopover, setShowGradingPopover] = useState(false);
+  const barRef = useRef<HTMLDivElement>(null);
+  const [bounds, setBounds] = useState({ width: 0, height: 0 });
+
+  // Read-only measurement of the canvas viewport so the bar can stay fully
+  // visible when the selection sits near an edge. Never feeds back into the
+  // map's own coordinate maths.
+  useEffect(() => {
+    const parent = barRef.current?.parentElement;
+    if (!parent) return;
+    const read = () => setBounds({ width: parent.clientWidth, height: parent.clientHeight });
+    read();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(read);
+    observer.observe(parent);
+    return () => observer.disconnect();
+  }, []);
 
   // Determine anchor position in world coordinates
   let anchorX: number | null = null;
@@ -95,8 +111,18 @@ export const CanvasContextBar: React.FC<CanvasContextBarProps> = ({
 
   if (anchorX === null || anchorY === null) return null;
 
-  const screenX = Math.max(220, Math.min(window.innerWidth - 280, pan.x + anchorX * zoom));
-  const screenY = Math.max(64, pan.y + anchorY * zoom - 44);
+  // `pan` is measured against the canvas viewport, so these coordinates are
+  // viewport-local — the bar must therefore be absolutely positioned inside
+  // #map-viewport rather than fixed to the window.
+  const barHalfWidth = 170;
+  const rawX = pan.x + anchorX * zoom;
+  const rawY = pan.y + anchorY * zoom - 44;
+  const screenX = bounds.width
+    ? Math.min(bounds.width - barHalfWidth, Math.max(barHalfWidth, rawX))
+    : Math.max(barHalfWidth, rawX);
+  const screenY = bounds.height
+    ? Math.min(bounds.height - 44, Math.max(10, rawY))
+    : Math.max(10, rawY);
 
   const isLocked = Boolean(selectedStamp?.locked || selectedTerritory?.locked);
   const isGrouped = Boolean(selectedStamp?.groupId);
@@ -104,12 +130,13 @@ export const CanvasContextBar: React.FC<CanvasContextBarProps> = ({
   return (
     <div
       id="floating-canvas-context-bar"
+      ref={barRef}
       style={{
         transform: `translate3d(${Math.round(screenX)}px, ${Math.round(screenY)}px, 0) translateX(-50%)`,
       }}
       onMouseDown={(e) => e.stopPropagation()}
       onClick={(e) => e.stopPropagation()}
-      className="fixed top-14 left-0 z-40 flex flex-col items-center gap-1.5 pointer-events-auto select-none"
+      className="absolute top-0 left-0 z-30 flex flex-col items-center gap-1.5 pointer-events-auto select-none"
     >
       <div className="flex items-center gap-1 px-2 py-1.5 rounded-xl cm-hud border border-line-strong text-ink">
         {selectedStamp && (
