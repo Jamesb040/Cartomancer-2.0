@@ -197,10 +197,43 @@ await tick(400);
 
 check('App mounts without throwing', byId('cartomancer-app') !== null);
 check('Navbar renders with crafted brand', byId('main-navbar') !== null && !!$('.cm-brand-wordmark'));
+// Regression guard: the three navbar groups must not all be shrink-0, or they
+// overlap each other on narrower windows. Below 1200px the centre group is
+// hidden and its controls are available inside the Map Menu.
+check('Navbar centre controls collapse instead of overflowing',
+  byId('main-navbar').querySelectorAll('.min-\\[1200px\\]\\:flex').length === 1 ||
+  !!byId('main-navbar').innerHTML.includes('min-[1200px]:flex'),
+  'centre group responsive class');
+click(byId('btn-map-menu-dropdown'));
+await tick(80);
+check('Map Menu carries view controls for narrow windows',
+  byId('menu-item-zoom-in') !== null && byId('menu-item-undo') !== null &&
+  byId('menu-item-topography') !== null);
+window.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+await tick(80);
 check('Tool rail renders all tools', window.document.querySelectorAll('[id^="tool-btn-"]').length === 10,
   `${window.document.querySelectorAll('[id^="tool-btn-"]').length} buttons`);
 check('Active tool carries pressed-stamp state', $('.cm-tool-btn[data-active="true"]') !== null);
 check('Map stage + sheet frame both mounted', byId('map-stage') !== null && byId('map-sheet-frame') !== null);
+
+// Regression guard: the decorative paper frame must never take part in
+// layout or paint above the artwork. It once declared `position: relative`
+// in unlayered CSS, which defeated Tailwind's `absolute` utility and dropped
+// an opaque sheet on top of the whole canvas.
+{
+  const frameStyle = byId('map-sheet-frame').getAttribute('style') ?? '';
+  const frameClass = byId('map-sheet-frame').className;
+  const stageClass = byId('map-stage').className;
+  check('Sheet frame is absolutely positioned (never in flow)',
+    /(^|\s)absolute(\s|$)/.test(frameClass) && !/(^|\s)relative(\s|$)/.test(frameClass),
+    frameClass);
+  check('Sheet frame is free of inline layout offsets',
+    !/\b(top|left|margin|padding)\s*:/.test(frameStyle.replace(/translate3d|scale/g, '')),
+    frameStyle.slice(0, 80));
+  check('Canvas stage stacks above the decorative sheet',
+    /z-\[2\]/.test(stageClass) && /z-\[1\]/.test(frameClass),
+    `stage="${stageClass}" frame="${frameClass}"`);
+}
 check('Canvas keeps its original dimensions', byId('main-map-canvas').width === 2200 && byId('main-map-canvas').height === 1400,
   `${byId('main-map-canvas').width}×${byId('main-map-canvas').height}`);
 check('Telemetry HUD dock rendered', byId('hud-telemetry') !== null);

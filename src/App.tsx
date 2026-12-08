@@ -3214,7 +3214,7 @@ export default function App() {
               getBoundingClientRect() remains pixel-exact. */}
           <div
             id="map-sheet-frame"
-            className="cm-sheet-frame absolute top-0 left-0 origin-top-left pointer-events-none z-10"
+            className="cm-sheet-frame absolute top-0 left-0 origin-top-left pointer-events-none z-[1]"
             style={{
               transform: `translate3d(${pan.x - 3}px, ${pan.y - 3}px, 0px) scale(${zoom})`,
               willChange: 'transform',
@@ -3232,7 +3232,7 @@ export default function App() {
           <div
             ref={mapStageRef}
             id="map-stage"
-            className="absolute origin-top-left select-none"
+            className="absolute origin-top-left select-none z-[2]"
             style={{
               transform: `translate3d(${pan.x}px, ${pan.y}px, 0px) scale(${zoom})`,
               willChange: 'transform',

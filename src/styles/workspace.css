@@ -43,7 +43,11 @@
  * The sheet
  * ------------------------------------------------------------------------- */
 .cm-sheet-frame {
-  position: relative;
+  /* Decoration only. Positioning is supplied by the element's inline style
+     (absolute + translate/scale); declaring `position` here would beat
+     Tailwind's utility layer and drop the frame into normal flow, where it
+     paints opaque leather on top of the canvas. */
+  pointer-events: none;
   border-radius: 3px;
   background: var(--sheet-paper-rim);
   padding: 3px;
@@ -132,8 +136,14 @@
 .cm-corner-br { bottom: 5px; right: 5px; transform: scale(-1, -1); }
 
 /* ---------------------------------------------------------------------------
- * The canvas gets a paper rim; drop the old ring/hairline utilities.
+ * Canvas stage and sheet stacking.
+ * The artwork must always paint above its decorative paper frame; the frame
+ * sits at z-index 1, the stage at 2, both inside #map-viewport.
  * ------------------------------------------------------------------------- */
+#map-stage {
+  z-index: 2;
+}
+
 #main-map-canvas {
   display: block;
   border-radius: 2px;

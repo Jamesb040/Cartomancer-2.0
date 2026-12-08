@@ -194,7 +194,6 @@
 
 /* Navbar action buttons */
 .cm-nav-btn {
-  display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
@@ -209,6 +208,13 @@
     transform 110ms ease;
   cursor: pointer;
   position: relative;
+}
+
+/* Layout default, applied only when no utility set `display`.
+ * An unlayered `display` here would beat Tailwind's `hidden` utility and
+ * break every responsive show/hide on navbar buttons. */
+.cm-nav-btn:not([class*='hidden']) {
+  display: inline-flex;
 }
 
 .cm-nav-btn:hover:not(:disabled) {
@@ -254,7 +260,8 @@
 }
 
 /* Zoom pill */
-.cm-zoom-pill {
+/* Same rule: keep `hidden` working for this pill. */
+.cm-zoom-pill:not([class*='hidden']) {
   display: flex;
   align-items: center;
   gap: 2px;

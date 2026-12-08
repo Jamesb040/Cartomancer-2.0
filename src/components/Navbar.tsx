@@ -149,7 +149,7 @@ export const Navbar: React.FC<NavbarProps> = React.memo(({
       className="cm-navbar px-3 sm:px-4 flex items-center justify-between select-none text-ink gap-2"
     >
       {/* Left: Brand, Realm Name, Project Menu & Planet Advisor */}
-      <div className="flex items-center gap-2 min-w-0 shrink">
+      <div className="flex items-center gap-2 min-w-0 shrink overflow-hidden">
         {/* Brand */}
         <div className="flex items-center gap-2.5 pr-3 border-r border-line shrink-0">
           <div className="cm-brand-mark">
@@ -524,6 +524,107 @@ export const Navbar: React.FC<NavbarProps> = React.memo(({
                 <div className="p-1.5 space-y-0.5 pb-3">
                   <div className="cm-menu-section-label">Canvas & Help</div>
 
+                  {/* View controls live here on narrow screens, where the navbar
+                      cannot fit them without overlapping the brand. */}
+                  <div className="min-[1200px]:hidden rounded-xl border border-line bg-well px-2.5 py-2 space-y-2">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[11px] font-semibold text-ink-soft">View</span>
+                      <span className="flex items-center gap-1">
+                        <button
+                          id="menu-item-undo"
+                          onClick={() => {
+                            setIsMenuOpen(false);
+                            onUndo();
+                          }}
+                          disabled={!canUndo}
+                          className="cm-chip-btn disabled:opacity-40"
+                          title="Undo (Ctrl+Z)"
+                          aria-label="Undo"
+                        >
+                          <Undo2 className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          id="menu-item-redo"
+                          onClick={() => {
+                            setIsMenuOpen(false);
+                            onRedo();
+                          }}
+                          disabled={!canRedo}
+                          className="cm-chip-btn disabled:opacity-40"
+                          title="Redo (Ctrl+Y)"
+                          aria-label="Redo"
+                        >
+                          <Redo2 className="w-3.5 h-3.5" />
+                        </button>
+                      </span>
+                    </div>
+
+                    <div className="flex items-center justify-between gap-1">
+                      <span className="text-[11px] text-ink-faint">Zoom</span>
+                      <span className="flex items-center gap-1">
+                        <button
+                          id="menu-item-zoom-out"
+                          onClick={() => (onZoomOut ? onZoomOut() : onZoomChange(Math.max(0.1, +(zoom - 0.15).toFixed(2))))}
+                          className="cm-chip-btn"
+                          title="Zoom Out (Ctrl+-)"
+                          aria-label="Zoom out"
+                        >
+                          <ZoomOut className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          id="menu-item-zoom-reset"
+                          onClick={() => {
+                            setIsMenuOpen(false);
+                            onResetZoom();
+                          }}
+                          className="cm-chip-btn cm-num min-w-[52px] justify-center"
+                          title="Reset Zoom"
+                        >
+                          {Math.round(zoom * 100)}%
+                        </button>
+                        <button
+                          id="menu-item-zoom-in"
+                          onClick={() => (onZoomIn ? onZoomIn() : onZoomChange(Math.min(6.0, +(zoom + 0.15).toFixed(2))))}
+                          className="cm-chip-btn"
+                          title="Zoom In (Ctrl++)"
+                          aria-label="Zoom in"
+                        >
+                          <ZoomIn className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          id="menu-item-zoom-fit"
+                          onClick={() => {
+                            setIsMenuOpen(false);
+                            (onFitToScreen ?? onResetZoom)();
+                          }}
+                          className="cm-chip-btn"
+                          title="Fit Map to Screen"
+                          aria-label="Fit map to screen"
+                        >
+                          <Maximize2 className="w-3.5 h-3.5" />
+                        </button>
+                      </span>
+                    </div>
+
+                    <button
+                      id="menu-item-topography"
+                      onClick={() => {
+                        setIsMenuOpen(false);
+                        onToggleTopographicalView();
+                      }}
+                      className="cm-menu-item justify-between px-2 py-1.5 rounded-lg"
+                      aria-pressed={topographicalView}
+                    >
+                      <span className="flex items-center gap-2 text-xs font-semibold text-ink">
+                        <Mountain className="w-3.5 h-3.5 text-sage" />
+                        Topography
+                      </span>
+                      <span className={`cm-num text-[10px] ${topographicalView ? 'text-sage' : 'text-ink-faint'}`}>
+                        {topographicalView ? 'ON' : 'OFF'}
+                      </span>
+                    </button>
+                  </div>
+
                   {onNewMap && (
                     <button
                       id="menu-item-new-map"
@@ -595,8 +696,10 @@ export const Navbar: React.FC<NavbarProps> = React.memo(({
         )}
       </div>
 
-      {/* Center Controls: Undo / Redo, Topography, & Zoom */}
-      <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+      {/* Center Controls: Undo / Redo, Topography, & Zoom.
+          Below 1200px these live in the Map Menu instead, so the three
+          navbar groups can never overlap each other. */}
+      <div className="hidden min-[1200px]:flex items-center gap-1.5 sm:gap-2 shrink-0">
         {/* Undo / Redo */}
         <div className="flex items-center bg-card p-0.5 rounded-lg border border-line">
           <button
