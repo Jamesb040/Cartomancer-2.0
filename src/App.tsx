@@ -29,6 +29,7 @@ import {
 } from './types';
 import { DEFAULT_BIOMES, DEFAULT_STAMP_ASSETS } from './data/defaultAssets';
 import { TEMPLATES } from './data/templates';
+import { buildFirstRealm } from './utils/scenes/firstRealm';
 import { imageManager } from './utils/imageManager';
 import { assetStorage } from './utils/assetStorage';
 import { AutosavePayload, AutosaveRecord } from './utils/projectAutosave';
@@ -237,6 +238,7 @@ export default function App() {
   const viewportRef = useRef<HTMLDivElement>(null);
   const mapStageRef = useRef<HTMLDivElement>(null);
   const brushPreviewRef = useRef<HTMLDivElement>(null);
+  const brushRingFrameRef = useRef<number | null>(null);
   const hudCoordsRef = useRef<HTMLSpanElement>(null);
   const mainCanvasRef = useRef<HTMLCanvasElement>(null);
   const maskCanvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -399,6 +401,57 @@ export default function App() {
       stampCategoryVisibility,
     ]
   );
+
+  // Mirror of the redraw coordinator so schedulers defined below can call the
+  // latest closure without re-subscribing.
+  const requestRedrawRef = useRef(requestRedraw);
+  requestRedrawRef.current = requestRedraw;
+
+  // --- Frame-coalesced terrain repaint -------------------------------------
+  // A stroke can fire several mousemoves per frame; repainting each one is
+  // wasted work and makes the brush feel heavy. Collapse them to one paint
+  // per animation frame.
+  const terrainRepaintFrameRef = useRef<number | null>(null);
+  const scheduleTerrainRepaint = useCallback(() => {
+    if (terrainRepaintFrameRef.current !== null) return;
+    terrainRepaintFrameRef.current = requestAnimationFrame(() => {
+      terrainRepaintFrameRef.current = null;
+      requestRedrawRef.current();
+    });
+  }, []);
+
+  // --- Asset arrival → repaint ---------------------------------------------
+  // The opening render happens before the stamp PNGs have decoded, so stamps
+  // are skipped by the renderer on the first pass. Repaint as art lands, and
+  // again once the queue drains. Coalesced to roughly one repaint every other
+  // frame so a burst of 100+ assets cannot thrash the canvas.
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    let minimapPending = false;
+
+    const queueRepaint = () => {
+      if (timer !== null) return;
+      timer = setTimeout(() => {
+        timer = null;
+        requestRedrawRef.current();
+        if (!minimapPending) {
+          minimapPending = true;
+          // The navigator reads from the main canvas, so it only needs one
+          // catch-up bump per burst rather than one per asset.
+          setTimeout(() => {
+            minimapPending = false;
+            setMinimapTick((t) => t + 1);
+          }, 220);
+        }
+      }, 32);
+    };
+
+    const unsubscribe = imageManager.onAssetLoaded(queueRepaint);
+    return () => {
+      unsubscribe();
+      if (timer !== null) clearTimeout(timer);
+    };
+  }, []);
 
   // --- 2. Viewport Hook (with Alt+Wheel & Shift+Wheel Canvas Hotkeys) ---
   const handleModifierWheel = useCallback(
@@ -923,61 +976,43 @@ export default function App() {
     let newPaths = tmpl.project.paths ? tmpl.project.paths.map((p) => ({ ...p, points: [...p.points] })) : [];
     let newLabels = tmpl.project.labels ? tmpl.project.labels.map((l) => ({ ...l })) : [];
 
-    // The default realm is an interactive fixture, not an empty canvas. It
-    // deliberately uses the repository's discovered PNG packs so every reload
-    // exercises selection, depth sorting, paths, masking, and export.
+    // The opening realm is a designed scene — one coherent island with biome
+    // bands, a relief spine, settlements pinned to real anchors, a river that
+    // flows downhill and cartographer's flourishes. Built in a helper so this
+    // component stays readable; it only fills the offscreen canvases and
+    // returns the matching vector content.
     if (templateKey === 'mythic_realm') {
-      const assetsByCategory = (category: string) =>
-        DEFAULT_STAMP_ASSETS.filter((asset) => asset.category === category);
-      const demoStamp = (category: string, index: number, x: number, y: number, scale: number, layer: number): PlacedStamp | null => {
-        const asset = assetsByCategory(category)[index % Math.max(1, assetsByCategory(category).length)];
-        if (!asset) return null;
-        return {
-          id: `demo_${category}_${index}`,
-          assetId: asset.id,
-          x,
-          y,
-          scale,
-          rotation: ((index * 17) % 24) - 12,
-          flipX: index % 3 === 0,
-          flipY: false,
-          opacity: 0.94,
-          layer,
-          createdAt: 1000 + index,
-        };
-      };
+      const scene = buildFirstRealm(
+        {
+          mask: maskCanvasRef.current,
+          texture: textureCanvasRef.current,
+          waterTexture: waterTextureCanvasRef.current,
+          elevation: elevationCanvasRef.current,
+        },
+        dimensions,
+        { deep: tmpl.project.waterDeepColor ?? '#173b3a', shallow: tmpl.project.waterShallowColor ?? '#4d8b84' }
+      );
 
-      const demoStamps = [
-        ...Array.from({ length: 9 }, (_, i) => demoStamp('trees', i, 300 + (i % 3) * 90, 340 + Math.floor(i / 3) * 72, 0.30 + (i % 3) * 0.04, 1)),
-        ...Array.from({ length: 3 }, (_, i) => demoStamp('swamps', i, 720 + (i % 3) * 55, 585, 0.36, 0)),
-        ...Array.from({ length: 2 }, (_, i) => demoStamp('forts', i, 390 + i * 360, 270 + (i % 2) * 40, 0.42, 3)),
-        ...Array.from({ length: 2 }, (_, i) => demoStamp('lakes', i, 300 + i * 360, 650, 0.42, 0)),
-        ...Array.from({ length: 2 }, (_, i) => demoStamp('piers', i, 830 + i * 55, 470 + (i % 2) * 24, 0.38, 2)),
-      ].filter((stamp): stamp is PlacedStamp => Boolean(stamp));
-      newStamps = demoStamps;
+      newStamps = scene.stamps;
+      newPaths = scene.paths;
+      newLabels = scene.labels;
 
-      newPaths = [
-        {
-          id: 'demo_river_main', style: 'river', points: [{ x: 360, y: 170 }, { x: 420, y: 265 }, { x: 470, y: 370 }, { x: 550, y: 465 }, { x: 690, y: 540 }, { x: 850, y: 610 }], width: 10, color: '#38bdf8', textureId: 'river_water', opacity: 0.95, smoothed: true, taper: true, restrictToLand: true,
-        },
-        {
-          id: 'demo_river_branch', style: 'river', points: [{ x: 690, y: 540 }, { x: 650, y: 475 }, { x: 620, y: 390 }, { x: 590, y: 315 }], width: 6, color: '#60a5fa', textureId: 'river_water', opacity: 0.9, smoothed: true, taper: true, restrictToLand: true,
-        },
-        {
-          id: 'demo_road_north', style: 'road', points: [{ x: 315, y: 210 }, { x: 420, y: 265 }, { x: 550, y: 300 }, { x: 680, y: 300 }, { x: 850, y: 390 }], width: 7, color: '#a16207', textureId: 'dirt_road', opacity: 0.9, smoothed: true, taper: false, restrictToLand: true,
-        },
-        {
-          id: 'demo_border', style: 'border', points: [{ x: 220, y: 300 }, { x: 430, y: 240 }, { x: 700, y: 270 }, { x: 930, y: 430 }, { x: 820, y: 680 }], width: 3, color: '#b45309', opacity: 0.7, smoothed: true, taper: false, restrictToLand: true, dashPattern: [8, 6],
-        },
-      ];
+      stampsRef.current = newStamps;
+      pathsRef.current = newPaths;
+      labelsRef.current = newLabels;
+      setStamps(newStamps);
+      setPaths(newPaths);
+      setLabels(newLabels);
 
-      const demoLabels: PlacedText[] = [
-        { id: 'demo_label_realm', text: 'The Sundered Realm', x: 560, y: 115, fontSize: 34, scale: 1, fontFamily: "'Cinzel', serif", color: '#fef3c7', strokeColor: '#1e293b', strokeWidth: 4, rotation: 0, bannerStyle: 'royal_banner', boxColor: '#78350f', boxBorderColor: '#f59e0b', boxOpacity: 0.9, letterSpacing: 4, curvature: 0, stylePreset: 'regal_serif' },
-        { id: 'demo_label_northwatch', text: 'Northwatch', x: 315, y: 175, fontSize: 18, scale: 1, fontFamily: "'Cinzel', serif", color: '#fef3c7', strokeColor: '#1e293b', strokeWidth: 3, rotation: -8, bannerStyle: 'stone_plaque', boxColor: '#334155', boxBorderColor: '#cbd5e1', boxOpacity: 0.88, letterSpacing: 2, curvature: 0, stylePreset: 'standard' },
-        { id: 'demo_label_fen', text: 'The Low Fen', x: 760, y: 665, fontSize: 20, scale: 1, fontFamily: "'Cinzel', serif", color: '#ecfccb', strokeColor: '#1e293b', strokeWidth: 3, rotation: -5, bannerStyle: 'parchment_ribbon', boxColor: '#365314', boxBorderColor: '#bef264', boxOpacity: 0.82, letterSpacing: 3, curvature: 12, stylePreset: 'imperial_spaced' },
-        { id: 'demo_label_river', text: 'Aurelian River', x: 565, y: 455, fontSize: 17, scale: 1, fontFamily: "'Cinzel', serif", color: '#e0f2fe', strokeColor: '#0c4a6e', strokeWidth: 3, rotation: 18, bannerStyle: 'none', letterSpacing: 2, curvature: 28, stylePreset: 'standard' },
-      ];
-      newLabels = demoLabels;
+      CanvasRenderer.invalidateTerrainCache('all');
+      if (pushHistory) {
+        pushHistorySnapshot(`Load ${tmpl.name}`, { stamps: newStamps, paths: newPaths, labels: newLabels });
+      } else {
+        pushHistorySnapshot('Initial Map State', { stamps: newStamps, paths: newPaths, labels: newLabels });
+      }
+      requestRedraw();
+      setMinimapTick((t) => t + 1);
+      return;
     }
 
     const mask = maskCanvasRef.current;
@@ -2496,11 +2531,23 @@ export default function App() {
     const coords = getCanvasCoords(e);
     cursorPosRef.current = coords;
 
-    // Fast DOM-direct updates for brush ring and HUD coordinates (zero React re-render lag)
+    // Move the ring in the same frame the paint lands. Painting happens
+    // synchronously inside this handler, so setting `left/top` here would be
+    // queued after the (expensive) canvas work and trail the cursor by a
+    // frame. rAF lands both together.
     if (brushPreviewRef.current) {
       const r = brushSettings.size * zoom;
-      brushPreviewRef.current.style.left = `${pan.x + coords.x * zoom - r}px`;
-      brushPreviewRef.current.style.top = `${pan.y + coords.y * zoom - r}px`;
+      const ringLeft = `${pan.x + coords.x * zoom - r}px`;
+      const ringTop = `${pan.y + coords.y * zoom - r}px`;
+      if (brushRingFrameRef.current !== null) {
+        cancelAnimationFrame(brushRingFrameRef.current);
+      }
+      brushRingFrameRef.current = requestAnimationFrame(() => {
+        brushRingFrameRef.current = null;
+        if (!brushPreviewRef.current) return;
+        brushPreviewRef.current.style.left = ringLeft;
+        brushPreviewRef.current.style.top = ringTop;
+      });
     }
     if (hudCoordsRef.current) {
       hudCoordsRef.current.textContent = `X: ${coords.x} · Y: ${coords.y}`;
@@ -2594,11 +2641,14 @@ export default function App() {
         elevationCanvas: elevationCanvasRef.current,
         heightField: numericHeightfieldEnabled ? heightFieldRef.current : null,
         customBiomes,
-          onRequestRedraw: requestRedraw,
+          // Pattern shaders repaint themselves when their tile decodes; the
+          // stroke's own repaint below covers everything else. Passing
+          // requestRedraw here too would render every mousemove twice.
+          onRequestRedraw: scheduleTerrainRepaint,
         }
       );
       lastPaintPointRef.current = coords;
-      requestRedraw();
+      scheduleTerrainRepaint();
     } else if (activePathDraft) {
       let nextPt = coords;
       if (pathAutoMerge) {
@@ -3190,8 +3240,9 @@ export default function App() {
               id="brush-cursor-preview"
               className="absolute pointer-events-none z-30 rounded-full border-2 border-[var(--brass-strong)]"
               style={{
-                left: pan.x + cursorPosRef.current.x * zoom - brushSettings.size * zoom,
-                top: pan.y + cursorPosRef.current.y * zoom - brushSettings.size * zoom,
+                // Position is owned by the rAF in handleMouseMove while the
+                // pointer is moving; this label is only the initial mount
+                // position, which is why it must not re-assert itself.
                 width: brushSettings.size * zoom * 2,
                 height: brushSettings.size * zoom * 2,
               }}

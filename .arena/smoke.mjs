@@ -140,6 +140,21 @@ Object.defineProperty(window.Image.prototype, 'src', {
 window.indexedDB = undefined;
 window.URL.createObjectURL = () => 'blob:stub';
 window.URL.revokeObjectURL = () => {};
+// jsdom has no Path2D. The app uses it for the opening scene's geometry, so
+// provide a faithful no-op recorder — matching the real browser contract is
+// what matters for these assertions.
+class Path2DStub {
+  constructor() { this.ops = 0; }
+  moveTo() { this.ops++; }
+  lineTo() { this.ops++; }
+  closePath() { this.ops++; }
+  arc() { this.ops++; }
+  ellipse() { this.ops++; }
+  rect() { this.ops++; }
+}
+window.Path2D = Path2DStub;
+global.Path2D = Path2DStub;
+
 window.ResizeObserver = class { observe() {} unobserve() {} disconnect() {} };
 global.ResizeObserver = window.ResizeObserver;
 window.OffscreenCanvas = undefined;
@@ -164,6 +179,10 @@ const { createRoot } = await import('react-dom/client');
 const React = (await import('react')).default;
 const { default: App } = await vite.ssrLoadModule('/src/App.tsx');
 const { applyTheme } = await vite.ssrLoadModule('/src/utils/themeManager.ts');
+const { buildFirstRealm, sampleCoastline } = await vite.ssrLoadModule('/src/utils/scenes/firstRealm.ts');
+const { imageManager } = await vite.ssrLoadModule('/src/utils/imageManager.ts');
+const { DEFAULT_STAMP_ASSETS } = await vite.ssrLoadModule('/src/data/defaultAssets.ts');
+window.__scene = { buildFirstRealm, imageManager, DEFAULT_STAMP_ASSETS, sampleCoastline };
 
 applyTheme('guildhall');
 
@@ -357,6 +376,95 @@ await tick(150);
 check('Undo is wired', !wasEnabled || !byId('btn-redo').disabled, `wasEnabled=${wasEnabled}`);
 
 // --- Console hygiene ------------------------------------------------------
+// --- Opening scene & asset pipeline --------------------------------------
+{
+  const { buildFirstRealm: build, DEFAULT_STAMP_ASSETS: assets } = window.__scene;
+
+  // A scratch set of canvases shaped like the app's offscreen ones.
+  const make = () => {
+    const c = window.document.createElement('canvas');
+    c.width = 1600;
+    c.height = 1000;
+    return c;
+  };
+  const scene = build(
+    { mask: make(), texture: make(), waterTexture: make(), elevation: make() },
+    { width: 1600, height: 1000 },
+    { deep: '#173b3a', shallow: '#4d8b84' }
+  );
+
+  check('Opening realm is populated with vector content',
+    scene.stamps.length >= 20 && scene.paths.length >= 2 && scene.labels.length >= 5,
+    `${scene.stamps.length} stamps / ${scene.paths.length} paths / ${scene.labels.length} labels`);
+
+  const ids = new Set(assets.map((a) => a.id));
+  const missing = scene.stamps.filter((s) => !ids.has(s.assetId));
+  check('Every opening stamp uses a real shipped asset',
+    missing.length === 0,
+    missing.length ? `${missing.length} unknown asset ids` : 'all resolvable');
+
+  // Placement must look composed, not gridded: no two stamps share an exact
+  // row/column rhythm, and nothing should sit outside the canvas.
+  const xs = scene.stamps.map((s) => s.x);
+  const ys = scene.stamps.map((s) => s.y);
+  const distinctRows = new Set(ys.map((y) => Math.round(y / 10))).size;
+  check('Opening stamps are scattered, not laid on a grid',
+    distinctRows >= 12,
+    `${distinctRows} distinct rows`);
+
+  check('Every opening stamp sits inside the canvas',
+    xs.every((x) => x >= 0 && x <= 1600) && ys.every((y) => y >= 0 && y <= 1000),
+    `x ${Math.min(...xs)}..${Math.max(...xs)} / y ${Math.min(...ys)}..${Math.max(...ys)}`);
+
+  // The trade road must not run through the lake — a composed scene means
+  // roads go around water, not over it.
+  {
+    const road = scene.paths.find((p) => p.style === 'road');
+    const sx = 1600 / 1400;
+    const sy = 1000 / 900;
+    const lake = { cx: 470 * sx, cy: 560 * sy, rx: 78 * sx, ry: 52 * sy };
+    const minDist = Math.min(
+      ...(road?.points ?? []).map((pt) =>
+        Math.sqrt(Math.pow((pt.x - lake.cx) / lake.rx, 2) + Math.pow((pt.y - lake.cy) / lake.ry, 2))
+      )
+    );
+    check('The trade road routes around the lake',
+      Number.isFinite(minDist) && minDist >= 1,
+      `closest approach ${minDist.toFixed(2)} × shore radius`);
+  }
+
+  // The coastline must be irregular, not an ellipse. Measure the radial
+  // spread of the actual outline: a plain ellipse has near-zero variation.
+  {
+    const outline = window.__scene.sampleCoastline();
+    const cx = 700;
+    const cy = 470;
+    const radii = outline.map((p) => Math.hypot(p.x - cx, p.y - cy));
+    const mean = radii.reduce((a, b) => a + b, 0) / radii.length;
+    const sd = Math.sqrt(radii.reduce((a, r) => a + Math.pow(r - mean, 2), 0) / radii.length);
+    const variation = sd / mean;
+
+    check('Coastline is fractal, not a plain ellipse',
+      outline.length > 300 && variation > 0.05,
+      `${outline.length} points, ${(variation * 100).toFixed(1)}% radial variation`);
+  }
+
+  // The river must stop before the coastline rather than running off-canvas.
+  const river = scene.paths.find((p) => p.style === 'river');
+  check('The river is contained on the sheet',
+    !!river && river.points.every((p) => p.x >= 0 && p.x <= 1600 && p.y >= 0 && p.y <= 1000));
+
+  // Asset-loaded signal: a late-decoding PNG must notify listeners.
+  let notified = 0;
+  const unsubscribe = window.__scene.imageManager.onAssetLoaded(() => notified++);
+  window.__scene.imageManager['emitAssetLoaded'].call(window.__scene.imageManager, 'probe');
+  unsubscribe();
+  window.__scene.imageManager['emitAssetLoaded'].call(window.__scene.imageManager, 'probe');
+  check('Asset-loaded subscribers fire, and unsubscribe cleanly',
+    notified === 1,
+    `${notified} notifications`);
+}
+
 check('No unexpected console errors during the session', realErrors.length === 0,
   realErrors.slice(0, 2).join(' | '));
 

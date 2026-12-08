@@ -9,6 +9,30 @@ import { inferCategoryFromName } from './dynamicAssetLoader';
 class ImageManager {
   private imageCache: Map<string, HTMLImageElement> = new Map();
   private loadingPromises: Map<string, Promise<HTMLImageElement>> = new Map();
+  private listeners: Set<(assetId: string) => void> = new Set();
+
+  /**
+   * Subscribe to "an asset just became drawable".
+   * The first render happens before the PNGs decode, so the canvas must be
+   * repainted once they arrive — otherwise stamps only appear after the next
+   * incidental redraw (a click, a scroll, a repaint).
+   */
+  public onAssetLoaded(listener: (assetId: string) => void): () => void {
+    this.listeners.add(listener);
+    return () => {
+      this.listeners.delete(listener);
+    };
+  }
+
+  private emitAssetLoaded(assetId: string): void {
+    this.listeners.forEach((listener) => {
+      try {
+        listener(assetId);
+      } catch (error) {
+        console.warn('Asset-loaded listener failed', error);
+      }
+    });
+  }
 
   /**
    * Preload an asset by its StampAsset definition
@@ -29,6 +53,7 @@ class ImageManager {
       img.onload = () => {
         this.imageCache.set(asset.id, img);
         this.loadingPromises.delete(asset.id);
+        this.emitAssetLoaded(asset.id);
         resolve(img);
       };
 

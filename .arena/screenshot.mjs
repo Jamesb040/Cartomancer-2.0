@@ -88,6 +88,21 @@ window.Element.prototype.getBoundingClientRect = function () {
 for (const prop of ['clientWidth', 'offsetWidth']) Object.defineProperty(window.HTMLElement.prototype, prop, { get: () => 1200, configurable: true });
 for (const prop of ['clientHeight', 'offsetHeight']) Object.defineProperty(window.HTMLElement.prototype, prop, { get: () => 800, configurable: true });
 window.URL.createObjectURL = () => 'blob:stub';
+// jsdom has no Path2D. The app uses it for the opening scene's geometry, so
+// provide a faithful no-op recorder — matching the real browser contract is
+// what matters for these assertions.
+class Path2DStub {
+  constructor() { this.ops = 0; }
+  moveTo() { this.ops++; }
+  lineTo() { this.ops++; }
+  closePath() { this.ops++; }
+  arc() { this.ops++; }
+  ellipse() { this.ops++; }
+  rect() { this.ops++; }
+}
+window.Path2D = Path2DStub;
+global.Path2D = Path2DStub;
+
 window.ResizeObserver = class { observe() {} unobserve() {} disconnect() {} };
 global.ResizeObserver = window.ResizeObserver;
 
